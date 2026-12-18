@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wafra Bonus: Team Implementation Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root{
+    --g50:#E8F3F1; --g100:#C9E4DF; --g300:#6FB3A7; --g500:#138A78; --g600:#0E7262; --g700:#0B5D52; --g900:#06362F;
+    --sand:#F7F3EA; --line:#E7E0D1; --ink:#1A1D1C; --ink2:#4B5250; --muted:#6B716F; --sun:#E07A3F;
+  }
+  *{box-sizing:border-box}
+  body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;margin:0}
+  h1,h2,h3,h4{line-height:1.2;margin:0}
+  h2{font-size:18pt;color:var(--g900);margin:0 0 4mm;padding-bottom:2mm;border-bottom:2px solid var(--g700)}
+  h3{font-size:12.5pt;color:var(--g700);margin:5mm 0 2mm}
+  h4{font-size:10.6pt;margin:3mm 0 1.5mm}
+  p{margin:0 0 2.5mm}
+  .page{margin-bottom:7mm}
+  .page:first-child{page-break-after:always;margin:0}
+  .member,.box,.rule,tr,.sw div,pre,.note{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  .page h2{margin-top:2mm}
+  code,.mono{font-family:"IBM Plex Mono",monospace;font-size:8.8pt}
+  code{background:var(--g50);padding:0 3px;border-radius:3px;color:var(--g900)}
+  table{width:100%;border-collapse:collapse;margin:1.5mm 0 3mm;font-size:9.2pt}
+  th{background:var(--g700);color:#fff;text-align:left;padding:5px 7px;font-weight:600}
+  td{padding:5px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#FBF9F4}
+  ul{margin:0 0 2.5mm;padding-left:5mm} li{margin:0 0 1mm}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;font-size:8pt;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--g50);color:var(--g700);margin-right:3px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:4mm;background:#fff;margin:0 0 3mm}
+  .note{border-left:4px solid var(--sun);background:#FDF3EC;padding:3mm 4mm;border-radius:0 8px 8px 0;margin:2mm 0 3mm}
+  .rule{border-left:4px solid var(--g700);background:var(--g50);padding:2.6mm 4mm;border-radius:0 8px 8px 0;margin:0 0 2.2mm}
+  .rule b{color:var(--g900)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+  /* cover */
+  .cover{height:262mm;display:flex;flex-direction:column;justify-content:space-between;background:var(--sand);margin:-1mm;padding:16mm 14mm;border-radius:6px;position:relative;overflow:hidden}
+  .cover .mark{font-size:64pt;font-weight:700;color:var(--g700);letter-spacing:-1px;line-height:1}
+  .cover .ar{font-size:30pt;color:var(--g500);font-weight:600}
+  .cover .sub{font-size:16pt;color:var(--ink2);margin-top:4mm;max-width:140mm}
+  .cover .meta td{border:none;background:transparent!important;padding:2px 10px 2px 0;font-size:10pt}
+  .cover .wave{position:absolute;right:-30mm;top:40mm;width:150mm;height:150mm;border-radius:50%;background:radial-gradient(circle at 30% 30%, var(--g100), transparent 65%)}
+  .cover .bar{height:6px;background:linear-gradient(90deg,var(--g700) 0 60%,var(--sun) 60% 100%);border-radius:3px;width:70mm}
+  /* swatches */
+  .sw{display:flex;gap:2.2mm;flex-wrap:wrap;margin:1mm 0 3mm}
+  .sw div{width:25mm;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:7.6pt}
+  .sw i{display:block;height:13mm}
+  .sw span{display:block;padding:1.5mm 2mm;line-height:1.3}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:8.6pt;font-weight:600;padding:3px 10px;border-radius:999px;margin:0 4px 4px 0}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .member{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:3mm}
+  .member .hd{background:var(--g700);color:#fff;padding:3.5mm 5mm;display:flex;justify-content:space-between;align-items:baseline}
+  .member .hd h3{color:#fff;margin:0;font-size:14pt}
+  .member .hd .id{font-size:9pt;opacity:.85}
+  .member .bd{padding:3mm 5mm}
+  .branch{font-family:"IBM Plex Mono",monospace;font-size:8.6pt;background:#FDF3EC;color:#8A3D12;padding:1px 6px;border-radius:4px}
+  .check li{list-style:none;margin-left:-5mm}
+  .check li:before{content:"☐ ";color:var(--g700);font-weight:700}
+  .small{font-size:8.8pt}
+  .toc td{border:none;padding:2px 0}
+  .footer-note{font-size:8pt;color:var(--muted);margin-top:4mm}
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page">
+  <div class="cover">
+    <div class="wave"></div>
+    <div>
+      <div class="bar"></div>
+      <p style="margin-top:6mm;font-weight:600;color:var(--g700);letter-spacing:2px;font-size:10pt">CSE251 SOFTWARE ENGINEERING · PROJECT BONUS</p>
+      <div class="mark">Wafra</div>
+      <div class="ar" dir="rtl">وفرة</div>
+      <div class="sub">Team implementation plan: tech stack, design system, page map and each member's tasks for the full build.</div>
+    </div>
+    <div>
+      <table class="meta">
+        <tr><td class="muted">Team</td><td><b>Ctrl+Alt+Elite</b></td></tr>
+        <tr><td class="muted">Product</td><td>Wafra: Medicine Availability Platform, pilot area El Alamein, Matrouh</td></tr>
+        <tr><td class="muted">Based on</td><td>PM1 (requirements, use cases UC1 to UC17) and PM2 (13 services, class diagrams, DFD, sequence diagrams)</td></tr>
+        <tr><td class="muted">Users</td><td>Patient · Pharmacist · Administrator (one set of pages each)</td></tr>
+        <tr><td class="muted">Date</td><td>19 December 2026</td></tr>
+      </table>
+      <table class="toc" style="margin-top:6mm;width:auto">
+        <tr><td style="padding-right:8mm">1. What we must deliver</td><td>6. Page map</td></tr>
+        <tr><td>2. Tech stack</td><td>7. Tasks per member</td></tr>
+        <tr><td>3. Architecture and code layout</td><td>8. Timeline and dependencies</td></tr>
+        <tr><td>4. Database tables</td><td>9. Team rules (read before you code)</td></tr>
+        <tr><td>5. Design system</td><td>10. Definition of done</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 DELIVERABLES ============ -->
+<section class="page">
+  <h2>1. What we must deliver</h2>
+  <p>The bonus is graded out of 100 and scaled to 5 marks. The implementation must follow our own diagrams (use cases, architecture, class, DFD and sequence diagrams). Every user type gets its own pages and must appear in the demo video.</p>
+  <table>
+    <tr><th style="width:30%">Grading item</th><th style="width:9%">Marks</th><th>What it means for us</th></tr>
+    <tr><td>Frontend</td><td>10</td><td>Every page in section 6 works and calls the backend. No page uses hard-coded fake data.</td></tr>
+    <tr><td>Backend</td><td>10</td><td>The main features of every use case run through the API, organised as the 13 services from PM2.</td></tr>
+    <tr><td>Database integration</td><td>10</td><td>Data is written to and read from PostgreSQL. In the video we change something on the site and show the row change live.</td></tr>
+    <tr><td>GitHub repository</td><td>20</td><td>Public repo, <b>one branch per member with real commits</b>, and an updated README (name, team, how to run).</td></tr>
+    <tr><td>Deployment</td><td>20</td><td>A working website on free hosting (handled by the repo owner, not part of this task list).</td></tr>
+    <tr><td>Demo video</td><td>20</td><td>Every page and feature, the backend code of each feature, a live database change, and a login as each user type.</td></tr>
+    <tr><td>Clickable UI prototype</td><td>10</td><td>All pages designed in Figma and linked so the whole app can be clicked through. Built from the design system in section 5.</td></tr>
+  </table>
+
+  <h3>How each member's work counts</h3>
+  <p>Each member owns full slices: the backend module (service), its database tables, its frontend pages and its part of the demo video. This way every branch has meaningful commits and every member can explain their own code in the video.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>Three user types, three areas of the site</h4>
+      <ul class="small">
+        <li><b>Patient</b>: mobile-first web app (<code>/app</code>). Search, availability, alternatives, pharmacy page, reports, alerts, saved items, orders.</li>
+        <li><b>Pharmacist</b>: mobile-first pharmacy mode (<code>/pharmacy</code>). Registration, stock updates in two taps, opening hours, reports inbox.</li>
+        <li><b>Administrator</b>: desktop web portal (<code>/admin</code>). Approvals, directory, catalogue import, equivalences, shortage insights.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>External systems from PM2 and how we handle them</h4>
+      <ul class="small">
+        <li><b>SMS Gateway</b>: a <code>SmsSender</code> interface. In the demo the code is shown in a dev banner and logged on the server (no paid SMS).</li>
+        <li><b>Maps Application</b>: Leaflet with OpenStreetMap tiles, and Google Maps links for directions.</li>
+        <li><b>Push Notification Service</b>: a <code>PushSender</code> that saves in-app notifications (bell icon), with browser Web Push as a stretch goal.</li>
+        <li><b>Paymob</b>: Paymob sandbox (test mode, test cards only).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 STACK ============ -->
+<section class="page">
+  <h2>2. Tech stack</h2>
+  <p>Chosen so that the code mirrors our PM2 diagrams one to one (one backend module per service, with the same Controller, Manager and Repository classes), everything is free to host, and Arabic right-to-left works from day one.</p>
+  <table>
+    <tr><th style="width:20%">Layer</th><th style="width:33%">Choice</th><th>Why</th></tr>
+    <tr><td>Monorepo</td><td>pnpm workspaces: <code>apps/web</code>, <code>apps/api</code>, <code>packages/shared</code></td><td>One repo, one install, shared TypeScript types between frontend and backend.</td></tr>
+    <tr><td>Language</td><td>TypeScript everywhere</td><td>One language for the whole team; type errors are caught before merge.</td></tr>
+    <tr><td>Frontend</td><td>Next.js (App Router) + React</td><td>File-based routes give one folder per page, so members rarely touch the same files.</td></tr>
+    <tr><td>Styling and UI</td><td>Tailwind CSS v4 + shadcn/ui + Lucide icons</td><td>Design tokens from section 5 live in one CSS file. shadcn components are copied into the repo, so we can style them freely.</td></tr>
+    <tr><td>Data fetching</td><td>TanStack Query + a typed API client</td><td>Caching, loading and error states, and retries on a weak connection (NFR6).</td></tr>
+    <tr><td>Forms</td><td>react-hook-form + zod</td><td>The same zod schemas validate on the client and the server.</td></tr>
+    <tr><td>Arabic and English</td><td>next-intl, <code>dir="rtl"</code>, Tailwind logical classes (<code>ms-</code>, <code>pe-</code>)</td><td>FR3 language choice and right-to-left layout, NFR5 accessibility.</td></tr>
+    <tr><td>Maps</td><td>Leaflet + react-leaflet + OpenStreetMap</td><td>Free, no API key. List and map view (19.4).</td></tr>
+    <tr><td>Barcode</td><td><code>@zxing/browser</code></td><td>Scans with the phone camera in the browser (6.1); manual entry as fallback (6.2).</td></tr>
+    <tr><td>Charts</td><td>Recharts</td><td>Shortage insights dashboard (24.2).</td></tr>
+    <tr><td>Backend</td><td>NestJS (Node.js)</td><td>Modules, controllers and injectable services match the PM2 Level 2 components and Level 3 class diagrams directly. Easy to explain in the video.</td></tr>
+    <tr><td>API docs</td><td>Swagger (<code>@nestjs/swagger</code>) at <code>/api/docs</code></td><td>Everyone can test every endpoint in the browser; good to show in the video.</td></tr>
+    <tr><td>Database</td><td>PostgreSQL (free cloud instance, e.g. Neon or Supabase) with the <code>pg_trgm</code> extension</td><td>Real relational DB for all data stores D1 to D9; trigram index for fast Arabic and English search (NFR1).</td></tr>
+    <tr><td>ORM</td><td>Prisma</td><td>One <code>schema.prisma</code>, migrations, and Prisma Studio to show live data changes in the video.</td></tr>
+    <tr><td>Auth</td><td>Phone + one-time code for patient and pharmacist, email + password for admin; JWT in an httpOnly cookie; role guards</td><td>Matches UC1 and the G1 assumption that the admin has separate access.</td></tr>
+    <tr><td>Scheduled jobs</td><td><code>@nestjs/schedule</code></td><td>Report expiry after 48 hours (21.4), monthly shortage export (24.3).</td></tr>
+    <tr><td>Offline queue</td><td>IndexedDB (<code>idb-keyval</code>) in the pharmacy app</td><td>Stock updates are queued when offline and synced in order (17.3, NFR3).</td></tr>
+    <tr><td>Quality</td><td>ESLint (web), Oxlint (api), Prettier, Vitest (web and api), GitHub Actions on every pull request</td><td>A PR cannot merge if lint, type check, tests or build fail.</td></tr>
+  </table>
+  <div class="note"><b>AI coding tools are allowed</b> (Claude, Copilot, Cursor). You must still read and understand every line you commit, because you will explain your own backend code in the demo video.</div>
+</section>
+
+<!-- ============ 3 ARCHITECTURE ============ -->
+<section class="page">
+  <h2>3. Architecture and code layout</h2>
+  <p>Each PM2 service becomes one NestJS module in <code>apps/api/src/modules/</code>. Inside it we keep the PM2 component names: one <code>*Controller</code> (REST endpoints), the managers as injectable classes, and one <code>*Repository</code> over Prisma. Modules talk to each other only through their exported service class (the PM2 interface), never through another module's repository.</p>
+  <table>
+    <tr><th style="width:8%">PM2</th><th style="width:22%">Service / module</th><th style="width:23%">Owner</th><th>Main components (from PM2 Level 2)</th></tr>
+    <tr><td>S1</td><td>account</td><td>M1 Abdelrahman Wanas</td><td>AccountController, OtpManager, SessionManager, AccountManager, PreferenceManager, PolicyProvider, SmsClient, UserRepository</td></tr>
+    <tr><td>S2</td><td>verification</td><td>M1 Abdelrahman Wanas</td><td>VerificationController, RegistrationManager, ApprovalManager, PharmacyRepository</td></tr>
+    <tr><td>S3</td><td>directory</td><td>M3 Abdelrahman Ezz</td><td>DirectoryController, DirectoryManager (list, suspend, reactivate, correct details)</td></tr>
+    <tr><td>S4</td><td>catalogue</td><td>M3 Abdelrahman Ezz</td><td>CatalogueController, DatasetImporter, NameParser, IndexBuilder, EquivalenceEngine, OverrideManager, QualityReporter, PrescriptionManager, ProductRepository</td></tr>
+    <tr><td>S5</td><td>search</td><td>M2 Ahmed Dewidar</td><td>SearchController, QueryNormalizer, SuggestionEngine, SearchEngine, ResultCache, BarcodeResolver, HistoryManager, SearchRepository</td></tr>
+    <tr><td>S6</td><td>information</td><td>M2 Ahmed Dewidar (details) · M3 (alternatives)</td><td>InformationController, FactsProvider, PriceNotice, PrescriptionNotice, AlternativeProvider, MedicalNotice</td></tr>
+    <tr><td>S7</td><td>pharmacy-details</td><td>M4 Ahmed Gebreil</td><td>PharmacyDetailsController, DetailsProvider, ItemsInStockList, ReportLinker, NavigationLinker, PhoneLinker</td></tr>
+    <tr><td>S8</td><td>stock</td><td>M5 Mostafa Ahmed (updates, alerts) · M4 (availability, ranking)</td><td>StockController, StatusUpdater, UndoManager, SyncProcessor, AuditLogger, ItemLookup, ConfirmationFeed, RestockAlertManager, PushClient · AvailabilityAggregator, PharmacyRanker, ConfidenceEvaluator</td></tr>
+    <tr><td>S9</td><td>reports</td><td>M6 Fatma Wahby</td><td>ReportController, ReportValidator, ReportRecorder, FlagManager, ReliabilityCalculator, ReportInbox, ExpiryScheduler, ReportRepository</td></tr>
+    <tr><td>S10</td><td>saved-items</td><td>M6 Fatma Wahby</td><td>SavedItemController, SavedItemManager, SavedRepository</td></tr>
+    <tr><td>S11</td><td>opening-hours</td><td>M5 Mostafa Ahmed</td><td>OpeningHoursController, HoursManager, PeriodValidator, OpenNowCalculator</td></tr>
+    <tr><td>S12</td><td>insights</td><td>M6 Fatma Wahby</td><td>InsightsController, Aggregator (anonymous), DashboardProvider, MonthlyExporter</td></tr>
+    <tr><td>S13</td><td>payment</td><td>M4 Ahmed Gebreil</td><td>PaymentController, OrderManager, PaymobClient, CallbackVerifier (HMAC), OrderRepository</td></tr>
+  </table>
+
+  <h3>Repository layout</h3>
+<pre class="mono" style="background:var(--sand);border:1px solid var(--line);border-radius:8px;padding:3mm 4mm;margin:0;line-height:1.45">wafra/
+├─ apps/
+│  ├─ web/                     Next.js frontend
+│  │  └─ src/
+│  │     ├─ app/[locale]/(public)/      landing, login, verify code, role
+│  │     ├─ app/[locale]/app/...        PATIENT pages
+│  │     ├─ app/[locale]/pharmacy/...   PHARMACIST pages
+│  │     ├─ app/[locale]/admin/...      ADMIN pages
+│  │     ├─ components/ui/              shared design-system components (shadcn)
+│  │     ├─ features/&lt;service&gt;/         components + hooks owned by one member
+│  │     ├─ lib/api/                    typed API client
+│  │     └─ messages/ar.json, en.json   all UI text
+│  └─ api/                     NestJS backend
+│     ├─ prisma/schema.prisma + migrations + seed.ts
+│     └─ src/modules/&lt;service&gt;/       one folder per PM2 service (table above)
+├─ packages/shared/            enums, zod schemas, DTO types used by web and api
+├─ docs/                       this plan, API list, diagrams from PM1 and PM2
+└─ .github/                    PR template, CI workflow, CODEOWNERS</pre>
+</section>
+
+<!-- ============ 4 DATABASE ============ -->
+<section class="page">
+  <h2>4. Database tables (PostgreSQL via Prisma)</h2>
+  <p>One database, with tables grouped by the PM2 data stores D1 to D9. The owner writes the model, the migration and the seed data for their tables. <b>Only the owner changes a table</b>; anyone else asks in the team chat first.</p>
+  <table>
+    <tr><th style="width:14%">Data store</th><th style="width:35%">Tables</th><th style="width:15%">Owner</th><th>Notes</th></tr>
+    <tr><td>D1 AccountDB</td><td>User, OtpCode, Session, Preference, Admin</td><td>M1</td><td>OtpCode stores a hash of the code, expiry (5 min) and attempts (max 5). Role enum PATIENT, PHARMACIST.</td></tr>
+    <tr><td>D2 PharmacyDB</td><td>Pharmacy, VerificationDecision</td><td>M1 (create, approve) · M3 (directory edits)</td><td>Status enum PENDING, APPROVED, REJECTED, SUSPENDED. Latitude, longitude, district, phone, licence number.</td></tr>
+    <tr><td>D3 CatalogueDB</td><td>Product, ActiveIngredient, ProductIngredient, EquivalenceOverride, CatalogueChange, ImportRun</td><td>M3</td><td>Product has trade names (ar, en), <b>normalised search columns</b> filled at import, strength, form, pack size, price, prescription status, barcode, parsed flag. GIN trigram index on the normalised names.</td></tr>
+    <tr><td>D4 SearchDB</td><td>RecentSearch, BarcodeLink</td><td>M2</td><td>Keyed by an anonymous device ID. Results cache is in memory (60 s).</td></tr>
+    <tr><td>D5 StockDB</td><td>StockRecord, StockAudit, RestockAlert, Notification, OpeningHours</td><td>M5</td><td>StockRecord unique on (pharmacy, product); status IN_STOCK, LOW, OUT; confirmedAt. Ranking and confidence (M4) only read these tables.</td></tr>
+    <tr><td>D6 ReportDB</td><td>Report</td><td>M6</td><td>Device ID (never a phone number, NFR4), reason NOT_THERE, WRONG_ITEM, CLOSED, note up to 200 characters, active flag.</td></tr>
+    <tr><td>D7 SavedDB</td><td>SavedMedicine, SavedPharmacy</td><td>M6</td><td>Unique per user and item.</td></tr>
+    <tr><td>D8 OrderDB</td><td>Order, OrderItem</td><td>M4</td><td>Status PENDING_PAYMENT, PAID, READY, COLLECTED, CANCELLED.</td></tr>
+    <tr><td>D9 PaymentDB</td><td>Payment</td><td>M4</td><td>Paymob order ID, amount in piastres, status, raw callback stored for audit.</td></tr>
+  </table>
+  <div class="note"><b>Migrations rule.</b> Pull <code>main</code> before you run <code>prisma migrate dev</code>. Never edit a migration that is already on <code>main</code>; create a new one. If two PRs both add migrations, the second one rebases and regenerates its migration.</div>
+  <h3>Seed data (so every page has content from day one)</h3>
+  <ul>
+    <li><b>M3</b>: import the open Egyptian drug dataset (CSV) or, until it is ready, a 300-row sample with real names in Arabic and English.</li>
+    <li><b>M1</b>: one admin, three patients, 15 pharmacies in El Alamein with real coordinates (12 approved, 2 pending, 1 suspended) and their pharmacist accounts.</li>
+    <li><b>M5</b>: stock records for the approved pharmacies, with a mix of fresh and older than 24 hours, and opening hours including one overnight pharmacy.</li>
+    <li><b>M6</b>: some reports, saved items and enough history for the insights chart.</li>
+  </ul>
+</section>
+
+<!-- ============ 5 DESIGN SYSTEM ============ -->
+<section class="page">
+  <h2>5. Design system</h2>
+  <p><b>Direction: "calm abundance".</b> Wafra means abundance. Patients open it under stress, often on a weak phone, so the interface is calm, warm and very clear: a deep Mediterranean green from the El Alamein coast, a warm sand background instead of hospital white, one sunset accent, and status colours that always come with an icon and a word. The Figma file and the code use the same token names.</p>
+
+  <h3>Brand colours</h3>
+  <div class="sw">
+    <div><i style="background:#0B5D52"></i><span><b>primary-700</b><br>#0B5D52<br>buttons, links</span></div>
+    <div><i style="background:#0E7262"></i><span><b>primary-600</b><br>#0E7262<br>hover</span></div>
+    <div><i style="background:#138A78"></i><span><b>primary-500</b><br>#138A78<br>icons, focus ring</span></div>
+    <div><i style="background:#C9E4DF"></i><span><b>primary-100</b><br>#C9E4DF<br>selected</span></div>
+    <div><i style="background:#E8F3F1"></i><span><b>primary-50</b><br>#E8F3F1<br>tinted surface</span></div>
+    <div><i style="background:#06362F"></i><span><b>primary-900</b><br>#06362F<br>headings</span></div>
+    <div><i style="background:#E07A3F"></i><span><b>accent</b><br>#E07A3F<br>highlights only, never text</span></div>
+  </div>
+  <h3>Neutrals</h3>
+  <div class="sw">
+    <div><i style="background:#F7F3EA"></i><span><b>bg</b><br>#F7F3EA<br>page background</span></div>
+    <div><i style="background:#FFFFFF"></i><span><b>surface</b><br>#FFFFFF<br>cards, sheets</span></div>
+    <div><i style="background:#E7E0D1"></i><span><b>border</b><br>#E7E0D1</span></div>
+    <div><i style="background:#6B716F"></i><span><b>text-muted</b><br>#6B716F<br>captions</span></div>
+    <div><i style="background:#4B5250"></i><span><b>text-secondary</b><br>#4B5250</span></div>
+    <div><i style="background:#1A1D1C"></i><span><b>text</b><br>#1A1D1C<br>body</span></div>
+    <div><i style="background:#0F1513"></i><span><b>dark bg</b><br>#0F1513<br>dark theme (FR3)</span></div>
+  </div>
+  <h3>Stock status (always icon + word, never colour alone)</h3>
+  <div>
+    <span class="chip" style="background:#DCFCE7;color:#15803D"><span class="dot" style="background:#15803D"></span>In stock</span>
+    <span class="chip" style="background:#FEF3C7;color:#B45309"><span class="dot" style="background:#B45309"></span>Low</span>
+    <span class="chip" style="background:#FEE2E2;color:#B91C1C"><span class="dot" style="background:#B91C1C"></span>Out</span>
+    <span class="chip" style="background:#EEEBE5;color:#57534E"><span class="dot" style="background:#57534E"></span>Unconfirmed (older than 24 h)</span>
+    <span class="chip" style="background:#DBEAFE;color:#1D4ED8"><span class="dot" style="background:#1D4ED8"></span>Needs check</span>
+    <span class="chip" style="background:#E8F3F1;color:#0B5D52"><span class="dot" style="background:#0B5D52"></span>Open now</span>
+  </div>
+  <p class="small muted">Every text colour above passes 4.5:1 contrast on its background and on white (NFR5).</p>
+
+  <div class="grid2">
+    <div>
+      <h3>Typography</h3>
+      <p><b>IBM Plex Sans Arabic</b> for Arabic and Latin (one family, matching shapes in both scripts). <span class="mono">IBM Plex Mono</span> for codes, barcodes and prices.</p>
+      <table>
+        <tr><th>Token</th><th>Size / line</th><th>Weight</th></tr>
+        <tr><td>display</td><td>32 / 40</td><td>700</td></tr>
+        <tr><td>h1</td><td>24 / 32</td><td>700</td></tr>
+        <tr><td>h2</td><td>20 / 28</td><td>600</td></tr>
+        <tr><td>h3</td><td>17 / 24</td><td>600</td></tr>
+        <tr><td>body</td><td>16 / 24</td><td>400</td></tr>
+        <tr><td>small</td><td>14 / 20</td><td>400</td></tr>
+        <tr><td>caption</td><td>12 / 16 (minimum)</td><td>500</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Layout tokens</h3>
+      <ul>
+        <li><b>Spacing</b> on a 4 px grid: 4, 8, 12, 16, 24, 32, 48, 64.</li>
+        <li><b>Radius</b>: 8 inputs and buttons, 12 cards, 20 sheets, full for chips.</li>
+        <li><b>Shadow</b>: one soft level for cards, one for sheets. No glows.</li>
+        <li><b>Touch targets</b>: at least 44 × 44 px (NFR5).</li>
+        <li><b>Breakpoints</b>: design patient and pharmacist screens at 390 px, admin at 1440 px.</li>
+        <li><b>RTL</b>: Arabic is the default; mirror layouts with logical properties; numbers stay left to right.</li>
+        <li><b>Motion</b>: 150 to 250 ms ease-out; respect reduced motion.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Core components (build once in <code>components/ui</code>, reuse everywhere)</h3>
+  <p class="small">Button (primary, secondary, ghost, danger) · Input · SearchBar with barcode button · StatusChip · FreshnessTag ("confirmed 2 h ago") · MedicineCard · PharmacyCard (status, distance, open now, freshness) · MedicalNoticeBanner · OfflineBanner · Toast with Undo (4 s) · BottomSheet (report form) · BottomNav (patient: Home, Saved, Alerts, Orders, Settings) · PharmacyTabBar (Stock, Reports, Hours, Settings) · AdminSidebar · DataTable · KpiTile · Chart card · EmptyState · Skeleton loaders · OTP input · Map with pins.</p>
+  <p class="small muted">The full mockups and the clickable prototype for every page in section 6 will be delivered in Figma using exactly these tokens. Implement pages to match the Figma frames.</p>
+</section>
+
+<!-- ============ 6 PAGE MAP ============ -->
+<section class="page">
+  <h2>6. Page map (every page, its owner and its use case)</h2>
+  <table>
+    <tr><th style="width:30%">Route</th><th style="width:32%">Page</th><th style="width:12%">Use case</th><th>Owner</th></tr>
+    <tr><td colspan="4" style="background:var(--g50);font-weight:700;color:var(--g900)">Public and shared</td></tr>
+    <tr><td><code>/</code></td><td>Landing page (what Wafra is, download/open app)</td><td>-</td><td>M1</td></tr>
+    <tr><td><code>/login</code>, <code>/verify</code></td><td>Phone number, one-time code (expiry, attempts, resend)</td><td>UC1</td><td>M1</td></tr>
+    <tr><td><code>/role</code></td><td>Role selection for a new account</td><td>UC1</td><td>M1</td></tr>
+    <tr><td><code>/app/settings</code>, <code>/pharmacy/settings</code></td><td>Language, theme, policy, delete account, logout</td><td>UC2</td><td>M1</td></tr>
+    <tr><td colspan="4" style="background:var(--g50);font-weight:700;color:var(--g900)">Patient</td></tr>
+    <tr><td><code>/app</code></td><td>Home: search bar, recent searches, common medicines</td><td>UC3</td><td>M2</td></tr>
+    <tr><td><code>/app/search?q=</code></td><td>Search results with live suggestions and filters (In stock, Open now), no-results guidance</td><td>UC3</td><td>M2</td></tr>
+    <tr><td><code>/app/scan</code></td><td>Barcode scan and manual entry, unknown barcode linking</td><td>UC3</td><td>M2</td></tr>
+    <tr><td><code>/app/medicine/[id]</code></td><td>Medicine details: facts, reference price, prescription notice, follow button</td><td>UC4</td><td>M2</td></tr>
+    <tr><td>section on medicine page</td><td>Alternatives with medical notice (shown when not available nearby)</td><td>UC5</td><td>M3</td></tr>
+    <tr><td><code>/app/medicine/[id]/pharmacies</code></td><td>Ranked pharmacies, list and map view, freshness and count summary</td><td>UC7, UC9</td><td>M4</td></tr>
+    <tr><td><code>/app/pharmacy/[id]</code></td><td>Pharmacy details: info, items in stock, needs-check group, directions, call, share</td><td>UC8, UC9</td><td>M4</td></tr>
+    <tr><td>sheet on pharmacy page</td><td>Report a stock record (reason, note, thank-you)</td><td>UC10</td><td>M6</td></tr>
+    <tr><td><code>/app/alerts</code></td><td>Followed medicines, edit radius, remove; notifications list</td><td>UC6</td><td>M5</td></tr>
+    <tr><td><code>/app/saved</code></td><td>Saved medicines and saved pharmacies with current availability</td><td>UC11</td><td>M6</td></tr>
+    <tr><td><code>/app/checkout</code>, <code>/app/orders</code>, <code>/app/orders/[id]</code></td><td>Reserve and pay (Paymob sandbox), order list, receipt</td><td>Payment (S13)</td><td>M4</td></tr>
+    <tr><td colspan="4" style="background:var(--g50);font-weight:700;color:var(--g900)">Pharmacist</td></tr>
+    <tr><td><code>/pharmacy/register</code>, <code>/pharmacy/pending</code></td><td>Register pharmacy (licence, location on map), pending or rejected status</td><td>UC12</td><td>M1</td></tr>
+    <tr><td><code>/pharmacy</code></td><td>Stock: recent items, item search, two-tap status, Confirm, Undo toast, sync indicator, offline queue</td><td>UC14</td><td>M5</td></tr>
+    <tr><td><code>/pharmacy/audit</code></td><td>Stock audit log</td><td>UC14</td><td>M5</td></tr>
+    <tr><td><code>/pharmacy/hours</code></td><td>Weekday hours, overnight and duty hours, validation</td><td>UC15</td><td>M5</td></tr>
+    <tr><td><code>/pharmacy/reports</code></td><td>Reports inbox: confirm or fix a flagged record</td><td>UC10</td><td>M6</td></tr>
+    <tr><td><code>/pharmacy/orders</code></td><td>Incoming paid orders, mark ready or collected</td><td>Payment (S13)</td><td>M4</td></tr>
+    <tr><td colspan="4" style="background:var(--g50);font-weight:700;color:var(--g900)">Administrator (desktop portal)</td></tr>
+    <tr><td><code>/admin/login</code></td><td>Admin sign-in (email and password)</td><td>UC1</td><td>M1</td></tr>
+    <tr><td><code>/admin/approvals</code></td><td>Pending pharmacies, approve or reject with reason</td><td>UC12</td><td>M1</td></tr>
+    <tr><td><code>/admin/directory</code></td><td>All pharmacies, filter by status, suspend, reactivate, correct details</td><td>UC13</td><td>M3</td></tr>
+    <tr><td><code>/admin/catalogue</code></td><td>Dataset import, import report, product table, prescription status</td><td>UC16</td><td>M3</td></tr>
+    <tr><td><code>/admin/catalogue/quality</code></td><td>Data quality report (parsed, flagged)</td><td>UC16</td><td>M3</td></tr>
+    <tr><td><code>/admin/equivalences</code></td><td>Review computed equivalents, confirm or exclude, change log</td><td>UC16</td><td>M3</td></tr>
+    <tr><td><code>/admin/insights</code></td><td>Anonymous shortage dashboard by district and period, monthly CSV export</td><td>UC17</td><td>M6</td></tr>
+  </table>
+</section>
+
+<!-- ============ 7 MEMBERS ============ -->
+<section class="page">
+  <h2>7. Tasks per member</h2>
+  <p class="small">Each card lists the backend module, the API endpoints, the database tables, the pages, what "working" means, and your part in the demo video. Endpoints are under <code>/api</code>. Function numbers (1.1, 5.2, ...) are from PM1.</p>
+
+  <div class="member">
+    <div class="hd"><h3>M1 · Abdelrahman Moustafa Wanas</h3><span class="id">23101575 · branch <span class="branch" style="background:#fff">m1-wanas</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S1 Account Management</span><span class="tag">S2 Pharmacy Verification</span><span class="tag">UC1 UC2 UC12</span><span class="tag">FR1 to FR4, FR2</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li><code>POST /auth/otp/request</code>, <code>POST /auth/otp/verify</code>, <code>POST /auth/role</code>, <code>POST /auth/logout</code>, <code>POST /admin/auth/login</code>. OtpManager: hashed code, 5-minute expiry, 5 attempts then blocked, resend cancels the old code (1.1 to 1.5).</li>
+        <li>JWT cookie, <code>@Roles()</code> guard and <code>@CurrentUser()</code> decorator that every other module uses. <b>Deliver the guard first (day 2)</b>; until then others use the dev user header described in the README.</li>
+        <li><code>GET/PUT /me/preferences</code> (language, theme), <code>GET /policies/:type?lang=</code>, <code>DELETE /me</code> (deletes account and personal data, 4.1).</li>
+        <li><code>POST /pharmacies/register</code>, <code>GET /pharmacies/me/status</code>, <code>GET /admin/pharmacies?status=PENDING</code>, <code>POST /admin/pharmacies/:id/approve</code> and <code>/reject</code>. Export <code>VerificationService.isApproved()</code> for M5.</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Landing, login, OTP input, role selection, settings (patient and pharmacist), pharmacy registration with location picker, pending status, admin login, admin approvals queue.</li>
+      <li>App shell: next-intl setup, Arabic default with RTL, language and theme switch, the three layouts (patient bottom nav, pharmacy tab bar, admin sidebar).</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>Wrong code 5 times blocks the code; an expired code offers resend; a pending pharmacy cannot open stock tools; switching to English flips the whole app to LTR.</li></ul>
+      <h4>Demo video</h4><p class="small">Sign in as each role, show the OTP row in the <code>OtpCode</code> table, approve a pharmacy and show its status change in the database.</p>
+    </div>
+  </div>
+
+  <div class="member">
+    <div class="hd"><h3>M2 · Ahmed Mohamed Ali Hasan Dewidar</h3><span class="id">23101550 · branch <span class="branch" style="background:#fff">m2-dewidar</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S5 Medicine Search</span><span class="tag">S6 Medicine Information (details)</span><span class="tag">UC3 UC4</span><span class="tag">FR5 to FR8</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li>QueryNormalizer: remove diacritics, unify alef forms, ya and alef maqsura, Arabic-Indic digits (5.2). Share the same function with M3 through <code>packages/shared</code>.</li>
+        <li><code>GET /search/suggest?q=&amp;lang=</code> (max 10, with strength, form and pack size), <code>GET /search?q=&amp;inStock=&amp;openNow=&amp;lat=&amp;lng=</code> (max 20 results, 60-second ResultCache, NFR1).</li>
+        <li><code>GET /barcode/:code</code> (never guesses an unknown barcode), <code>POST /barcode/link</code>, <code>GET/DELETE /search/recent</code>, <code>GET /medicines/common</code>.</li>
+        <li><code>GET /medicines/:id</code>: facts, reference price notice, prescription status notice (7.1 to 7.3).</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Patient home, search results with 300 ms debounce and live suggestions, filters, no-results guidance, barcode scanner with manual entry, medicine details page (with slots for M3's alternatives, M4's availability summary and M5's follow button).</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>Searching "بنادول", "panadol" and "paracetamol" all find Panadol; a cached search returns in under 1 second; an unknown barcode shows the link option.</li></ul>
+      <h4>Demo video</h4><p class="small">Search in Arabic and English, scan a barcode, explain QueryNormalizer and the cache, show the new row in <code>RecentSearch</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="member">
+    <div class="hd"><h3>M3 · Abdelrahman Ahmed Mohamed Ezz</h3><span class="id">23101896 · branch <span class="branch" style="background:#fff">m3-ezz</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S4 Medicine Catalogue</span><span class="tag">S3 Pharmacy Directory</span><span class="tag">S6 Alternatives</span><span class="tag">UC5 UC13 UC16</span><span class="tag">FR9 to FR12</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li><b>Seed first (day 2)</b>: everyone needs products. Then <code>POST /admin/catalogue/import</code> (CSV upload): NameParser extracts strength, form and pack size; unparsed rows are flagged; normalised names are stored in indexed columns (9.1, 9.2, 9.5).</li>
+        <li><code>GET /admin/catalogue/quality</code>, <code>PUT /admin/catalogue/:id/prescription</code>, <code>GET /admin/catalogue/:id/changes</code>.</li>
+        <li>EquivalenceEngine: same set of active ingredients and overlapping form and strength (10.1); excludes unparsed products and admin overrides (10.2). <code>GET /admin/equivalences?productId=</code>, <code>POST /admin/equivalences/confirm</code> and <code>/exclude</code>.</li>
+        <li><code>GET /medicines/:id/alternatives?lat=&amp;lng=</code>: equivalents with the stock summary from M5's StockService and the medical notice; never substitutes automatically (10.3 to 10.5).</li>
+        <li>Export <code>CatalogueService.queryIndex()</code>, <code>getProduct()</code>, <code>findByBarcode()</code> for M2, M4 and M5.</li>
+        <li><code>GET /admin/directory?status=</code>, <code>POST /admin/directory/:id/suspend</code>, <code>/reactivate</code>, <code>PATCH /admin/directory/:id</code> (12.1 to 12.3).</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Admin catalogue page (upload with progress and import report), quality report, equivalence review with confirm and exclude, directory table. Patient: alternatives section with the notice "Confirm with your pharmacist before switching."</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>Importing the CSV shows parsed and flagged counts; an excluded pair no longer appears as an alternative; a suspended pharmacy disappears from patient results.</li></ul>
+      <h4>Demo video</h4><p class="small">Upload the dataset, show rows appear in <code>Product</code>, explain NameParser and EquivalenceEngine, show alternatives for an out-of-stock medicine.</p>
+    </div>
+  </div>
+
+  <div class="member">
+    <div class="hd"><h3>M4 · Ahmed Hesham Gebreil</h3><span class="id">23100763 · branch <span class="branch" style="background:#fff">m4-gebreil</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S7 Pharmacy Details</span><span class="tag">S8 availability and ranking</span><span class="tag">S13 Payment</span><span class="tag">UC7 UC8 UC9</span><span class="tag">FR13 to FR16, FR19</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li>Inside the stock module (coordinate with M5, separate files): AvailabilityAggregator, ConfidenceEvaluator (Unconfirmed after 24 h, Needs check from M6, never hides a record) and PharmacyRanker (freshness, distance, open now, reliability; available first; <b>no payment input</b>, 14.3).</li>
+        <li><code>GET /medicines/:id/availability?lat=&amp;lng=&amp;openNow=</code> and <code>GET /medicines/:id/summary</code> ("In stock at 3 pharmacies (1 needs check)").</li>
+        <li><code>GET /pharmacies/:id</code>, <code>GET /pharmacies/:id/items</code> (needs-check group last), <code>GET /pharmacies/:id/links</code> (directions, call, share).</li>
+        <li>Payment: <code>POST /orders</code>, <code>POST /payments/paymob/intent</code>, <code>POST /payments/paymob/callback</code> (verify HMAC before marking paid), <code>GET /orders</code>, <code>GET /orders/:id</code>, <code>PATCH /pharmacy/orders/:id</code>.</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Ranked pharmacy list and map view with toggle, PharmacyCard, pharmacy details page with directions, call and share, checkout with Paymob iframe, order list and receipt, pharmacist orders page.</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>A stale record shows Unconfirmed below fresh ones; list and map show the same pharmacies; a test-card payment marks the order PAID only after a valid callback.</li></ul>
+      <h4>Demo video</h4><p class="small">Explain the ranking formula, pay with a Paymob test card, show the <code>Payment</code> and <code>Order</code> rows change to PAID.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <div class="member">
+    <div class="hd"><h3>M5 · Mostafa Ahmed</h3><span class="id">23100850 · branch <span class="branch" style="background:#fff">m5-mostafa</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S8 Stock Management (updates, alerts)</span><span class="tag">S11 Opening Hours</span><span class="tag">UC6 UC14 UC15</span><span class="tag">FR17, FR18, FR20, FR22</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li><b>Deliver early (day 4)</b>: the StockRecord model, seed and <code>StockService.getSummary()</code>, because M2, M3, M4 and M6 read stock.</li>
+        <li><code>GET /stock/items?q=</code>, <code>GET /stock/recent</code>, <code>PUT /stock/:productId</code> (status), <code>POST /stock/:productId/confirm</code> (refresh time only, 17.4), <code>POST /stock/undo/:updateId</code> (4 seconds, 17.2), <code>POST /stock/sync</code> (queued updates in order, newest wins, 17.3), <code>GET /stock/audit</code>.</li>
+        <li>Every write checks <code>VerificationService.isApproved()</code> (M1) and writes a <code>StockAudit</code> row (17.5).</li>
+        <li>RestockAlertManager: <code>POST/GET/PATCH/DELETE /alerts</code>; when stock is confirmed inside a follower's radius, create a notification at most once per medicine and pharmacy per 24 hours (22.1 to 22.4). <code>GET /notifications</code>.</li>
+        <li><code>GET/PUT /hours</code>: weekday hours, overnight and duty hours, period validation; export <code>isOpenNow()</code> for M2 and M4.</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Pharmacist stock screen (two taps, Undo toast, Confirm, sync indicator, offline queue in IndexedDB with an offline banner), audit log, opening hours editor. Patient: follow button on the medicine page, alerts page, notification bell.</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>A status change takes at most 2 taps; Undo within 4 seconds restores the old status; updates made in airplane mode sync when back online; following a medicine and then setting it In stock creates one notification.</li></ul>
+      <h4>Demo video</h4><p class="small">Change a status and show the <code>StockRecord</code> and <code>StockAudit</code> rows update live, go offline and sync, show the restock notification.</p>
+    </div>
+  </div>
+
+  <div class="member">
+    <div class="hd"><h3>M6 · Fatma Wahby</h3><span class="id">23101437 · branch <span class="branch" style="background:#fff">m6-fatma</span></span></div>
+    <div class="bd">
+      <p><span class="tag">S9 Patient Reports</span><span class="tag">S10 Saved Items</span><span class="tag">S12 Shortage Insights</span><span class="tag">UC10 UC11 UC17</span><span class="tag">FR21, FR23, FR24</span></p>
+      <h4>Backend</h4>
+      <ul class="small">
+        <li><code>POST /reports</code>: ReportValidator (note up to 200 characters, one report per device per record per day), ReportRecorder (anonymous device ID only), FlagManager marks Needs check without changing the status (21.1 to 21.3).</li>
+        <li>ReliabilityCalculator: default 0.5, floor 0.25; export <code>getReliabilityInput()</code> and <code>needsCheck()</code> for M4's ranker.</li>
+        <li>ExpiryScheduler (cron, hourly): stops counting reports older than 48 hours and clears the flag; a pharmacist update also clears it (21.4).</li>
+        <li><code>GET /pharmacy/reports</code>, <code>POST /pharmacy/reports/:id/resolve</code> (confirm, or fix through M5's StockService, 21.5).</li>
+        <li><code>GET/POST/DELETE /saved/medicines</code> and <code>/saved/pharmacies</code> with current availability (23.1 to 23.4).</li>
+        <li><code>GET /admin/insights?district=&amp;from=&amp;to=</code> (anonymous aggregation of Out and Low records and reports, 24.1, 24.2), <code>GET /admin/insights/export.csv</code> (24.3).</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul class="small"><li>Report bottom sheet on the pharmacy page (reasons, note counter, privacy hint, thank-you), pharmacist reports inbox, saved items page with tabs, admin insights dashboard (KPI tiles, chart by district and period, export button).</li></ul>
+      <h4>Done when</h4>
+      <ul class="small"><li>A second report on the same record from the same device on the same day is rejected; the record shows Needs check but keeps its status; the CSV downloads with no phone numbers in it.</li></ul>
+      <h4>Demo video</h4><p class="small">Submit a report and show the <code>Report</code> row and the Needs check flag, resolve it from the inbox, show the dashboard and the export.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 TIMELINE ============ -->
+<section class="page">
+  <h2>8. Timeline and dependencies</h2>
+  <p>Day 1 is the day the starter repository is shared. Days are working days. If the bonus deadline is earlier, keep the order and shorten each phase.</p>
+  <table>
+    <tr><th style="width:15%">Days</th><th style="width:25%">Phase</th><th>Everyone does</th></tr>
+    <tr><td>Day 1</td><td>Setup</td><td>Clone, install, run web and api locally, open Swagger, create your branch, read your card in section 7 and your Figma frames. Post "running" in the team chat.</td></tr>
+    <tr><td>Days 2 to 6</td><td>Backend first</td><td>Prisma models and migration for your tables, seed data, module with controller, managers and repository, endpoints tested in Swagger, unit tests for the main rules (OTP limits, normaliser, ranking, undo, report limit).</td></tr>
+    <tr><td>Days 5 to 10</td><td>Frontend pages</td><td>Build your pages from the Figma frames with the shared components, connect them to your endpoints, add loading, empty, error and offline states, Arabic and English text.</td></tr>
+    <tr><td>Days 11 to 13</td><td>Integration</td><td>Connect the cross-service slots (alternatives, availability, follow, report sheet), test the full journeys below, fix bugs, check RTL and mobile width.</td></tr>
+    <tr><td>Days 14 to 15</td><td>Video and README</td><td>Record your demo part (pages, backend code, live DB change), write your README section, final PR merged.</td></tr>
+  </table>
+
+  <h3>Who waits for whom (deliver these first)</h3>
+  <table>
+    <tr><th style="width:30%">Deliverable</th><th style="width:15%">From</th><th style="width:12%">By</th><th>Needed by</th></tr>
+    <tr><td>Auth guard, <code>@CurrentUser()</code>, dev login</td><td>M1</td><td>Day 2</td><td>Everyone</td></tr>
+    <tr><td>Product seed and <code>CatalogueService</code> reads</td><td>M3</td><td>Day 2</td><td>M2, M4, M5</td></tr>
+    <tr><td>Shared UI components and layouts</td><td>M1 (shell) + each owner of a component</td><td>Day 5</td><td>Everyone's pages</td></tr>
+    <tr><td>StockRecord seed, <code>getSummary()</code>, <code>isOpenNow()</code></td><td>M5</td><td>Day 4</td><td>M2, M3, M4, M6</td></tr>
+    <tr><td><code>needsCheck()</code>, <code>getReliabilityInput()</code></td><td>M6</td><td>Day 6</td><td>M4 (ranking)</td></tr>
+    <tr><td><code>isApproved()</code></td><td>M1</td><td>Day 4</td><td>M5</td></tr>
+  </table>
+  <p class="small">Until a dependency is merged, code against its interface in <code>packages/shared</code> and use a simple stub, so nobody is blocked.</p>
+
+  <h3>End-to-end journeys we test before recording</h3>
+  <ol class="small">
+    <li><b>Patient:</b> sign in → search "بنادول" → medicine page → ranked pharmacies (list, then map) → pharmacy page → directions → report a record → save the pharmacy.</li>
+    <li><b>Patient, out of stock:</b> medicine not available → alternatives with notice → follow the medicine → pharmacist sets it In stock → notification appears.</li>
+    <li><b>Pharmacist:</b> register → pending → admin approves → stock screen → two-tap update → Undo → offline update syncs → reports inbox → fix → hours.</li>
+    <li><b>Admin:</b> sign in → approve pharmacy → import catalogue → quality report → exclude an equivalence → suspend a pharmacy → insights → export CSV.</li>
+    <li><b>Order:</b> patient reserves and pays with a Paymob test card → pharmacist sees the paid order → marks ready.</li>
+  </ol>
+</section>
+
+<!-- ============ 9 RULES ============ -->
+<section class="page">
+  <h2>9. Team rules (read before you write any code)</h2>
+  <h3>Git and pull requests</h3>
+  <div class="rule"><b>1. Never push to <code>main</code>.</b> <code>main</code> is protected and is what gets deployed. All work goes through a pull request (PR) into <code>main</code>.</div>
+  <div class="rule"><b>2. Work on your own branch</b> (<span class="branch">m1-wanas</span>, <span class="branch">m2-dewidar</span>, <span class="branch">m3-ezz</span>, <span class="branch">m4-gebreil</span>, <span class="branch">m5-mostafa</span>, <span class="branch">m6-fatma</span>). One branch per member is graded, so <b>never delete your branch</b>, even after a merge. Uncheck "delete branch" when merging.</div>
+  <div class="rule"><b>3. Open a PR before your work reaches <code>main</code></b>, and keep PRs small (one feature or one page). Fill in the PR template: what changed, which use case and FR, screenshots for UI, how to test.</div>
+  <div class="rule"><b>4. At least one teammate reviews and approves</b>, and the CI checks (lint, type check, tests, build) must be green before merging. Review others' PRs within a day.</div>
+  <div class="rule"><b>5. Update your branch from <code>main</code> every day</b> before you start: <code>git checkout m2-dewidar</code> → <code>git pull origin main</code>. Fix conflicts on your branch, never on <code>main</code>.</div>
+  <div class="rule"><b>6. Commit often with clear messages</b> in this format: <code>feat(search): add Arabic query normaliser</code>, <code>fix(stock): undo after 4 s</code>, <code>docs(readme): add search section</code>. Types: feat, fix, refactor, test, docs, chore, style. Commits are graded, so commit your own work from your own account.</div>
+  <div class="rule"><b>7. Never commit secrets.</b> No <code>.env</code>, passwords, Paymob keys or database URLs in Git. Add new variables to <code>.env.example</code> with an empty value and tell the repo owner the real value privately.</div>
+  <div class="rule"><b>8. Never force-push</b> to a branch that someone else uses, and never rewrite <code>main</code> history.</div>
+
+  <h3>Code</h3>
+  <div class="rule"><b>9. Stay inside your folders</b> (<code>modules/&lt;your service&gt;</code>, <code>features/&lt;your service&gt;</code>, your routes). Shared files (<code>schema.prisma</code>, <code>packages/shared</code>, <code>components/ui</code>, layouts, <code>messages/*.json</code>) are changed in their own small PR, announced in the team chat first.</div>
+  <div class="rule"><b>10. Use the names from our diagrams.</b> Classes, methods and endpoints follow PM2 (OtpManager, SearchEngine, PharmacyRanker ...). The grader compares the code with the diagrams.</div>
+  <div class="rule"><b>11. Call other services only through their exported service class</b>, never through their repository or tables directly.</div>
+  <div class="rule"><b>12. No hard-coded colours, sizes or text.</b> Use design tokens and the shared components; every visible string goes into <code>ar.json</code> and <code>en.json</code>.</div>
+  <div class="rule"><b>13. Check every page</b> at 390 px width, in Arabic (RTL) and English, in light and dark theme, with loading, empty, error and offline states.</div>
+  <div class="rule"><b>14. Validate every request</b> with zod or class-validator and return clear errors. Never trust the client for role or pharmacy ID; read them from the session.</div>
+  <div class="rule"><b>15. Privacy:</b> reports and insights store only an anonymous device ID, never a phone number (NFR4). Use only fake test data; no real patient data.</div>
+  <div class="rule"><b>16. Do not change hosting, CI or repository settings.</b> Ask the repo owner instead.</div>
+
+  <h3>Communication</h3>
+  <div class="rule"><b>17. Post a short daily update</b> in the team chat: done yesterday, doing today, blocked by. Move your Trello cards (In Progress, Review, Done) so the Scrum board stays true.</div>
+  <div class="rule"><b>18. Ask early.</b> If you are blocked for more than a few hours, say so in the chat and stub the dependency.</div>
+</section>
+
+<!-- ============ 10 DOD ============ -->
+<section class="page">
+  <h2>10. Definition of done (check before every PR)</h2>
+  <div class="grid2">
+    <div class="box">
+      <h4>Backend</h4>
+      <ul class="check small">
+        <li>Endpoints work in Swagger with real database data</li>
+        <li>Validation and role guard on every endpoint</li>
+        <li>Class and method names match PM2</li>
+        <li>Unit tests for the business rules pass</li>
+        <li>Migration and seed included, run cleanly on a fresh DB</li>
+        <li>No secrets, no <code>console.log</code> left behind</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Frontend</h4>
+      <ul class="check small">
+        <li>Matches the Figma frame (tokens, spacing, components)</li>
+        <li>Uses real API data, no mock arrays</li>
+        <li>Loading, empty, error and offline states</li>
+        <li>Arabic RTL and English, light and dark</li>
+        <li>Works at 390 px; touch targets at least 44 px</li>
+        <li>Status shown with icon and word, not colour only</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Pull request</h4>
+      <ul class="check small">
+        <li>Branch is up to date with <code>main</code></li>
+        <li>PR template filled, screenshots attached</li>
+        <li>CI is green</li>
+        <li>One approval from a teammate</li>
+        <li>Merged without deleting your branch</li>
+        <li>Trello card moved to Done</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Demo video part (about 3 minutes each)</h4>
+      <ul class="check small">
+        <li>Show every page you own working</li>
+        <li>Walk through your controller, one manager and the repository</li>
+        <li>Do one action on the site and show the row change live (Prisma Studio or the DB console)</li>
+        <li>If your pages belong to a role, log in as that role on camera</li>
+        <li>Send your clip and file to the video editor by Day 15</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>README section (each member writes their own)</h3>
+  <p class="small">Under "Features" in the root README: your name, your services, your pages, your main endpoints, and one screenshot. The repo owner writes the project name, team list, live link, and how to run.</p>
+
+  <div class="note" style="margin-top:6mm"><b>Questions about this plan</b> go to the team chat. If a task is unclear, the PM1 function number and the PM2 diagram named in your card are the source of truth.</div>
+  <p class="footer-note">Ctrl+Alt+Elite · Wafra · Bonus implementation plan · 19 December 2026</p>
+</section>
+
+</body>
+</html>
