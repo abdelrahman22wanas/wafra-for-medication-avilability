@@ -1,0 +1,69 @@
+/**
+ * Browser-side API client. Calls /api/... on the same origin (Next rewrites it to the Nest API),
+ * so the httpOnly session cookie is sent automatically.
+ */
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public data: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+type Options = { method?: string; body?: unknown; form?: FormData; signal?: AbortSignal };
+
+export async function api<T = unknown>(path: string, opts: Options = {}): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method: opts.method ?? (opts.body || opts.form ? "POST" : "GET"),
+    credentials: "same-origin",
+    headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
+    signal: opts.signal,
+  });
+  const text = await res.text();
+  const data = text ? safeJson(text) : null;
+  if (!res.ok) {
+    const d = (data ?? {}) as Record<string, unknown>;
+    // Nest wraps our { code, message } objects as the response body.
+    throw new ApiError(
+      res.status,
+      String(d.code ?? (res.status === 401 ? "NOT_SIGNED_IN" : "ERROR")),
+      String(d.message ?? res.statusText),
+      d,
+    );
+  }
+  return data as T;
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text };
+  }
+}
+
+export type Role = "PATIENT" | "PHARMACIST" | "ADMIN";
+export type PharmacyStatus = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+
+export type Me =
+  | {
+      kind: "user";
+      id: string;
+      phone: string;
+      role: Exclude<Role, "ADMIN"> | null;
+      preferences: { language: "ar" | "en"; theme: "light" | "dark" | "system" };
+      pharmacy: { id: string; name: string; status: PharmacyStatus } | null;
+    }
+  | { kind: "admin"; id: string; role: "ADMIN"; email: string; name: string };
+
+/** Where each role lands after signing in. */
+export function homeFor(role: Role | null): string {
+  if (role === "PATIENT") return "/app";
+  if (role === "PHARMACIST") return "/pharmacy";
+  if (role === "ADMIN") return "/admin/approvals";
+  return "/role";
+}

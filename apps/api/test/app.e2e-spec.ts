@@ -1,29 +1,96 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import type { App } from 'supertest/types.js';
 
-describe('AppController (e2e)', () => {
+// Runs against a real, migrated and seeded database (pnpm db:migrate && pnpm db:seed).
+// Skipped when DATABASE_URL is not set, so `pnpm test` stays green without a database.
+const rootEnv = resolve(process.cwd(), '../../.env');
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+process.env.SMS_MODE = 'dev';
+
+const run = process.env.DATABASE_URL ? describe : describe.skip;
+const phone = () => `+2010${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+
+run('S1 + S2 flow (e2e)', () => {
   let app: INestApplication<App>;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
+  beforeAll(async () => {
+    const { Test } = await import('@nestjs/testing');
+    const { default: cookieParser } = await import('cookie-parser');
+    const { AppModule } = await import('../src/app.module.js');
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    app.setGlobalPrefix('api');
+    app.use(cookieParser());
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app?.close();
   });
 
-  afterEach(async () => {
-    await app.close();
+  async function signIn(agent: ReturnType<typeof request.agent>, number: string) {
+    const sent = await agent.post('/api/auth/otp/request').send({ phone: number }).expect(200);
+    expect(sent.body.devCode).toMatch(/^\d{6}$/);
+    return agent.post('/api/auth/otp/verify').send({ phone: number, code: sent.body.devCode }).expect(200);
+  }
+
+  it('blocks a code after 5 wrong tries', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const number = phone();
+    const sent = await agent.post('/api/auth/otp/request').send({ phone: number }).expect(200);
+    const wrong = sent.body.devCode === '000000' ? '111111' : '000000';
+    for (let left = 4; left >= 0; left--) {
+      const res = await agent.post('/api/auth/otp/verify').send({ phone: number, code: wrong });
+      expect(res.body.code).toBe(left === 0 ? 'CODE_BLOCKED' : 'WRONG_CODE');
+    }
+    const res = await agent.post('/api/auth/otp/verify').send({ phone: number, code: sent.body.devCode });
+    expect(res.status).toBe(423);
+  });
+
+  it('pharmacist registers, waits, and is approved by the admin', async () => {
+    const pharmacist = request.agent(app.getHttpServer());
+    const signedIn = await signIn(pharmacist, phone());
+    expect(signedIn.body.needsRole).toBe(true);
+    await pharmacist.post('/api/auth/role').send({ role: 'PHARMACIST' }).expect(200);
+    expect((await pharmacist.get('/api/pharmacies/me/status').expect(200)).body.status).toBe('NONE');
+
+    const license = `E2E-${Date.now()}`;
+    await pharmacist
+      .post('/api/pharmacies/register')
+      .field('name', 'E2E Test Pharmacy')
+      .field('licenseNumber', license)
+      .field('phone', '01012345678')
+      .field('address', '1 Test Street')
+      .field('district', 'North Coast')
+      .field('latitude', '30.83')
+      .field('longitude', '28.95')
+      .attach('license', Buffer.from('%PDF-1.4 test'), { filename: 'license.pdf', contentType: 'application/pdf' })
+      .expect(201);
+    const pending = await pharmacist.get('/api/pharmacies/me/status').expect(200);
+    expect(pending.body.status).toBe('PENDING');
+
+    // A patient-only or signed-out caller cannot reach admin routes.
+    await request(app.getHttpServer()).get('/api/admin/pharmacies').expect(401);
+    await pharmacist.get('/api/admin/pharmacies').expect(403);
+
+    const admin = request.agent(app.getHttpServer());
+    await admin
+      .post('/api/admin/auth/login')
+      .send({ email: 'admin@wafra.local', password: process.env.ADMIN_SEED_PASSWORD || 'wafra-admin-dev' })
+      .expect(200);
+    const queue = await admin.get('/api/admin/pharmacies?status=PENDING').expect(200);
+    const mine = queue.body.find((p: { licenseNumber: string }) => p.licenseNumber === license);
+    expect(mine).toBeTruthy();
+    await admin.get(`/api/admin/pharmacies/${mine.id}/license`).expect(200);
+    await admin.post(`/api/admin/pharmacies/${mine.id}/approve`).expect(200);
+
+    expect((await pharmacist.get('/api/pharmacies/me/status').expect(200)).body.status).toBe('APPROVED');
+
+    // Clean up: deleting the account removes the pharmacy too.
+    await pharmacist.delete('/api/me').expect(200);
+    await pharmacist.get('/api/me').expect(401);
   });
 });
