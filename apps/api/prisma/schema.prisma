@@ -44,6 +44,8 @@ model User {
 
   sessions Session[]
   pharmacy Pharmacy?
+  savedMedicines SavedMedicine[]
+  savedPharmacies SavedPharmacy[]
 }
 
 /// One-time sign-in code. Only a hash of the code is stored (FR1, 1.1 to 1.5).
@@ -82,6 +84,8 @@ model Admin {
 
   sessions  Session[]
   decisions VerificationDecision[]
+  reports Report[]
+  savedBy SavedPharmacy[]
 }
 
 // ─── D2 PharmacyDB · owner M1 (create, approve), M3 (directory edits) ──────
@@ -135,4 +139,60 @@ model VerificationDecision {
   admin    Admin    @relation(fields: [adminId], references: [id])
 
   @@index([pharmacyId])
+}
+
+
+// ─── D6 ReportDB · owner M6 ────────────────────────────────────────────────
+
+enum ReportReason {
+  NOT_THERE
+  WRONG_ITEM
+  CLOSED
+}
+
+model Report {
+  id            String       @id @default(cuid())
+  stockRecordId String
+  pharmacyId    String
+  productId     String
+  deviceId      String
+  reason        ReportReason
+  note          String?      @db.VarChar(200)
+  dayKey        String
+  active        Boolean      @default(true)
+  needsCheck    Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([stockRecordId, deviceId, dayKey])
+  @@index([pharmacyId, active, createdAt])
+  @@index([productId, createdAt])
+}
+
+// ─── D7 SavedDB · owner M6 ─────────────────────────────────────────────────
+
+model SavedMedicine {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+}
+
+model SavedPharmacy {
+  id        String   @id @default(cuid())
+  userId    String
+  pharmacyId String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pharmacyId])
+  @@index([userId, createdAt])
 }
