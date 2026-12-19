@@ -1,9 +1,7 @@
-import { Body, Controller, Get, Headers, Param, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
-import { CurrentPharmacy } from '../verification/approved-pharmacy.guard.js';
-import { ApprovedPharmacyGuard } from '../verification/approved-pharmacy.guard.js';
-import { CurrentUser, Roles } from '../../common/auth.js';
-import type { AuthUser } from '../../common/auth.js';
+import { CurrentPharmacy, ApprovedPharmacyGuard } from '../verification/approved-pharmacy.guard.js';
+import { CurrentUser, Roles, type AuthUser } from '../../common/auth.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { ReportInbox, ReportRecorder } from './report.service.js';
 
@@ -19,9 +17,9 @@ export class ReportController {
   constructor(private readonly recorder: ReportRecorder) {}
   @Roles('PATIENT')
   @Post()
-  submit(@CurrentUser() user: AuthUser, @Headers('x-device-id') deviceId: string | undefined, @Body(new ZodPipe(reportBody)) body: z.infer<typeof reportBody>) {
+  submit(@CurrentUser() _user: AuthUser, @Headers('x-device-id') deviceId: string | undefined, @Body(new ZodPipe(reportBody)) body: z.infer<typeof reportBody>) {
     if (!deviceId || !/^[a-zA-Z0-9_-]{16,128}$/.test(deviceId)) {
-      throw new (class extends Error {})();
+      throw new BadRequestException({ code: 'DEVICE_ID_REQUIRED', message: 'A valid anonymous device ID is required.' });
     }
     return this.recorder.submit({ ...body, deviceId, note: body.note || undefined });
   }
