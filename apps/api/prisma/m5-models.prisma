@@ -1,0 +1,82 @@
+// M5 (D5 StockDB). APPEND to schema.prisma in a small PR announced in the team chat.
+// Adjust the relation targets (Pharmacy, Product, User) if their model names differ.
+
+enum StockStatus {
+  IN_STOCK
+  LOW
+  OUT
+}
+
+enum StockAction {
+  UPDATE
+  CONFIRM
+  UNDO
+  SYNC
+}
+
+model StockRecord {
+  id          String      @id @default(cuid())
+  pharmacyId  String
+  productId   String
+  status      StockStatus
+  confirmedAt DateTime    @default(now())
+  updatedById String
+  updatedAt   DateTime    @updatedAt
+  pharmacy    Pharmacy    @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([pharmacyId, productId])
+  @@index([productId])
+}
+
+model StockAudit {
+  id         String       @id @default(cuid())
+  pharmacyId String
+  productId  String
+  userId     String
+  action     StockAction
+  oldStatus  StockStatus?
+  newStatus  StockStatus
+  undone     Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([pharmacyId, createdAt])
+}
+
+model RestockAlert {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  radiusKm  Int      @default(5)
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  type       String // RESTOCK
+  productId  String?
+  pharmacyId String?
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, productId, pharmacyId, createdAt])
+}
+
+model OpeningHours {
+  id         String  @id @default(cuid())
+  pharmacyId String
+  weekday    Int // 0 = Sunday ... 6 = Saturday
+  opensAt    String // HH:mm
+  closesAt   String // HH:mm; <= opensAt means overnight
+  isDuty     Boolean @default(false)
+
+  @@index([pharmacyId, weekday])
+}
