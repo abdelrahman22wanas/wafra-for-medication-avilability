@@ -175,5 +175,14 @@
   "placeholder": {
     "patientHome": "Search and medicine pages",
     "stock": "Stock tools"
+  },
+  "saved": {
+    "title": "Saved items",
+    "medicines": "Medicines",
+    "pharmacies": "Pharmacies",
+    "medicineId": "Medicine · {id}",
+    "remove": "Remove",
+    "emptyMedicines": "You have not saved any medicines yet.",
+    "emptyPharmacies": "You have not saved any pharmacies yet."
   }
 }
