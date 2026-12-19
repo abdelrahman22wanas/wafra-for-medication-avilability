@@ -2,6 +2,11 @@
 
 **Owner:** M6 Fatma Wahby
 
-Components (from PM2 Level 2 and Level 3): SavedItemController, SavedItemManager, SavedRepository.
+Implemented:
+- `GET /api/saved` returns a patient's saved medicine and pharmacy records.
+- `POST /api/saved/medicines`, `DELETE /api/saved/medicines`
+- `POST /api/saved/pharmacies`, `DELETE /api/saved/pharmacies`
+- All endpoints are patient-only; each item is unique per patient and item.
+- Patient page: `/app/saved`, with medicine/pharmacy tabs and remove actions.
 
-Tasks: see section 7 of `docs/WAFRA-Bonus-Team-Plan.pdf`.
+Integration still required: resolve product IDs through M3 CatalogueService and enrich saved medicine/pharmacy cards with current stock availability through the relevant exported catalogue/stock services.
