@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Res } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { Roles } from '../../common/auth.js';
@@ -10,11 +10,14 @@ export class InsightsController {
   constructor(private readonly data: InsightsRepository) {}
   @Get()
   dashboard(@Query('district') district?: string, @Query('from') from?: string, @Query('to') to?: string) {
-    const parsedFrom = date.safeParse(from), parsedTo = date.safeParse(to);
-    const end = parsedTo.success ? new Date(parsedTo.data + 'T23:59:59.999Z') : new Date();
-    const start = parsedFrom.success ? new Date(parsedFrom.data + 'T00:00:00.000Z') : new Date(end.getTime() - 30 * 86400000);
-    if (start > end) throw new Error('from must be before to');
-    return this.data.aggregate(start, end, district);
+    const parsedFrom = from === undefined || from === '' ? undefined : date.safeParse(from);
+    const parsedTo = to === undefined || to === '' ? undefined : date.safeParse(to);
+    if (parsedFrom && !parsedFrom.success) throw new BadRequestException({ code: 'INVALID_FROM_DATE', message: 'from must be an ISO date (YYYY-MM-DD).' });
+    if (parsedTo && !parsedTo.success) throw new BadRequestException({ code: 'INVALID_TO_DATE', message: 'to must be an ISO date (YYYY-MM-DD).' });
+    const end = parsedTo?.success ? new Date(parsedTo.data + 'T23:59:59.999Z') : new Date();
+    const start = parsedFrom?.success ? new Date(parsedFrom.data + 'T00:00:00.000Z') : new Date(end.getTime() - 30 * 86400000);
+    if (start > end) throw new BadRequestException({ code: 'INVALID_DATE_RANGE', message: 'from must be on or before to.' });
+    return this.data.aggregate(start, end, district?.trim() || undefined);
   }
   @Get('export.csv')
   async export(@Query('district') district: string | undefined, @Query('from') from: string | undefined, @Query('to') to: string | undefined, @Res() res: Response) {
