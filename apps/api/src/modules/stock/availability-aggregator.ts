@@ -56,6 +56,24 @@ export class PharmacyRanker {
   }
 }
 
+export interface AvailabilityResult {
+  /** Every pharmacy that has a record for the medicine, best first. Stale and needs-check records stay in. */
+  pharmacies: RankedAvailability[];
+  summary: { inStock: number; needsCheck: number; total: number };
+}
+
+/**
+ * PM2 S8 AvailabilityAggregator: turns the stock records of one medicine into the ranked list
+ * and the summary ("In stock at 3 pharmacies (1 needs check)") that the search screens show.
+ */
+export class AvailabilityAggregator {
+  constructor(private readonly ranker = new PharmacyRanker()) {}
+
+  aggregate(records: AvailabilityRecord[], now = new Date()): AvailabilityResult {
+    return { pharmacies: this.ranker.rank(records, now), summary: this.ranker.summary(records) };
+  }
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 }

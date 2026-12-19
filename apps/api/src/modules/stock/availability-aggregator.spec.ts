@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type AvailabilityRecord, ConfidenceEvaluator, PharmacyRanker } from './availability-aggregator.js';
+import { AvailabilityAggregator, type AvailabilityRecord, ConfidenceEvaluator, PharmacyRanker } from './availability-aggregator.js';
 
 const NOW = new Date('2026-01-01T12:00:00.000Z');
 const HOUR = 60 * 60 * 1000;
@@ -60,5 +60,30 @@ describe('PharmacyRanker', () => {
     const [unpaid] = ranker.rank([{ ...plain, payment: 'UNPAID' } as AvailabilityRecord], NOW);
     expect(paid.rankScore).toBe(without.rankScore);
     expect(unpaid.rankScore).toBe(without.rankScore);
+  });
+});
+
+describe('AvailabilityAggregator', () => {
+  it('returns the ranked pharmacies and the summary together, hiding nothing', () => {
+    const result = new AvailabilityAggregator().aggregate(
+      [
+        sample({ pharmacyId: 'out', status: 'OUT' }),
+        sample({ pharmacyId: 'stale', confirmedAt: new Date(NOW.getTime() - 30 * HOUR) }),
+        sample({ pharmacyId: 'check', needsCheck: true }),
+        sample({ pharmacyId: 'best' }),
+      ],
+      NOW,
+    );
+    expect(result.pharmacies).toHaveLength(4);
+    expect(result.pharmacies[0].pharmacyId).toBe('best');
+    expect(result.pharmacies.at(-1)?.pharmacyId).toBe('out');
+    expect(result.summary).toEqual({ inStock: 3, needsCheck: 1, total: 4 });
+  });
+
+  it('handles a medicine nobody stocks', () => {
+    expect(new AvailabilityAggregator().aggregate([], NOW)).toEqual({
+      pharmacies: [],
+      summary: { inStock: 0, needsCheck: 0, total: 0 },
+    });
   });
 });
