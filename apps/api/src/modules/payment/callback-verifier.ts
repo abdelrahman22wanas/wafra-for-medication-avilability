@@ -1,41 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export interface PaymobTransaction {
-  amount_cents?: number | string;
-  created_at?: string;
-  currency?: string;
-  error_occured?: boolean | string;
-  has_parent_transaction?: boolean | string;
-  id?: number | string;
-  integration_id?: number | string;
-  is_3d_secure?: boolean | string;
-  is_auth?: boolean | string;
-  is_capture?: boolean | string;
-  is_refunded?: boolean | string;
-  is_standalone_payment?: boolean | string;
-  is_voided?: boolean | string;
-  order?: { id?: number | string } | number | string;
-  owner?: number | string;
-  parent_transaction?: number | string | null;
-  success?: boolean | string;
-  [key: string]: unknown;
-}
-
-/** Verifies Paymob's transaction callback HMAC using its documented field order. */
-export class CallbackVerifier {
-  verify(transaction: PaymobTransaction, receivedHmac: string, secret: string): boolean {
-    if (!secret || !receivedHmac || !/^[a-f\d]{128}$/i.test(receivedHmac)) return false;
-    const canonical = PAYMOB_HMAC_FIELDS.map((field) => {
-      const value = field === 'order.id' ? orderId(transaction.order) : transaction[field];
-      return normalize(value);
-    }).join('');
-    const expected = createHmac('sha512', secret).update(canonical, 'utf8').digest();
-    const received = Buffer.from(receivedHmac, 'hex');
-    return received.length === expected.length && timingSafeEqual(received, expected);
-  }
-}
-
-const PAYMOB_HMAC_FIELDS = [
+/**
+ * Paymob signs 20 values, concatenated in this exact order, with HMAC-SHA512.
+ * Source: https://developers.paymob.com/paymob-docs/developers/webhook-callbacks-and-hmac/hmac/hmac-transaction-callback
+ *
+ * Paymob sends the same transaction two ways and names two of the fields differently:
+ *  - "processed" callback: POST with a JSON body { obj: { ... } }  -> the fields are inside `obj`; order.id
+ *  - "response" callback:  GET with query parameters               -> flat fields; order_id
+ */
+const HMAC_FIELDS = [
   'amount_cents',
   'created_at',
   'currency',
@@ -49,18 +22,54 @@ const PAYMOB_HMAC_FIELDS = [
   'is_refunded',
   'is_standalone_payment',
   'is_voided',
-  'order.id',
+  { post: 'order.id', get: 'order_id' },
   'owner',
-  'parent_transaction',
+  'pending',
+  'source_data.pan',
+  'source_data.sub_type',
+  'source_data.type',
+  'success',
 ] as const;
 
-function orderId(order: PaymobTransaction['order']): unknown {
-  if (typeof order === 'object' && order !== null) return order.id;
-  return order;
+/** `post` = the JSON body of the processed callback. `get` = the query parameters of the response callback. */
+export type CallbackKind = 'post' | 'get';
+
+export type CallbackData = Record<string, unknown>;
+
+/** Verifies the `hmac` that Paymob sends with a transaction callback. */
+export class CallbackVerifier {
+  verify(data: CallbackData, receivedHmac: string, secret: string, kind: CallbackKind = 'post'): boolean {
+    if (!secret || !/^[a-f\d]{128}$/i.test(receivedHmac)) return false;
+    const expected = createHmac('sha512', secret).update(this.concatenate(data, kind), 'utf8').digest();
+    const received = Buffer.from(receivedHmac, 'hex');
+    return received.length === expected.length && timingSafeEqual(received, expected);
+  }
+
+  /** The string Paymob signs. Public so tests can compare it with Paymob's documented example. */
+  concatenate(data: CallbackData, kind: CallbackKind = 'post'): string {
+    const root = kind === 'post' ? data.obj : data;
+    if (typeof root !== 'object' || root === null) return '';
+    return HMAC_FIELDS.map((field) => {
+      const path = typeof field === 'string' ? field : field[kind];
+      return normalize(read(root as CallbackData, path));
+    }).join('');
+  }
+}
+
+/** Reads `a.b.c`: a literal key first (query strings are flat, e.g. "source_data.pan"), then nested objects. */
+function read(data: CallbackData, path: string): unknown {
+  if (path in data) return data[path];
+  let current: unknown = data;
+  for (const part of path.split('.')) {
+    if (typeof current !== 'object' || current === null) return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
 }
 
 function normalize(value: unknown): string {
-  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'bigint') return String(value);
   if (typeof value === 'boolean') return value ? 'true' : 'false';
-  return String(value);
+  return ''; // null, undefined, or an unexpected object: Paymob signs missing values as empty
 }
