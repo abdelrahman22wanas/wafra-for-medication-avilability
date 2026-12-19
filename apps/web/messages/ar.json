@@ -184,5 +184,15 @@
     "remove": "إزالة",
     "emptyMedicines": "لم تحفظ أي أدوية بعد.",
     "emptyPharmacies": "لم تحفظ أي صيدليات بعد."
+  },
+  "reports": {
+    "title": "بلاغات المرضى",
+    "reason_NOT_THERE": "الدواء غير متوفر",
+    "reason_WRONG_ITEM": "دواء أو سجل مخزون غير صحيح",
+    "reason_CLOSED": "الصيدلية مغلقة",
+    "needsCheck": "يحتاج إلى مراجعة",
+    "record": "سجل المخزون · {id}",
+    "resolve": "تمت المراجعة",
+    "empty": "لا توجد بلاغات نشطة."
   }
 }
