@@ -194,5 +194,19 @@
     "record": "Stock record · {id}",
     "resolve": "Mark as reviewed",
     "empty": "No active reports."
+  },
+  "insights": {
+    "title": "Shortage insights",
+    "district": "District",
+    "allDistricts": "All districts",
+    "from": "From",
+    "to": "To",
+    "totalReports": "Patient reports",
+    "byReason": "Reports by reason",
+    "reason_NOT_THERE": "Medicine not available",
+    "reason_WRONG_ITEM": "Wrong item",
+    "reason_CLOSED": "Pharmacy closed",
+    "empty": "No reports for this period.",
+    "export": "Export CSV"
   }
 }
