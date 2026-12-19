@@ -184,5 +184,15 @@
     "remove": "Remove",
     "emptyMedicines": "You have not saved any medicines yet.",
     "emptyPharmacies": "You have not saved any pharmacies yet."
+  },
+  "reports": {
+    "title": "Patient reports",
+    "reason_NOT_THERE": "Medicine was not available",
+    "reason_WRONG_ITEM": "Wrong medicine or stock item",
+    "reason_CLOSED": "Pharmacy was closed",
+    "needsCheck": "Needs check",
+    "record": "Stock record · {id}",
+    "resolve": "Mark as reviewed",
+    "empty": "No active reports."
   }
 }
