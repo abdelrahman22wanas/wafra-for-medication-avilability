@@ -1,0 +1,36 @@
+import { Body, Controller, Get, Headers, Param, Post, UseGuards } from '@nestjs/common';
+import { z } from 'zod';
+import { CurrentPharmacy } from '../verification/approved-pharmacy.guard.js';
+import { ApprovedPharmacyGuard } from '../verification/approved-pharmacy.guard.js';
+import { CurrentUser, Roles } from '../../common/auth.js';
+import type { AuthUser } from '../../common/auth.js';
+import { ZodPipe } from '../../common/zod.pipe.js';
+import { ReportInbox, ReportRecorder } from './report.service.js';
+
+const reportBody = z.object({
+  stockRecordId: z.string().min(1).max(128),
+  pharmacyId: z.string().min(1).max(128),
+  productId: z.string().min(1).max(128),
+  reason: z.enum(['NOT_THERE', 'WRONG_ITEM', 'CLOSED']),
+  note: z.string().trim().max(200).optional(),
+});
+@Controller('reports')
+export class ReportController {
+  constructor(private readonly recorder: ReportRecorder) {}
+  @Roles('PATIENT')
+  @Post()
+  submit(@CurrentUser() user: AuthUser, @Headers('x-device-id') deviceId: string | undefined, @Body(new ZodPipe(reportBody)) body: z.infer<typeof reportBody>) {
+    if (!deviceId || !/^[a-zA-Z0-9_-]{16,128}$/.test(deviceId)) {
+      throw new (class extends Error {})();
+    }
+    return this.recorder.submit({ ...body, deviceId, note: body.note || undefined });
+  }
+}
+@Controller('pharmacy/reports')
+@Roles('PHARMACIST')
+@UseGuards(ApprovedPharmacyGuard)
+export class PharmacyReportController {
+  constructor(private readonly inbox: ReportInbox) {}
+  @Get() list(@CurrentPharmacy() pharmacy: { id: string }) { return this.inbox.list(pharmacy.id); }
+  @Post(':id/resolve') resolve(@Param('id') id: string, @CurrentPharmacy() pharmacy: { id: string }) { return this.inbox.resolve(id, pharmacy.id); }
+}
