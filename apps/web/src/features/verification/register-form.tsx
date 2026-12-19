@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button, Field, Icon, Input, Notice } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isOffline } from "@/lib/api";
 import type { LatLng } from "./location-map";
 
 const LocationMap = dynamic(() => import("./location-map"), {
@@ -76,7 +76,7 @@ export function RegisterForm({ defaults, rejectedReason }: { defaults?: Register
         for (const f of err.data.fields as { path: string; message: string }[]) fields[f.path] = f.message;
         setErrors(fields);
       } else {
-        setFormError(err instanceof ApiError ? err.message : tc("error"));
+        setFormError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
       }
       setLoading(false);
     }

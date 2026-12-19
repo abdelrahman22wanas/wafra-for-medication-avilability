@@ -46,6 +46,9 @@ function safeJson(text: string): unknown {
   }
 }
 
+/** True when the browser knows it has no connection, so screens can say "you're offline" instead of a generic error. */
+export const isOffline = () => typeof navigator !== "undefined" && !navigator.onLine;
+
 export type Role = "PATIENT" | "PHARMACIST" | "ADMIN";
 export type PharmacyStatus = "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
 

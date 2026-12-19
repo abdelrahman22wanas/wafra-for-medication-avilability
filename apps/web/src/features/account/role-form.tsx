@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Icon, type IconName, Notice } from "@/components/ui";
-import { api, ApiError, homeFor } from "@/lib/api";
+import { api, ApiError, homeFor, isOffline } from "@/lib/api";
 
 type Choice = "PATIENT" | "PHARMACIST";
 
@@ -31,7 +31,7 @@ export function RoleForm() {
       router.replace(homeFor(role));
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : tc("error"));
+      setError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
       setLoading(false);
     }
   }

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, type ChipTone, Field, Icon, Input, Notice, Spinner, StatusChip } from "@/components/ui";
-import { api, ApiError, type PharmacyStatus } from "@/lib/api";
+import { api, ApiError, isOffline, type PharmacyStatus } from "@/lib/api";
 
 interface AdminPharmacy {
   id: string;
@@ -55,7 +55,7 @@ export function ApprovalsBoard() {
       setMessage({ type: "info", text: t("done") });
       return qc.invalidateQueries({ queryKey: ["admin", "pharmacies"] });
     },
-    onError: (err) => setMessage({ type: "error", text: err instanceof ApiError ? err.message : tc("error") }),
+    onError: (err) => setMessage({ type: "error", text: err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error") }),
   });
 
   const count = (s: PharmacyStatus) => rows.filter((r) => r.status === s).length;
@@ -71,7 +71,7 @@ export function ApprovalsBoard() {
   if (isError) {
     return (
       <Notice type="error">
-        {tc("error")}{" "}
+        {isOffline() ? tc("offline") : tc("error")}{" "}
         <button className="font-semibold underline" onClick={() => refetch()}>
           {tc("retry")}
         </button>
