@@ -1,0 +1,20 @@
+// ---- D4 SearchDB (owner: M2). Paste into schema.prisma in its own small PR. ----
+model RecentSearch {
+  id        String   @id @default(cuid())
+  deviceId  String   // anonymous device ID, never a phone number (NFR4)
+  query     String
+  createdAt DateTime @default(now())
+
+  @@unique([deviceId, query])
+  @@index([deviceId, createdAt])
+}
+
+model BarcodeLink {
+  id        String   @id @default(cuid())
+  barcode   String   @unique
+  productId String   // refers to Product.id (M3); no FK so M3 owns that table
+  deviceId  String
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}

@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { InformationModule } from './modules/information/information.module.js';
+import { SearchModule } from './modules/search/search.module.js';
+import { StubsModule } from './modules/search/stubs/stubs.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,6 +18,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'api',
     }),
+    StubsModule, // DEV ONLY: remove when M3 (catalogue), M5 (stock) and the Prisma PR are merged
+    SearchModule, // keep before InformationModule: 'medicines/common' must match before 'medicines/:id'
+    InformationModule,
   ],
   controllers: [AppController],
   providers: [AppService],
