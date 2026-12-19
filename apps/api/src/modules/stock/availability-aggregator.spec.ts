@@ -45,6 +45,17 @@ describe('PharmacyRanker', () => {
     expect(ranked.map((r) => r.pharmacyId)).toEqual(['in', 'out']);
   });
 
+  it('keeps stock status ahead of distance: far IN_STOCK ranks above nearby LOW', () => {
+    const ranked = ranker.rank(
+      [
+        sample({ pharmacyId: 'near-low', status: 'LOW', distanceKm: 0.2 }),
+        sample({ pharmacyId: 'far-in-stock', status: 'IN_STOCK', distanceKm: 40 }),
+      ],
+      NOW,
+    );
+    expect(ranked.map((record) => record.pharmacyId)).toEqual(['far-in-stock', 'near-low']);
+  });
+
   it('summarises in-stock and needs-check counts', () => {
     expect(ranker.summary([sample({ needsCheck: true }), sample({ status: 'OUT' })])).toEqual({
       inStock: 1,

@@ -38,11 +38,12 @@ export class PharmacyRanker {
     return records
       .map((record) => {
         const confidence = evaluator.evaluate(record, now);
-        const availabilityScore = record.status === 'IN_STOCK' ? 4 : record.status === 'LOW' ? 2 : 0;
+        const availabilityScore = record.status === 'IN_STOCK' ? 300 : record.status === 'LOW' ? 200 : 100;
         const distanceScore = record.distanceKm == null ? 0 : 1 / (1 + Math.max(0, record.distanceKm));
         const freshnessScore = confidence.freshness === 'FRESH' ? 1 : 0;
         const openScore = record.isOpenNow ? 1 : 0;
         const reliabilityScore = clamp(record.reliability ?? 0.5, 0.25, 1);
+        // Availability is the primary tier; all secondary signals together contribute at most 4 points.
         const rankScore = availabilityScore + freshnessScore + openScore + reliabilityScore + distanceScore;
         return { ...record, ...confidence, rankScore };
       })
