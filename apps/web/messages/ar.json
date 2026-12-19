@@ -194,5 +194,19 @@
     "record": "سجل المخزون · {id}",
     "resolve": "تمت المراجعة",
     "empty": "لا توجد بلاغات نشطة."
+  },
+  "insights": {
+    "title": "مؤشرات نقص الأدوية",
+    "district": "المنطقة",
+    "allDistricts": "كل المناطق",
+    "from": "من",
+    "to": "إلى",
+    "totalReports": "بلاغات المرضى",
+    "byReason": "البلاغات حسب السبب",
+    "reason_NOT_THERE": "الدواء غير متوفر",
+    "reason_WRONG_ITEM": "دواء غير صحيح",
+    "reason_CLOSED": "الصيدلية مغلقة",
+    "empty": "لا توجد بلاغات خلال هذه الفترة.",
+    "export": "تصدير CSV"
   }
 }
