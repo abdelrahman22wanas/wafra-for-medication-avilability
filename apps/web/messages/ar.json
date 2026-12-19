@@ -175,5 +175,14 @@
   "placeholder": {
     "patientHome": "صفحات البحث والدواء",
     "stock": "أدوات المخزون"
+  },
+  "saved": {
+    "title": "العناصر المحفوظة",
+    "medicines": "الأدوية",
+    "pharmacies": "الصيدليات",
+    "medicineId": "دواء · {id}",
+    "remove": "إزالة",
+    "emptyMedicines": "لم تحفظ أي أدوية بعد.",
+    "emptyPharmacies": "لم تحفظ أي صيدليات بعد."
   }
 }
