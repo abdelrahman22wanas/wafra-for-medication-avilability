@@ -84,8 +84,6 @@ model Admin {
 
   sessions  Session[]
   decisions VerificationDecision[]
-  reports Report[]
-  savedBy SavedPharmacy[]
 }
 
 // ─── D2 PharmacyDB · owner M1 (create, approve), M3 (directory edits) ──────
@@ -122,6 +120,8 @@ model Pharmacy {
 
   owner     User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   decisions VerificationDecision[]
+  reports   Report[]
+  savedBy   SavedPharmacy[]
 
   @@index([status])
 }
