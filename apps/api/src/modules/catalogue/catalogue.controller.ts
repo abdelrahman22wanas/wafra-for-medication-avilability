@@ -1,87 +1,87 @@
-import {
+﻿import {
   BadRequestException,
   Body,
   Controller,
+  Get,
+  Param,
   Post,
+  Put,
+  Query,
 } from '@nestjs/common';
 import { CatalogueService } from './catalogue.service.js';
-import type { MedicineRecord } from './equivalence-engine.js';
 
-@Controller('catalogue')
+@Controller()
 export class CatalogueController {
   constructor(private readonly catalogueService: CatalogueService) {}
 
-  @Post('import')
+  @Post('admin/catalogue/import')
   importCsv(@Body('csvContent') csvContent: string) {
     if (typeof csvContent !== 'string' || !csvContent.trim()) {
       throw new BadRequestException('csvContent must be a non-empty string.');
     }
-
-    try {
-      return this.catalogueService.importCsv(csvContent);
-    } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'CSV import failed.',
-      );
-    }
+    return this.catalogueService.importCsv(csvContent);
   }
 
-  @Post('quality-report')
-  qualityReport(@Body('csvContent') csvContent: string) {
-    if (typeof csvContent !== 'string' || !csvContent.trim()) {
-      throw new BadRequestException('csvContent must be a non-empty string.');
-    }
-
-    try {
-      return this.catalogueService.getQualityReport(csvContent);
-    } catch (error) {
-      throw new BadRequestException(
-        error instanceof Error ? error.message : 'Quality report failed.',
-      );
-    }
+  @Get('admin/catalogue/quality')
+  qualityReport() {
+    return this.catalogueService.getQualityReport();
   }
 
-  @Post('prescription-report')
-  prescriptionReport(@Body('medicines') medicines: unknown) {
-    if (!Array.isArray(medicines)) {
-      throw new BadRequestException('medicines must be an array.');
-    }
-
-    for (const medicine of medicines) {
-      if (
-        !medicine ||
-        typeof medicine.medicineName !== 'string' ||
-        !(
-          typeof medicine.requiresPrescription === 'boolean' ||
-          medicine.requiresPrescription === null
-        )
-      ) {
-        throw new BadRequestException('Invalid prescription medicine data.');
-      }
-    }
-
-    return this.catalogueService.getPrescriptionReport(medicines);
-  }
-
-  @Post('equivalents')
-  findEquivalent(@Body() body: {
-    target: MedicineRecord;
-    medicines: MedicineRecord[];
-  }) {
+  @Put('admin/catalogue/:id/prescription')
+  updatePrescription(
+    @Param('id') id: string,
+    @Body('requiresPrescription') requiresPrescription: boolean | null,
+  ) {
     if (
-      !body?.target ||
-      !Array.isArray(body.medicines) ||
-      !body.target.id ||
-      !body.target.activeIngredient ||
-      !body.target.strength ||
-      !body.target.form
+      typeof requiresPrescription !== 'boolean' &&
+      requiresPrescription !== null
     ) {
-      throw new BadRequestException('Invalid medicine equivalence data.');
+      throw new BadRequestException('requiresPrescription must be true, false or null');
     }
+    return this.catalogueService.updatePrescription(id, requiresPrescription);
+  }
 
-    return this.catalogueService.findEquivalent(
-      body.target,
-      body.medicines,
+  @Get('admin/catalogue/:id/changes')
+  changes(@Param('id') id: string) {
+    return this.catalogueService.getChanges(id);
+  }
+
+  @Get('medicines/:id/alternatives')
+  alternatives(@Param('id') id: string) {
+    return this.catalogueService.findAlternatives(id);
+  }
+
+  @Get('admin/equivalences')
+  equivalences(@Query('productId') productId: string) {
+    if (!productId) throw new BadRequestException('productId is required');
+    return this.catalogueService.findAlternatives(productId);
+  }
+
+  @Post('admin/equivalences/confirm')
+  confirmEquivalence(@Body() body: {
+    productId: string;
+    targetProductId: string;
+    reason?: string;
+  }) {
+    if (!body?.productId || !body?.targetProductId) {
+      throw new BadRequestException('productId and targetProductId are required');
+    }
+    return this.catalogueService.setEquivalenceOverride(
+      body.productId, body.targetProductId, 'CONFIRM', body.reason,
+    );
+  }
+
+  @Post('admin/equivalences/exclude')
+  excludeEquivalence(@Body() body: {
+    productId: string;
+    targetProductId: string;
+    reason?: string;
+  }) {
+    if (!body?.productId || !body?.targetProductId) {
+      throw new BadRequestException('productId and targetProductId are required');
+    }
+    return this.catalogueService.setEquivalenceOverride(
+      body.productId, body.targetProductId, 'EXCLUDE', body.reason,
     );
   }
 }

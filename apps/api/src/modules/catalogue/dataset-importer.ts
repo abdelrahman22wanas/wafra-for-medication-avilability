@@ -12,6 +12,7 @@ export interface CatalogueImportReport {
   totalRows: number;
   parsedCount: number;
   flaggedCount: number;
+  importRunId?: string;
   rows: CatalogueImportRow[];
 }
 
@@ -108,3 +109,5 @@ export class DatasetImporter {
     return values;
   }
 }
+
+

@@ -136,3 +136,117 @@ model VerificationDecision {
 
   @@index([pharmacyId])
 }
+
+// ===== D3 CatalogueDB - Owner: M3 Abdelrahman Ezz =====
+
+enum MedicineForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  SUSPENSION
+  INJECTION
+  CREAM
+  OINTMENT
+  DROPS
+  GEL
+  SPRAY
+  OTHER
+}
+
+enum CatalogueImportStatus {
+  COMPLETED
+  COMPLETED_WITH_ERRORS
+  FAILED
+}
+
+enum EquivalenceOverrideAction {
+  CONFIRM
+  EXCLUDE
+}
+
+model Product {
+  id                   String       @id @default(cuid())
+  tradeName            String
+  tradeNameAr          String?
+  normalizedName       String
+  normalizedNameAr     String?
+  strength             String?
+  form                 MedicineForm @default(OTHER)
+  packSize             Int?
+  price                Float?
+  requiresPrescription Boolean?
+  barcode              String?      @unique
+  parsed               Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  ingredients        ProductIngredient[]
+  changes            CatalogueChange[]
+  overridesAsProduct EquivalenceOverride[] @relation("OverrideProduct")
+  overridesAsTarget  EquivalenceOverride[] @relation("OverrideTarget")
+
+  @@index([normalizedName])
+  @@index([normalizedNameAr])
+  @@index([parsed])
+  @@index([form, strength])
+}
+
+model ActiveIngredient {
+  id             String @id @default(cuid())
+  name           String
+  normalizedName String @unique
+
+  products ProductIngredient[]
+}
+
+model ProductIngredient {
+  productId          String
+  activeIngredientId String
+
+  product          Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  activeIngredient ActiveIngredient @relation(fields: [activeIngredientId], references: [id], onDelete: Cascade)
+
+  @@id([productId, activeIngredientId])
+  @@index([activeIngredientId])
+}
+
+model EquivalenceOverride {
+  id              String                    @id @default(cuid())
+  productId       String
+  targetProductId String
+  action          EquivalenceOverrideAction
+  reason          String?
+  createdAt       DateTime                  @default(now())
+
+  product       Product @relation("OverrideProduct", fields: [productId], references: [id], onDelete: Cascade)
+  targetProduct Product @relation("OverrideTarget", fields: [targetProductId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, targetProductId])
+  @@index([targetProductId, action])
+}
+
+model CatalogueChange {
+  id        String   @id @default(cuid())
+  productId String
+  action    String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+}
+
+model ImportRun {
+  id           String                @id @default(cuid())
+  fileName     String?
+  totalRows    Int                   @default(0)
+  parsedCount  Int                   @default(0)
+  flaggedCount Int                   @default(0)
+  status       CatalogueImportStatus @default(COMPLETED)
+  errorMessage String?
+  createdAt    DateTime              @default(now())
+
+  @@index([createdAt])
+}
