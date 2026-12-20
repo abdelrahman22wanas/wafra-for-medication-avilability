@@ -3,7 +3,11 @@
 export interface CatalogueImportRow {
   rowNumber: number;
   name: string;
+  tradeNameAr: string | null;
   activeIngredients: string[];
+  price: number | null;
+  barcode: string | null;
+  requiresPrescription: boolean | null;
   parsedData: ParsedMedicineName | null;
   status: 'PARSED' | 'FLAGGED';
   error?: string;
@@ -34,9 +38,12 @@ export class DatasetImporter {
       header.trim().toLowerCase(),
     );
 
-    const nameIndex = headers.findIndex((header) =>
-      ['name', 'medicine_name', 'product_name', 'medicine', 'trade_name'].includes(header),
-    );
+    const findColumn = (aliases: string[]) =>
+      headers.findIndex((header) => aliases.includes(header));
+
+    const nameIndex = findColumn([
+      'name', 'medicine_name', 'product_name', 'medicine', 'trade_name',
+    ]);
 
     if (nameIndex === -1) {
       throw new Error(
@@ -44,18 +51,57 @@ export class DatasetImporter {
       );
     }
 
-    const ingredientIndex = headers.findIndex((header) => ['active_ingredient', 'active_ingredients', 'ingredient', 'ingredients', 'generic_name'].includes(header));
+    const arabicNameIndex = findColumn([
+      'trade_name_ar', 'name_ar', 'arabic_name', 'medicine_name_ar',
+    ]);
+
+    const ingredientIndex = findColumn([
+      'active_ingredient', 'active_ingredients', 'ingredient',
+      'ingredients', 'generic_name',
+    ]);
+
+    const priceIndex = findColumn(['price', 'unit_price']);
+    const barcodeIndex = findColumn(['barcode', 'gtin', 'ean']);
+    const prescriptionIndex = findColumn([
+      'requires_prescription', 'prescription_required', 'rx_required',
+    ]);
 
     const rows: CatalogueImportRow[] = lines.slice(1).map((line, index) => {
       const values = this.parseCsvLine(line);
       const name = (values[nameIndex] ?? '').trim();
-      const activeIngredients = ingredientIndex === -1 ? [] : (values[ingredientIndex] ?? '').split(/[;|+]/).map((item) => item.trim().toLowerCase()).filter(Boolean);
+
+      const tradeNameAr = arabicNameIndex === -1
+        ? null
+        : (values[arabicNameIndex] ?? '').trim() || null;
+
+      const activeIngredients = ingredientIndex === -1
+        ? []
+        : (values[ingredientIndex] ?? '')
+            .split(/[;|+]/)
+            .map((item) => item.trim().toLowerCase())
+            .filter(Boolean);
+
+      const price = priceIndex === -1
+        ? null
+        : this.parseOptionalNumber(values[priceIndex]);
+
+      const barcode = barcodeIndex === -1
+        ? null
+        : (values[barcodeIndex] ?? '').trim() || null;
+
+      const requiresPrescription = prescriptionIndex === -1
+        ? null
+        : this.parseOptionalBoolean(values[prescriptionIndex]);
 
       if (!name) {
         return {
           rowNumber: index + 2,
           name: '',
+          tradeNameAr,
           activeIngredients: [],
+          price,
+          barcode,
+          requiresPrescription,
           parsedData: null,
           status: 'FLAGGED',
           error: 'Medicine name is empty.',
@@ -67,7 +113,11 @@ export class DatasetImporter {
       return {
         rowNumber: index + 2,
         name,
+        tradeNameAr,
         activeIngredients,
+        price,
+        barcode,
+        requiresPrescription,
         parsedData,
         status: parsedData.parsed ? 'PARSED' : 'FLAGGED',
         error: parsedData.parsed
@@ -86,6 +136,23 @@ export class DatasetImporter {
       flaggedCount: rows.length - parsedCount,
       rows,
     };
+  }
+
+  private parseOptionalNumber(value?: string): number | null {
+    const cleaned = (value ?? '').trim();
+    if (!cleaned) return null;
+
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  private parseOptionalBoolean(value?: string): boolean | null {
+    const normalized = (value ?? '').trim().toLowerCase();
+
+    if (['true', 'yes', '1', 'required'].includes(normalized)) return true;
+    if (['false', 'no', '0', 'not_required'].includes(normalized)) return false;
+
+    return null;
   }
 
   private parseCsvLine(line: string): string[] {

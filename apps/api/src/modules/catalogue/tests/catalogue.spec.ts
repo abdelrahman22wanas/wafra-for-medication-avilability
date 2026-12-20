@@ -72,3 +72,36 @@ describe('DatasetImporter active ingredients', () => {
     expect(report.rows[0].activeIngredients).toEqual([]);
   });
 });
+
+describe('DatasetImporter optional product fields', () => {
+  const importer = new DatasetImporter();
+
+  it('should extract Arabic name, price, barcode and prescription status', () => {
+    const csv = [
+      'name,trade_name_ar,price,barcode,requires_prescription',
+      'Panadol 500mg Tablets,بانادول,25.5,123456789,true',
+    ].join('\n');
+
+    const report = importer.importCsv(csv);
+    const row = report.rows[0];
+
+    expect(row.tradeNameAr).toBe('بانادول');
+    expect(row.price).toBe(25.5);
+    expect(row.barcode).toBe('123456789');
+    expect(row.requiresPrescription).toBe(true);
+  });
+
+  it('should keep optional fields null when values are missing or invalid', () => {
+    const csv = [
+      'name,price,barcode,requires_prescription',
+      'Panadol 500mg Tablets,invalid,,unknown',
+    ].join('\n');
+
+    const report = importer.importCsv(csv);
+    const row = report.rows[0];
+
+    expect(row.price).toBeNull();
+    expect(row.barcode).toBeNull();
+    expect(row.requiresPrescription).toBeNull();
+  });
+});

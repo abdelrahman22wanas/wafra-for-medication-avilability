@@ -31,6 +31,10 @@ export class CatalogueService {
         const product = await tx.product.create({
           data: {
             tradeName: row.name || `Unnamed row ${row.rowNumber}`,
+            tradeNameAr: row.tradeNameAr,
+            price: row.price,
+            barcode: row.barcode,
+            requiresPrescription: row.requiresPrescription,
             normalizedName: parsed?.normalizedName ?? row.name.trim().toLowerCase(),
             strength: parsed?.strength,
             form: (parsed?.form ?? 'OTHER') as MedicineForm,
@@ -275,3 +279,4 @@ export class CatalogueService {
     return this.equivalenceEngine.findEquivalent(target, medicines);
   }
 }
+
