@@ -46,3 +46,29 @@ describe('DatasetImporter', () => {
       .toThrow('CSV must contain a name');
   });
 });
+
+describe('DatasetImporter active ingredients', () => {
+  const importer = new DatasetImporter();
+
+  it('should extract and split active ingredients', () => {
+    const csv = [
+      'trade_name,active_ingredients',
+      'Augmentin 625mg Tablets,"amoxicillin; clavulanic acid"',
+    ].join('\n');
+
+    const report = importer.importCsv(csv);
+
+    expect(report.rows[0].activeIngredients).toEqual([
+      'amoxicillin',
+      'clavulanic acid',
+    ]);
+  });
+
+  it('should return an empty ingredients list when the column is missing', () => {
+    const report = importer.importCsv(
+      'name,category\nPanadol 500mg Tablets,Analgesic',
+    );
+
+    expect(report.rows[0].activeIngredients).toEqual([]);
+  });
+});
