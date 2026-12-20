@@ -16,3 +16,5 @@ Thumbs.db
 .idea/
 *.tsbuildinfo
 next-env.d.ts
+
+apps/api/src/generated/
