@@ -3,6 +3,7 @@
 export interface CatalogueImportRow {
   rowNumber: number;
   name: string;
+  activeIngredients: string[];
   parsedData: ParsedMedicineName | null;
   status: 'PARSED' | 'FLAGGED';
   error?: string;
@@ -34,7 +35,7 @@ export class DatasetImporter {
     );
 
     const nameIndex = headers.findIndex((header) =>
-      ['name', 'medicine_name', 'product_name', 'medicine'].includes(header),
+      ['name', 'medicine_name', 'product_name', 'medicine', 'trade_name'].includes(header),
     );
 
     if (nameIndex === -1) {
@@ -43,14 +44,18 @@ export class DatasetImporter {
       );
     }
 
+    const ingredientIndex = headers.findIndex((header) => ['active_ingredient', 'active_ingredients', 'ingredient', 'ingredients', 'generic_name'].includes(header));
+
     const rows: CatalogueImportRow[] = lines.slice(1).map((line, index) => {
       const values = this.parseCsvLine(line);
       const name = (values[nameIndex] ?? '').trim();
+      const activeIngredients = ingredientIndex === -1 ? [] : (values[ingredientIndex] ?? '').split(/[;|+]/).map((item) => item.trim().toLowerCase()).filter(Boolean);
 
       if (!name) {
         return {
           rowNumber: index + 2,
           name: '',
+          activeIngredients: [],
           parsedData: null,
           status: 'FLAGGED',
           error: 'Medicine name is empty.',
@@ -62,6 +67,7 @@ export class DatasetImporter {
       return {
         rowNumber: index + 2,
         name,
+        activeIngredients,
         parsedData,
         status: parsedData.parsed ? 'PARSED' : 'FLAGGED',
         error: parsedData.parsed
@@ -109,5 +115,3 @@ export class DatasetImporter {
     return values;
   }
 }
-
-

@@ -39,6 +39,28 @@ export class CatalogueService {
           },
         });
 
+        for (const ingredientName of row.activeIngredients ?? []) {
+          const normalizedName = ingredientName.trim().toLowerCase();
+
+          if (!normalizedName) continue;
+
+          const ingredient = await tx.activeIngredient.upsert({
+            where: { normalizedName },
+            create: {
+              name: ingredientName.trim(),
+              normalizedName,
+            },
+            update: {},
+          });
+
+          await tx.productIngredient.create({
+            data: {
+              productId: product.id,
+              activeIngredientId: ingredient.id,
+            },
+          });
+        }
+
         await tx.catalogueChange.create({
           data: {
             productId: product.id,
@@ -178,8 +200,17 @@ export class CatalogueService {
         ),
     );
 
+    const confirmedIds = new Set(
+      overrides
+        .filter((item) => item.action === EquivalenceOverrideAction.CONFIRM)
+        .map((item) =>
+          item.targetProductId === productId ? item.productId : item.targetProductId,
+        ),
+    );
+
     const alternatives = candidates.filter((candidate) => {
       if (excludedIds.has(candidate.id)) return false;
+      if (confirmedIds.has(candidate.id)) return true;
       if (candidate.strength !== target.strength || candidate.form !== target.form) return false;
 
       const candidateIngredients = candidate.ingredients
