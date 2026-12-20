@@ -63,19 +63,70 @@ export class PrismaDirectoryRepository implements DirectoryRepository {
   }
 
   async update(id: string, data: Record<string, unknown>) {
-    const allowedFields = ['name', 'phone', 'address', 'district', 'latitude', 'longitude'];
-    const invalidFields = Object.keys(data).filter((key) => !allowedFields.includes(key));
+    const allowedFields = [
+      'name',
+      'phone',
+      'address',
+      'district',
+      'latitude',
+      'longitude',
+    ];
+
+    const invalidFields = Object.keys(data).filter(
+      (key) => !allowedFields.includes(key),
+    );
 
     if (invalidFields.length) {
-      throw new BadRequestException(`Fields cannot be updated: ${invalidFields.join(', ')}`);
+      throw new BadRequestException(
+        `Fields cannot be updated: ${invalidFields.join(', ')}`,
+      );
+    }
+
+    const stringFields = ['name', 'phone', 'address', 'district'];
+
+    for (const field of stringFields) {
+      if (
+        field in data &&
+        (typeof data[field] !== 'string' || !(data[field] as string).trim())
+      ) {
+        throw new BadRequestException(`${field} must be a non-empty string`);
+      }
+    }
+
+    if (
+      'latitude' in data &&
+      (typeof data.latitude !== 'number' ||
+        !Number.isFinite(data.latitude) ||
+        data.latitude < -90 ||
+        data.latitude > 90)
+    ) {
+      throw new BadRequestException('latitude must be between -90 and 90');
+    }
+
+    if (
+      'longitude' in data &&
+      (typeof data.longitude !== 'number' ||
+        !Number.isFinite(data.longitude) ||
+        data.longitude < -180 ||
+        data.longitude > 180)
+    ) {
+      throw new BadRequestException('longitude must be between -180 and 180');
     }
 
     const pharmacy = await this.db.pharmacy.findUnique({ where: { id } });
     if (!pharmacy) throw new NotFoundException('Pharmacy not found');
 
+    const updateData = { ...data };
+
+    for (const field of stringFields) {
+      if (typeof updateData[field] === 'string') {
+        updateData[field] = (updateData[field] as string).trim();
+      }
+    }
+
     return this.db.pharmacy.update({
       where: { id },
-      data,
+      data: updateData,
       select: {
         id: true,
         name: true,

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -275,8 +275,52 @@ export class CatalogueService {
     });
   }
 
+  async queryIndex() {
+    return this.db.product.findMany({
+      where: { parsed: true },
+      include: {
+        ingredients: {
+          include: { activeIngredient: true },
+        },
+      },
+      orderBy: { normalizedName: 'asc' },
+    });
+  }
+
+  async getProduct(id: string) {
+    const product = await this.db.product.findUnique({
+      where: { id },
+      include: {
+        ingredients: {
+          include: { activeIngredient: true },
+        },
+      },
+    });
+
+    if (!product) {
+      throw new NotFoundException('Medicine not found');
+    }
+
+    return product;
+  }
+
+  async findByBarcode(barcode: string) {
+    const normalizedBarcode = barcode.trim();
+
+    if (!normalizedBarcode) {
+      throw new BadRequestException('Barcode is required');
+    }
+
+    return this.db.product.findUnique({
+      where: { barcode: normalizedBarcode },
+      include: {
+        ingredients: {
+          include: { activeIngredient: true },
+        },
+      },
+    });
+  }
   findEquivalent(target: MedicineRecord, medicines: MedicineRecord[]) {
     return this.equivalenceEngine.findEquivalent(target, medicines);
   }
 }
-
