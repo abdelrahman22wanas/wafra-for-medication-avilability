@@ -13,6 +13,7 @@ export function ReportsInbox() {
   const query = useQuery({ queryKey: ["pharmacy-reports"], queryFn: () => api<Report[]>("/pharmacy/reports") });
   const resolve = useMutation({ mutationFn: (id: string) => api(`/pharmacy/reports/${id}/resolve`, { method: "POST" }), onSuccess: () => qc.invalidateQueries({ queryKey: ["pharmacy-reports"] }) });
   return <div className="flex flex-col gap-4"><TopBar title={t("title")} />
+      <div className="flex flex-col gap-4 px-4">
     {query.isLoading ? <div className="flex items-center gap-2 p-4"><Spinner />{tc("loading")}</div> : query.isError ? <Notice type="error">{query.error instanceof ApiError ? query.error.message : isOffline() ? tc("offline") : tc("error")} <button className="underline" onClick={() => query.refetch()}>{tc("retry")}</button></Notice> : null}
     {resolve.isError && <Notice type="error">{resolve.error instanceof ApiError ? resolve.error.message : isOffline() ? tc("offline") : tc("error")}</Notice>}
     {!query.isLoading && !query.isError && (query.data?.length ? query.data.map(r => <Card key={r.id} className="flex flex-col gap-3">
@@ -20,5 +21,6 @@ export function ReportsInbox() {
       <p className="text-sm text-text-2">{t("record", { id: r.stockRecordId })}</p>{r.note && <p className="text-sm">{r.note}</p>}
       <Button size="md" full loading={resolve.isPending && resolve.variables === r.id} onClick={() => resolve.mutate(r.id)}>{t("resolve")}</Button>
     </Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("empty")}</p></Card>)}
-  </div>;
+  </div>
+    </div>;
 }

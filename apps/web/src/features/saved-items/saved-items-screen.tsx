@@ -29,6 +29,7 @@ export function SavedItemsScreen() {
   return (
     <div className="flex flex-col gap-4">
       <TopBar title={t("title")} />
+      <div className="flex flex-col gap-4 px-4">
       {remove.isError && <Notice type="error">{remove.error instanceof ApiError ? remove.error.message : isOffline() ? tc("offline") : tc("error")}</Notice>}
       <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1">
         <button onClick={() => setTab("medicines")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "medicines" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("medicines")} ({medicines.length})</button>
@@ -39,6 +40,7 @@ export function SavedItemsScreen() {
       ) : (
         pharmacies.length ? pharmacies.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{item.pharmacy.name}</p><p className="text-xs text-text-2">{item.pharmacy.district}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.pharmacyId} onClick={() => remove.mutate({ kind: "pharmacies", id: item.pharmacyId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyPharmacies")}</p></Card>
       )}
+    </div>
     </div>
   );
 }
