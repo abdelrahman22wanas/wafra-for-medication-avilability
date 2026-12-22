@@ -34,6 +34,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 [data-theme="dark"] {
+  color-scheme: dark; /* date and time pickers, scrollbars */
   --primary: #3fb5a1;
   --primary-hover: #5cc6b4;
   --primary-bright: #5cc6b4;
@@ -62,6 +63,7 @@
 
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
+    color-scheme: dark;
     --primary: #3fb5a1;
     --primary-hover: #5cc6b4;
     --primary-bright: #5cc6b4;
