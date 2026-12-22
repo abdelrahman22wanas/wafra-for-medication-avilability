@@ -6,8 +6,10 @@ import { AccountManager } from './account.manager.js';
 import { AuthGuard } from './auth.guard.js';
 import { OtpManager } from './otp.manager.js';
 import { PolicyProvider } from './policy.provider.js';
+import { PreferenceManager } from './preference.manager.js';
 import { SessionManager } from './session.manager.js';
 import { SmsClient } from './sms.client.js';
+import { UserRepository } from './user.repository.js';
 
 /** S1 Account Management (owner M1). Also registers the global AuthGuard. */
 @Module({
@@ -18,6 +20,8 @@ import { SmsClient } from './sms.client.js';
     SmsClient,
     SessionManager,
     AccountManager,
+    PreferenceManager,
+    UserRepository,
     PolicyProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

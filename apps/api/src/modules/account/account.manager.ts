@@ -1,30 +1,22 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth.js';
-import type { Role, Theme } from '../../generated/prisma/enums.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
+import type { Role } from '../../generated/prisma/enums.js';
+import { toPreferences } from './preference.manager.js';
+import { UserRepository } from './user.repository.js';
 
-export interface Preferences {
-  language: 'ar' | 'en';
-  theme: 'light' | 'dark' | 'system';
-}
-
-/** AccountManager, PreferenceManager and UserRepository from PM2 S1. */
+/** AccountManager from PM2 S1: sign-in, role and account deletion. */
 @Injectable()
 export class AccountManager {
-  constructor(private readonly db: PrismaService) {}
+  constructor(private readonly users: UserRepository) {}
 
   /** Finds the user for this phone or creates one (first sign-in). */
-  async signIn(phone: string) {
-    return this.db.user.upsert({
-      where: { phone },
-      create: { phone },
-      update: { lastLoginAt: new Date() },
-    });
+  signIn(phone: string) {
+    return this.users.upsertByPhone(phone);
   }
 
   /** 1.6 the role is chosen once, right after the first sign-in. */
   async chooseRole(userId: string, role: Role) {
-    const user = await this.db.user.findUnique({ where: { id: userId } });
+    const user = await this.users.findById(userId);
     if (!user) throw new NotFoundException({ code: 'NO_SUCH_USER', message: 'Account not found.' });
     if (user.role && user.role !== role) {
       throw new ConflictException({
@@ -32,19 +24,16 @@ export class AccountManager {
         message: 'Your account type is already set. Use a new number for a different type.',
       });
     }
-    return this.db.user.update({ where: { id: userId }, data: { role } });
+    return this.users.update(userId, { role });
   }
 
   async me(auth: AuthUser) {
     if (auth.kind === 'admin') {
-      const admin = await this.db.admin.findUnique({ where: { id: auth.id } });
+      const admin = await this.users.findAdminById(auth.id);
       if (!admin) throw new NotFoundException({ code: 'NO_SUCH_USER', message: 'Account not found.' });
       return { kind: 'admin' as const, id: admin.id, role: 'ADMIN' as const, email: admin.email, name: admin.name };
     }
-    const user = await this.db.user.findUnique({
-      where: { id: auth.id },
-      include: { pharmacy: { select: { id: true, name: true, status: true } } },
-    });
+    const user = await this.users.findWithPharmacy(auth.id);
     if (!user) throw new NotFoundException({ code: 'NO_SUCH_USER', message: 'Account not found.' });
     return {
       kind: 'user' as const,
@@ -56,36 +45,9 @@ export class AccountManager {
     };
   }
 
-  async getPreferences(userId: string): Promise<Preferences> {
-    const user = await this.db.user.findUniqueOrThrow({ where: { id: userId } });
-    return toPreferences(user.language, user.theme);
-  }
-
-  async setPreferences(userId: string, prefs: Partial<Preferences>): Promise<Preferences> {
-    const user = await this.db.user.update({
-      where: { id: userId },
-      data: {
-        ...(prefs.language ? { language: prefs.language } : {}),
-        ...(prefs.theme ? { theme: prefs.theme.toUpperCase() as Theme } : {}),
-      },
-    });
-    return toPreferences(user.language, user.theme);
-  }
-
   /** 4.1 deletes the account and personal data. Sessions and the pharmacy go with it (cascade). */
   async deleteAccount(userId: string) {
-    const user = await this.db.user.findUnique({ where: { id: userId } });
-    if (!user) return;
-    await this.db.$transaction([
-      this.db.otpCode.deleteMany({ where: { phone: user.phone } }),
-      this.db.user.delete({ where: { id: userId } }),
-    ]);
+    const user = await this.users.findById(userId);
+    if (user) await this.users.delete(user.id, user.phone);
   }
-}
-
-function toPreferences(language: string, theme: Theme): Preferences {
-  return {
-    language: language === 'en' ? 'en' : 'ar',
-    theme: theme.toLowerCase() as Preferences['theme'],
-  };
 }
