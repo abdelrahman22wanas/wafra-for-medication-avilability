@@ -16,3 +16,9 @@ Thumbs.db
 .idea/
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma client (made by `prisma generate`)
+apps/api/src/generated/
+
+# written by `next dev`
+apps/web/AGENTS.md

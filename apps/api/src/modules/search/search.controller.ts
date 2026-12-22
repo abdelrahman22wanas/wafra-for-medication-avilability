@@ -6,7 +6,7 @@ import { DeviceId } from './device-id.decorator.js';
 import { HistoryManager } from './history-manager.js';
 import { SearchEngine } from './search-engine.js';
 import { SuggestionEngine } from './suggestion-engine.js';
-import { ZodPipe } from './zod.pipe.js';
+import { ZodPipe } from '../../common/zod.pipe.js';
 import { CatalogueCommon } from './common-medicines.provider.js';
 
 @Controller()

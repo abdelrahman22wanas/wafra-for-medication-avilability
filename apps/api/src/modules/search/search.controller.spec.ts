@@ -2,7 +2,9 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { InformationModule } from '../information/information.module.js';
+import { createFakeSearchDb } from './search-db.fake.js';
 import { SearchModule } from './search.module.js';
+import { SEARCH_DB } from './search.repository.js';
 import { StubsModule } from './stubs/stubs.module.js';
 
 describe('Search and information endpoints', () => {
@@ -12,7 +14,10 @@ describe('Search and information endpoints', () => {
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
       imports: [StubsModule, SearchModule, InformationModule],
-    }).compile();
+    })
+      .overrideProvider(SEARCH_DB)
+      .useValue(createFakeSearchDb())
+      .compile();
     app = mod.createNestApplication();
     await app.init();
   });

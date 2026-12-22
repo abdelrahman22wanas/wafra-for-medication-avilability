@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 
 /** Minimal shape of the Prisma delegates used here (D4 SearchDB). The real PrismaService satisfies it. */
 export interface SearchDb {
@@ -53,7 +53,15 @@ export class SearchRepository {
     return this.prisma.barcodeLink.findUnique({ where: { barcode } });
   }
 
-  createBarcodeLink(barcode: string, productId: string, deviceId: string) {
-    return this.prisma.barcodeLink.create({ data: { barcode, productId, deviceId } });
+  async createBarcodeLink(barcode: string, productId: string, deviceId: string) {
+    try {
+      return await this.prisma.barcodeLink.create({ data: { barcode, productId, deviceId } });
+    } catch (e) {
+      // P2002: someone else linked the same barcode a moment earlier.
+      if ((e as { code?: string }).code === 'P2002') {
+        throw new ConflictException({ code: 'BARCODE_ALREADY_LINKED', message: 'This barcode is already linked to a medicine.' });
+      }
+      throw e;
+    }
   }
 }

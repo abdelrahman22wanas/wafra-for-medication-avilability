@@ -1,28 +1,22 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { AccountModule } from './modules/account/account.module.js';
 import { InformationModule } from './modules/information/information.module.js';
 import { SearchModule } from './modules/search/search.module.js';
 import { StubsModule } from './modules/search/stubs/stubs.module.js';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+import { VerificationModule } from './modules/verification/verification.module.js';
+import { PrismaModule } from './prisma/prisma.service.js';
 
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'api',
-    }),
-    StubsModule, // DEV ONLY: remove when M3 (catalogue), M5 (stock) and the Prisma PR are merged
-    SearchModule, // keep before InformationModule: 'medicines/common' must match before 'medicines/:id'
-    InformationModule,
+    PrismaModule,
+    AccountModule, // S1 · M1 (also the global AuthGuard)
+    VerificationModule, // S2 · M1
+    StubsModule, // stands in for M3 (catalogue) and M5 (stock) until they are merged
+    SearchModule, // S5 · M2; before InformationModule: 'medicines/common' must match before 'medicines/:id'
+    InformationModule, // S6 · M2
+    // Add your module here in your own PR, one line each.
   ],
   controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

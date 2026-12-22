@@ -1,8 +1,8 @@
 import { Global, Module } from '@nestjs/common';
-import { SEARCH_DB } from '../search.repository.js';
-import { CATALOGUE_READER, STOCK_READER, CatalogueReader, StockReader, MedicineSummary } from '@wafra/shared';
+import { CATALOGUE_READER, STOCK_READER, type CatalogueReader, type MedicineSummary, type StockReader } from '@wafra/shared';
+import { config } from '../../../common/config.js';
 
-/** DEV ONLY: remove when M3 (CatalogueService) and M5 (StockService) are merged. */
+/** Sample data for development and tests. Remove when M3 (CatalogueService) and M5 (StockService) are merged. */
 const sample: MedicineSummary[] = [
   { id: 'p1', nameAr: 'بنادول', nameEn: 'Panadol', strength: '500 mg', form: 'Tablet', packSize: '24', activeIngredients: ['paracetamol'], prescriptionRequired: false },
   { id: 'p2', nameAr: 'بنادول اكسترا', nameEn: 'Panadol Extra', strength: '500/65 mg', form: 'Tablet', packSize: '24', activeIngredients: ['paracetamol', 'caffeine'], prescriptionRequired: false },
@@ -19,27 +19,20 @@ const stockStub: StockReader = {
   hasOpenPharmacyInStock: async () => false,
 };
 
-const recent = new Map<string, any>();
-const links = new Map<string, any>();
-const dbStub = {
-  recentSearch: {
-    upsert: async ({ where, create }: any) => { const k = `${where.deviceId_query.deviceId}|${where.deviceId_query.query}`; const row = { id: k, ...(recent.get(k) ?? create), createdAt: new Date() }; recent.set(k, row); return row; },
-    findMany: async ({ where, skip = 0, take }: any) => [...recent.values()].filter((r) => r.deviceId === where.deviceId).sort((a, b) => +b.createdAt - +a.createdAt).slice(skip, take ? skip + take : undefined),
-    deleteMany: async ({ where }: any) => { for (const [k, r] of recent) if ((!where.deviceId || r.deviceId === where.deviceId) && (!where.id || (where.id.in ? where.id.in.includes(r.id) : where.id === r.id))) recent.delete(k); },
-  },
-  barcodeLink: {
-    findUnique: async ({ where }: any) => links.get(where.barcode) ?? null,
-    create: async ({ data }: any) => { links.set(data.barcode, data); return data; },
-  },
+const emptyCatalogue: CatalogueReader = {
+  queryIndex: async () => [],
+  getProduct: async () => null,
+  findByBarcode: async () => null,
+  listCommon: async () => [],
 };
 
 @Global()
 @Module({
   providers: [
-    { provide: CATALOGUE_READER, useValue: catalogueStub },
+    // Made-up medicines must never reach real patients: production answers "nothing found" instead.
+    { provide: CATALOGUE_READER, useFactory: () => (config.isProduction ? emptyCatalogue : catalogueStub) },
     { provide: STOCK_READER, useValue: stockStub },
-    { provide: SEARCH_DB, useValue: dbStub },
   ],
-  exports: [CATALOGUE_READER, STOCK_READER, SEARCH_DB],
+  exports: [CATALOGUE_READER, STOCK_READER],
 })
 export class StubsModule {}
