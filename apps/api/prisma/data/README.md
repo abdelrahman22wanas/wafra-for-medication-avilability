@@ -14,3 +14,19 @@ What `build-medicines.ts` leaves empty instead of guessing:
 - **Price** when the source says 0. Prices are for reference and get old.
 
 The source does not say which medicines need a prescription. `requiresPrescription` stays `null`, and the site says "Ask the pharmacist".
+
+# Pharmacy data
+
+`matrouh-pharmacies.json` holds the 464 licensed pharmacies of Matrouh governorate, El Alamein included.
+
+- **Source:** "Egyptian Pharmacies Directory (eg-pharmacies)" by mahmoudfalous, https://github.com/mahmoudfalous/eg-pharmacies, commit `e7ef8c2b64fd60b28308a255f9a5788165faa765`, collected from the Egyptian Drug Authority's public directory.
+- **License:** the README of the source says [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the credit in the site footer and in this file.
+- **Changed by Wafra:** yes. `build-pharmacies.ts` keeps only Matrouh, trims the text and adds the area.
+
+What the list does **not** say, so the site must not either:
+
+- Whether a pharmacy is open today or its license is still valid.
+- Its stock, phone number, opening hours or exact position. The map link only searches for the name and address.
+- The area, when the address names no town (`null`, "Area not stated").
+
+These pharmacies have not joined Wafra. The ones that did are in the `Pharmacy` table.

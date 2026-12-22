@@ -31,7 +31,7 @@ export function SavedItemsScreen() {
           id: p.pharmacyId,
           name: p.pharmacy.name,
           detail: p.pharmacy.district,
-          href: null,
+          href: p.pharmacy.status === "APPROVED" ? `/app/pharmacy/${p.pharmacyId}` : null,
           tone: p.pharmacy.status !== "APPROVED" ? ("unc" as const) : p.inStock ? ("in" as const) : ("out" as const),
           status: p.pharmacy.status !== "APPROVED" ? t("pharmacyUnavailable") : t("medicinesInStock", { count: p.inStock }),
         }));

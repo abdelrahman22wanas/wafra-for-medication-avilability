@@ -22,12 +22,12 @@ export class OrderRepository {
     });
   }
 
-  listForPatient(patientId: string) {
+  listForPatient(patientId: string, id?: string) {
     return this.db.order.findMany({
-      where: { patientId },
+      where: { patientId, id },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      select: { ...shown, pharmacy: { select: { name: true, district: true, address: true, phone: true } } },
+      select: { ...shown, pharmacy: { select: { id: true, name: true, district: true, address: true, phone: true, latitude: true, longitude: true } } },
     });
   }
 

@@ -23,7 +23,8 @@
     "generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:medicines": "tsx prisma/medicines.ts"
+    "db:medicines": "tsx prisma/medicines.ts",
+    "db:pharmacies": "tsx prisma/pharmacies.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

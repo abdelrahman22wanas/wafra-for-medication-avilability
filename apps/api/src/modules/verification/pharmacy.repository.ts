@@ -33,6 +33,21 @@ export class PharmacyRepository {
     return this.db.pharmacy.findUnique({ where: { id }, select: { name: true, latitude: true, longitude: true } });
   }
 
+  findApproved(id: string) {
+    return this.db.pharmacy.findFirst({
+      where: { id, status: 'APPROVED' },
+      select: { id: true, name: true, phone: true, address: true, district: true, latitude: true, longitude: true },
+    });
+  }
+
+  listApproved() {
+    return this.db.pharmacy.findMany({
+      where: { status: 'APPROVED' },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, address: true, district: true, latitude: true, longitude: true },
+    });
+  }
+
   findByOwner(ownerId: string) {
     return this.db.pharmacy.findUnique({ where: { ownerId }, select: pharmacyFields });
   }

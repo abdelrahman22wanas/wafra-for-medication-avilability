@@ -41,9 +41,13 @@ export class StockRepository {
   listApprovedWithPharmacy(productId: string) {
     return this.db.stockRecord.findMany({
       where: { productId, pharmacy: { status: 'APPROVED' } },
-      include: { pharmacy: { select: { name: true, district: true } } },
+      include: { pharmacy: { select: { name: true, district: true, address: true, latitude: true, longitude: true } } },
       orderBy: { confirmedAt: 'desc' },
     });
+  }
+
+  listForPharmacy(pharmacyId: string) {
+    return this.db.stockRecord.findMany({ where: { pharmacyId }, orderBy: { confirmedAt: 'desc' }, take: 300 });
   }
 
   countInStock(pharmacyIds: string[]) {

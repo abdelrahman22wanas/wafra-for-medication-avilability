@@ -1,7 +1,5 @@
-import { OwnerPlaceholder } from "@/components/shell/placeholder";
+import { PageNotFound } from "@/components/shell/not-found";
 
-// Until a member adds the real page, every /app/... screen shows who builds it.
-export default async function Pending({ params }: PageProps<"/app/[...slug]">) {
-  const { slug } = await params;
-  return <OwnerPlaceholder path={`/app/${slug.join("/")}`} />;
+export default function UnknownPage() {
+  return <PageNotFound home="/app" />;
 }
