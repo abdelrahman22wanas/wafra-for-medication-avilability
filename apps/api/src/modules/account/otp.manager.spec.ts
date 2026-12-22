@@ -21,19 +21,27 @@ function fakeDb(clock: () => Date) {
       const field = r[k as keyof Row];
       if (v && typeof v === 'object' && 'in' in v) return (v.in as unknown[]).includes(field);
       if (v && typeof v === 'object' && 'gte' in v) return (field as Date) >= (v.gte as Date);
+      if (v && typeof v === 'object' && 'lt' in v) return (field as number) < (v.lt as number);
       return field === v;
     });
   const latest = (list: Row[]) => [...list].sort((a, b) => +b.createdAt - +a.createdAt)[0] ?? null;
   return {
     rows,
     otpCode: {
-      findFirst: async ({ where }: { where: Record<string, unknown> }) => latest(rows.filter((r) => matches(r, where))),
-      count: async ({ where }: { where: Record<string, unknown> }) => rows.filter((r) => matches(r, where)).length,
-      updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Partial<Row> }) => {
-        rows.filter((r) => matches(r, where)).forEach((r) => Object.assign(r, data));
+      // Returns a copy, as a real database does, so tests can catch stale reads.
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        const row = latest(rows.filter((r) => matches(r, where)));
+        return row && { ...row };
       },
-      update: async ({ where, data }: { where: { id: string }; data: Partial<Row> }) => {
-        Object.assign(rows.find((r) => r.id === where.id)!, data);
+      count: async ({ where }: { where: Record<string, unknown> }) => rows.filter((r) => matches(r, where)).length,
+      updateMany: async ({ where, data }: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const hit = rows.filter((r) => matches(r, where));
+        hit.forEach((r) => {
+          const { attempts, ...rest } = data;
+          Object.assign(r, rest);
+          if (attempts) r.attempts += (attempts as { increment: number }).increment;
+        });
+        return { count: hit.length };
       },
       create: async ({ data }: { data: Partial<Row> }) => {
         rows.push({ id: `otp${rows.length}`, attempts: 0, status: 'ACTIVE', createdAt: clock(), ...data } as Row);
@@ -82,6 +90,22 @@ describe('OtpManager', () => {
     }
     expect(await errorCode(otp.verify(PHONE, wrong))).toBe('CODE_BLOCKED');
     expect(await errorCode(otp.verify(PHONE, devCode!))).toBe('CODE_BLOCKED');
+  });
+
+  it('counts parallel wrong tries, so a burst cannot get past the limit', async () => {
+    const { otp, db } = setup();
+    const { devCode } = await otp.request(PHONE);
+    const wrong = devCode === '000000' ? '111111' : '000000';
+    await Promise.all(Array.from({ length: 20 }, () => errorCode(otp.verify(PHONE, wrong))));
+    expect(db.rows[0].attempts).toBe(OTP_MAX_ATTEMPTS);
+    expect(await errorCode(otp.verify(PHONE, devCode!))).toBe('CODE_BLOCKED');
+  });
+
+  it('accepts the right code only once when it is sent twice at the same time', async () => {
+    const { otp } = setup();
+    const { devCode } = await otp.request(PHONE);
+    const results = await Promise.all([errorCode(otp.verify(PHONE, devCode!)), errorCode(otp.verify(PHONE, devCode!))]);
+    expect(results.filter((r) => r === 'OK')).toHaveLength(1);
   });
 
   it('rejects an expired code so the screen can offer resend', async () => {

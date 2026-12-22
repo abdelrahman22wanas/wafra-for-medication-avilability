@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isOffline } from "@/lib/api";
 import { rememberCode } from "./otp-storage";
 
 type OtpRequest = { expiresAt: string; resendAfterSeconds: number; devCode?: string };
@@ -32,7 +32,7 @@ export function LoginForm() {
     } catch (err) {
       if (err instanceof ApiError && err.code === "VALIDATION_FAILED") setError(t("invalidPhone"));
       else if (err instanceof ApiError && tv.has(err.code)) setError(tv(err.code));
-      else setError(navigator.onLine ? tc("error") : tc("offline"));
+      else setError(isOffline() ? tc("offline") : tc("error"));
       setLoading(false);
     }
   }

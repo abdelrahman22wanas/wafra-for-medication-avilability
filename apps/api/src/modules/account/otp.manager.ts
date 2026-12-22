@@ -108,16 +108,25 @@ export class OtpManager {
       throw new GoneException({ code: 'CODE_EXPIRED', message: 'This code has expired. Ask for a new one.' });
     }
 
+    // Count the try before checking the code, in one atomic update. Reading `attempts` and writing it back
+    // later would let many parallel guesses share one try and get past the limit.
+    const claimed = await db.otpCode.updateMany({
+      where: { id: otp.id, status: 'ACTIVE', attempts: { lt: OTP_MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (claimed.count === 0) {
+      throw new HttpException(
+        { code: 'CODE_BLOCKED', message: 'Too many wrong tries. Ask for a new code.' },
+        HttpStatus.LOCKED,
+      );
+    }
+
     const expected = Buffer.from(otp.codeHash, 'hex');
     const given = Buffer.from(this.hash(phone, code), 'hex');
     if (!timingSafeEqual(expected, given)) {
-      const attempts = otp.attempts + 1;
-      const blocked = attempts >= OTP_MAX_ATTEMPTS;
-      await db.otpCode.update({
-        where: { id: otp.id },
-        data: { attempts, ...(blocked ? { status: 'BLOCKED' } : {}) },
-      });
-      if (blocked) {
+      const attempts = (await db.otpCode.findFirst({ where: { id: otp.id } }))?.attempts ?? OTP_MAX_ATTEMPTS;
+      if (attempts >= OTP_MAX_ATTEMPTS) {
+        await db.otpCode.updateMany({ where: { id: otp.id, status: 'ACTIVE' }, data: { status: 'BLOCKED' } });
         throw new HttpException(
           { code: 'CODE_BLOCKED', message: 'Too many wrong tries. Ask for a new code.' },
           HttpStatus.LOCKED,
@@ -130,6 +139,10 @@ export class OtpManager {
       });
     }
 
-    await db.otpCode.update({ where: { id: otp.id }, data: { status: 'USED' } });
+    // Only one request can turn the code from ACTIVE to USED, so it works once even if sent twice at the same time.
+    const used = await db.otpCode.updateMany({ where: { id: otp.id, status: 'ACTIVE' }, data: { status: 'USED' } });
+    if (used.count === 0) {
+      throw new BadRequestException({ code: 'NO_ACTIVE_CODE', message: 'Ask for a new code.' });
+    }
   }
 }

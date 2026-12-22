@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isOffline } from "@/lib/api";
 
 export function AdminLoginForm() {
   const t = useTranslations("adminLogin");
@@ -23,7 +23,7 @@ export function AdminLoginForm() {
       router.replace("/admin/approvals");
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : tc("error"));
+      setError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
       setLoading(false);
     }
   }

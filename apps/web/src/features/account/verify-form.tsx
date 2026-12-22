@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
-import { api, ApiError, homeFor, type Me, type Role } from "@/lib/api";
+import { api, ApiError, homeFor, isOffline, type Me, type Role } from "@/lib/api";
 import { applyPreferences } from "@/lib/preferences";
 import { forgetCode, readCode, rememberCode, type StoredOtp } from "./otp-storage";
 
@@ -94,7 +94,7 @@ export function VerifyForm() {
       router.refresh();
     } catch (err) {
       const e = err instanceof ApiError ? err : null;
-      setError({ code: e?.code ?? "ERROR", attemptsLeft: e?.data.attemptsLeft as number | undefined });
+      setError({ code: e?.code ?? (isOffline() ? "OFFLINE" : "ERROR"), attemptsLeft: e?.data.attemptsLeft as number | undefined });
       update(Array(LENGTH).fill(""));
       inputs.current[0]?.focus();
       setLoading(false);
@@ -112,7 +112,7 @@ export function VerifyForm() {
       update(Array(LENGTH).fill(""));
       inputs.current[0]?.focus();
     } catch (err) {
-      setError({ code: err instanceof ApiError ? err.code : "ERROR" });
+      setError({ code: err instanceof ApiError ? err.code : isOffline() ? "OFFLINE" : "ERROR" });
     } finally {
       setResending(false);
     }
@@ -121,7 +121,9 @@ export function VerifyForm() {
   const errorText = error
     ? t.has(`errors.${error.code}`)
       ? t(`errors.${error.code}` as "errors.WRONG_CODE")
-      : tc("error")
+      : error.code === "OFFLINE"
+        ? tc("offline")
+        : tc("error")
     : null;
 
   return (

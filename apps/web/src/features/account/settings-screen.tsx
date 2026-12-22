@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
-import { Button, Icon, type IconName, IconTile } from "@/components/ui";
+import { Button, Icon, type IconName, IconTile, Notice } from "@/components/ui";
 import type { Locale, ThemePref } from "@/i18n/locales";
-import { api } from "@/lib/api";
+import { api, isOffline } from "@/lib/api";
 import { applyPreferences } from "@/lib/preferences";
 
 /** Settings for patients and pharmacists (UC2): language, theme, policies, logout, delete account. */
@@ -25,11 +25,20 @@ export function SettingsScreen({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+
+  const failed = () => setError(isOffline() ? tc("offline") : tc("error"));
 
   const save = (prefs: { language?: Locale; theme?: ThemePref }) =>
     start(async () => {
-      await api("/me/preferences", { method: "PUT", body: prefs }).catch(() => {});
+      setError(null);
+      try {
+        await api("/me/preferences", { method: "PUT", body: prefs });
+      } catch {
+        // The choice still applies on this device; it just was not saved to the account.
+        failed();
+      }
       await applyPreferences(prefs);
       router.refresh();
     });
@@ -42,7 +51,15 @@ export function SettingsScreen({
 
   async function deleteAccount() {
     setDeleting(true);
-    await api("/me", { method: "DELETE" });
+    setError(null);
+    try {
+      await api("/me", { method: "DELETE" });
+    } catch {
+      dialog.current?.close();
+      failed();
+      setDeleting(false);
+      return;
+    }
     router.replace("/");
     router.refresh();
   }
@@ -50,6 +67,7 @@ export function SettingsScreen({
   return (
     <div className="flex flex-col gap-5 px-4 pt-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
+      {error && <Notice type="error">{error}</Notice>}
 
       <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
         <IconTile name="user" />
