@@ -1,55 +1,94 @@
-import { ConflictException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { cairoDay } from '../../common/cairo.js';
-import { VerificationService } from '../verification/verification.service.js';
+import type { ReportReason, StockStatus } from '../../generated/prisma/enums.js';
+import { StockService } from '../stock/stock.service.js';
+import { FlagManager, isOpen } from './flag-manager.js';
 import { ReportRepository } from './report.repository.js';
+import { alreadyReported, ReportValidator } from './report.validator.js';
 
 @Injectable()
 export class ReportRecorder {
   constructor(
     private readonly reports: ReportRepository,
-    private readonly verification: VerificationService,
+    private readonly validator: ReportValidator,
   ) {}
-  async submit(input: { stockRecordId: string; pharmacyId: string; productId: string; deviceId: string; reason: 'NOT_THERE'|'WRONG_ITEM'|'CLOSED'; note?: string }) {
-    // Patients only see approved pharmacies, so they can only report those.
-    if (!(await this.verification.isApproved(input.pharmacyId))) {
-      throw new NotFoundException({ code: 'NO_SUCH_PHARMACY', message: 'Pharmacy not found.' });
-    }
+
+  async submit(input: { stockRecordId: string; deviceId: string; reason: ReportReason; note?: string }) {
     const dayKey = cairoDay(new Date());
-    if (await this.reports.findDuplicate(input.stockRecordId, input.deviceId, dayKey)) {
-      throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
-    }
+    const { pharmacyId, productId } = await this.validator.check(input.stockRecordId, input.deviceId, dayKey);
     try {
-      return await this.reports.create({ ...input, dayKey });
+      const { id } = await this.reports.create({ ...input, pharmacyId, productId, dayKey });
+      return { id };
     } catch (e) {
-      const code = (e as { code?: string }).code;
       // P2002: the same report arrived twice at the same time and the other one was saved first.
-      if (code === 'P2002') {
-        throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
-      }
-      // P2003: the pharmacy was deleted in the meantime.
-      if (code === 'P2003') throw new NotFoundException({ code: 'NO_SUCH_PHARMACY', message: 'Pharmacy not found.' });
+      if ((e as { code?: string }).code === 'P2002') throw alreadyReported();
       throw e;
     }
   }
 }
+
+const ORDER: Record<StockStatus, number> = { IN_STOCK: 0, LOW: 1, OUT: 2 };
+
 @Injectable()
 export class ReportInbox {
-  constructor(private readonly reports: ReportRepository) {}
-  list(pharmacyId: string) { return this.reports.inbox(pharmacyId); }
-  async resolve(id: string, pharmacyId: string) {
-    const result = await this.reports.resolve(id, pharmacyId);
-    if (!result.count) throw new NotFoundException({ code: 'REPORT_NOT_FOUND', message: 'Active report not found.' });
+  constructor(
+    private readonly reports: ReportRepository,
+    private readonly stock: StockService,
+    private readonly flags: FlagManager,
+  ) {}
+
+  /** What a patient sees for one medicine and can report. M4's ranked list can replace the simple order. */
+  async listRecords(productId: string) {
+    const records = await this.stock.listForPatients(productId);
+    const flags = await this.flags.forRecords(records);
+    return records
+      .sort((a, b) => ORDER[a.status] - ORDER[b.status])
+      .map((r) => ({
+        stockRecordId: r.id,
+        pharmacyId: r.pharmacyId,
+        pharmacyName: r.pharmacy.name,
+        district: r.pharmacy.district,
+        status: r.status,
+        confirmedAt: r.confirmedAt,
+        needsCheck: flags.get(r.id)?.needsCheck ?? false,
+      }));
+  }
+
+  /** Open reports of one pharmacy, with the medicine and its status now. */
+  async list(pharmacyId: string) {
+    const reports = await this.reports.inbox(pharmacyId);
+    const [records, products] = await Promise.all([
+      this.stock.getRecords([...new Set(reports.map((r) => r.stockRecordId))]),
+      this.stock.getProducts(reports),
+    ]);
+    const byId = new Map(records.map((r) => [r.id, r]));
+    return reports.flatMap((r) => {
+      const record = byId.get(r.stockRecordId);
+      return record && isOpen(r, record) ? [{ ...r, product: products.get(r.productId) ?? null, status: record.status }] : [];
+    });
+  }
+
+  /** Without a status the pharmacist says the record is right; with one they correct it (21.5). */
+  async resolve(id: string, pharmacyId: string, userId: string, status?: StockStatus) {
+    const report = await this.reports.findActive(id, pharmacyId);
+    if (!report) throw new NotFoundException({ code: 'REPORT_NOT_FOUND', message: 'Active report not found.' });
+    if (status) await this.stock.setStatus(pharmacyId, userId, report.productId, status);
+    // "Pharmacy was closed" says nothing about the shelf, so it must not refresh the stock time.
+    else if (report.reason !== 'CLOSED') await this.stock.confirm(pharmacyId, userId, report.productId);
+    await this.reports.resolve(id, pharmacyId);
     return { ok: true };
   }
 }
+
 @Injectable()
 export class ExpiryScheduler implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(ExpiryScheduler.name);
   private timer?: NodeJS.Timeout;
   constructor(private readonly reports: ReportRepository) {}
 
-  /** Closes reports older than 48 hours, every hour. Lists already hide them, so a late run shows nothing wrong. */
+  /** Closes reports older than 48 hours, at start and then every hour. Lists already hide them, so a late run shows nothing wrong. */
   onModuleInit() {
+    void this.run();
     this.timer = setInterval(() => void this.run(), 60 * 60 * 1000);
     this.timer.unref();
   }

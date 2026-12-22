@@ -15,11 +15,17 @@ export class ReportRepository {
       // Never the device ID: a pharmacy could use it to link the reports of one patient.
       select: { id: true, stockRecordId: true, productId: true, reason: true, note: true, needsCheck: true, createdAt: true } });
   }
+  findActive(id: string, pharmacyId: string) {
+    return this.db.report.findFirst({ where: { id, pharmacyId, active: true } });
+  }
   resolve(id: string, pharmacyId: string) {
     return this.db.report.updateMany({ where: { id, pharmacyId, active: true }, data: { active: false, needsCheck: false } });
   }
-  countActive(stockRecordId: string) {
-    return this.db.report.count({ where: { stockRecordId, active: true, createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } } });
+  listActiveFor(stockRecordIds: string[]) {
+    return this.db.report.findMany({
+      where: { stockRecordId: { in: stockRecordIds }, active: true, createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } },
+      select: { stockRecordId: true, createdAt: true },
+    });
   }
   expire(cutoff: Date) {
     return this.db.report.updateMany({ where: { active: true, createdAt: { lt: cutoff } }, data: { active: false, needsCheck: false } });

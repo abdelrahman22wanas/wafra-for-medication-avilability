@@ -1,12 +1,5 @@
-# S10 Saved Items
+# S10 Saved items (M6)
 
-**Owner:** M6 Fatma Wahby
-
-Implemented:
-- `GET /api/saved` returns a patient's saved medicine and pharmacy records.
-- `POST /api/saved/medicines`, `DELETE /api/saved/medicines`
-- `POST /api/saved/pharmacies`, `DELETE /api/saved/pharmacies`
-- All endpoints are patient-only; each item is unique per patient and item.
-- Patient page: `/app/saved`, with medicine/pharmacy tabs and remove actions.
-
-Integration still required: resolve product IDs through M3 CatalogueService and enrich saved medicine/pharmacy cards with current stock availability through the relevant exported catalogue/stock services.
+- `GET /api/saved`: the patient's saved medicines and pharmacies with their availability now.
+- `POST` and `DELETE /api/saved/medicines` and `/api/saved/pharmacies` `{ id }`: only real medicines and approved pharmacies, each saved once.
+- `SaveButton` is the heart other screens can use.

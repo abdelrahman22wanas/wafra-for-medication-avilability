@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { MedicineDetails } from "@wafra/shared";
 import { ButtonLink, Card, Notice, Spinner, TopBar } from "@/components/ui";
+import { MedicinePharmacies } from "@/features/reports/medicine-pharmacies";
+import { SaveButton } from "@/features/saved-items/save-button";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/use-error-text";
 
@@ -53,9 +55,12 @@ export function MedicineScreen({ id }: { id: string }) {
         )}
         {m && (
           <>
-            <p className="text-text-2">
-              <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-text-2">
+                <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
+              </p>
+              <SaveButton kind="medicines" id={m.id} name={ar ? m.nameAr : m.nameEn} />
+            </div>
             {m.prescriptionNotice && <Notice type="medical">{t("prescriptionRequired")}</Notice>}
             <Card>
               <dl className="divide-y divide-border">
@@ -76,6 +81,7 @@ export function MedicineScreen({ id }: { id: string }) {
             <ButtonLink href={`/app/alerts?follow=${encodeURIComponent(m.id)}`} variant="secondary" full>
               {t("follow")}
             </ButtonLink>
+            <MedicinePharmacies productId={m.id} />
           </>
         )}
       </div>

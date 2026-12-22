@@ -34,6 +34,40 @@ export class StockRepository {
     return this.db.stockRecord.findMany({ where: { productId, pharmacy: { status: 'APPROVED' } } });
   }
 
+  findByIds(ids: string[]) {
+    return this.db.stockRecord.findMany({ where: { id: { in: ids } } });
+  }
+
+  listApprovedWithPharmacy(productId: string) {
+    return this.db.stockRecord.findMany({
+      where: { productId, pharmacy: { status: 'APPROVED' } },
+      include: { pharmacy: { select: { name: true, district: true } } },
+      orderBy: { confirmedAt: 'desc' },
+    });
+  }
+
+  countInStock(pharmacyIds: string[]) {
+    return this.db.stockRecord.groupBy({
+      by: ['pharmacyId'],
+      where: { pharmacyId: { in: pharmacyIds }, status: 'IN_STOCK' },
+      _count: { _all: true },
+    });
+  }
+
+  listShortages(district?: string) {
+    return this.db.stockRecord.findMany({
+      where: { status: { in: ['LOW', 'OUT'] }, pharmacy: { status: 'APPROVED', district } },
+      select: { status: true, pharmacy: { select: { district: true } } },
+    });
+  }
+
+  listShortageAudits(from: Date, to: Date, district?: string) {
+    return this.db.stockAudit.findMany({
+      where: { createdAt: { gte: from, lte: to }, newStatus: { in: ['LOW', 'OUT'] }, action: { in: ['UPDATE', 'SYNC'] }, undone: false, pharmacy: { district } },
+      select: { oldStatus: true, newStatus: true, createdAt: true, pharmacy: { select: { district: true } } },
+    });
+  }
+
   /** Saves the record and its audit row together, so neither can exist without the other. */
   applyChange(c: StockChange) {
     const { pharmacyId, productId, userId, status, action, oldStatus } = c;

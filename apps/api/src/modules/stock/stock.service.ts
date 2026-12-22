@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import type { StockStatus } from '../../generated/prisma/enums.js';
+import { productsById, STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
+import { StatusUpdater } from './status-updater.js';
 import { StockRepository } from './stock.repository.js';
 
 export interface StockSummary {
@@ -13,7 +16,11 @@ export interface StockSummary {
 /** Exported interface of S8 for M2, M3, M4 and M6. Other modules never touch StockRepository. */
 @Injectable()
 export class StockService {
-  constructor(private readonly repo: StockRepository) {}
+  constructor(
+    private readonly repo: StockRepository,
+    private readonly updater: StatusUpdater,
+    @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
+  ) {}
 
   async getSummary(productId: string): Promise<StockSummary> {
     const rows = await this.repo.listApprovedForProduct(productId);
@@ -29,8 +36,47 @@ export class StockService {
     };
   }
 
-  /** Used by M6 (resolve a report by fixing the record). */
-  findRecord(pharmacyId: string, productId: string) {
-    return this.repo.findRecord(pharmacyId, productId);
+  // ─── Used by M6 (reports, saved items, insights) ───────────────────────────
+
+  getRecords(ids: string[]) {
+    return this.repo.findByIds(ids);
+  }
+
+  /** The approved pharmacies that have a record for this medicine. */
+  listForPatients(productId: string) {
+    return this.repo.listApprovedWithPharmacy(productId);
+  }
+
+  /** How many medicines each pharmacy has in stock. */
+  countInStock(pharmacyIds: string[]) {
+    return this.repo.countInStock(pharmacyIds);
+  }
+
+  getProduct(id: string) {
+    return this.catalogue.getProduct(id);
+  }
+
+  getProducts(rows: { productId: string }[]) {
+    return productsById(this.catalogue, rows);
+  }
+
+  /** A pharmacist says the record is right (21.5). */
+  confirm(pharmacyId: string, userId: string, productId: string) {
+    return this.updater.confirm(pharmacyId, userId, productId);
+  }
+
+  /** A pharmacist corrects the record (21.5). */
+  setStatus(pharmacyId: string, userId: string, productId: string, status: StockStatus) {
+    return this.updater.setStatus(pharmacyId, userId, productId, status);
+  }
+
+  /** Records that are Low or Out now. */
+  listShortages(district?: string) {
+    return this.repo.listShortages(district);
+  }
+
+  /** Each time a pharmacy changed a medicine to Low or Out in this period. */
+  async listShortageChanges(from: Date, to: Date, district?: string) {
+    return (await this.repo.listShortageAudits(from, to, district)).filter((a) => a.oldStatus !== a.newStatus);
   }
 }

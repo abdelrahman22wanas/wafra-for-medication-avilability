@@ -1,47 +1,108 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState } from "react";
-import { Button, Card, Notice, Spinner, TopBar } from "@/components/ui";
-import { api, ApiError, isOffline } from "@/lib/api";
+import { Button, Card, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { useErrorText } from "@/lib/use-error-text";
+import { type SavedKind, useSaved, useSaveItem } from "./use-saved";
 
-type SavedData = {
-  medicines: { id: string; productId: string; createdAt: string }[];
-  pharmacies: { id: string; pharmacyId: string; createdAt: string; pharmacy: { id: string; name: string; district: string; status: string } }[];
-};
-
+/** Saved medicines and pharmacies with their availability now (23.2 to 23.4). */
 export function SavedItemsScreen() {
   const t = useTranslations("saved");
   const tc = useTranslations("common");
-  const format = useFormatter();
-  const qc = useQueryClient();
-  const [tab, setTab] = useState<"medicines" | "pharmacies">("medicines");
-  const query = useQuery({ queryKey: ["saved"], queryFn: () => api<SavedData>("/saved") });
-  const remove = useMutation({
-    mutationFn: ({ kind, id }: { kind: "medicines" | "pharmacies"; id: string }) =>
-      api(`/saved/${kind}`, { method: "DELETE", body: { id } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["saved"] }),
-  });
-  if (query.isLoading) return <div className="flex items-center gap-2 p-6 text-text-2"><Spinner />{tc("loading")}</div>;
-  if (query.isError) return <div className="p-4"><Notice type="error">{query.error instanceof ApiError ? query.error.message : isOffline() ? tc("offline") : tc("error")} <button className="underline" onClick={() => query.refetch()}>{tc("retry")}</button></Notice></div>;
-  const medicines = query.data?.medicines ?? [];
-  const pharmacies = query.data?.pharmacies ?? [];
+  const ar = useLocale() === "ar";
+  const errorText = useErrorText();
+  const [tab, setTab] = useState<SavedKind>("medicines");
+  const { data, error, isLoading, refetch } = useSaved();
+  const change = useSaveItem();
+
+  const rows =
+    tab === "medicines"
+      ? data?.medicines.map((m) => ({
+          id: m.productId,
+          name: (ar && m.product?.tradeNameAr) || m.product?.tradeName || m.productId,
+          detail: null,
+          href: `/app/medicine/${encodeURIComponent(m.productId)}`,
+          tone: m.inStock ? ("in" as const) : m.low ? ("low" as const) : ("out" as const),
+          status: m.inStock ? t("inStockAt", { count: m.inStock }) : m.low ? t("lowAt", { count: m.low }) : t("notAvailable"),
+        }))
+      : data?.pharmacies.map((p) => ({
+          id: p.pharmacyId,
+          name: p.pharmacy.name,
+          detail: p.pharmacy.district,
+          href: null,
+          tone: p.pharmacy.status !== "APPROVED" ? ("unc" as const) : p.inStock ? ("in" as const) : ("out" as const),
+          status: p.pharmacy.status !== "APPROVED" ? t("pharmacyUnavailable") : t("medicinesInStock", { count: p.inStock }),
+        }));
+
   return (
-    <div className="flex flex-col gap-4">
+    <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} />
       <div className="flex flex-col gap-4 px-4">
-      {remove.isError && <Notice type="error">{remove.error instanceof ApiError ? remove.error.message : isOffline() ? tc("offline") : tc("error")}</Notice>}
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1">
-        <button onClick={() => setTab("medicines")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "medicines" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("medicines")} ({medicines.length})</button>
-        <button onClick={() => setTab("pharmacies")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "pharmacies" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("pharmacies")} ({pharmacies.length})</button>
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1">
+          {(["medicines", "pharmacies"] as const).map((kind) => (
+            <button
+              key={kind}
+              aria-pressed={tab === kind}
+              onClick={() => setTab(kind)}
+              className={`min-h-11 rounded-lg text-sm font-semibold ${tab === kind ? "bg-surface shadow-sm" : "text-text-2"}`}
+            >
+              {t(kind)} {data && `(${data[kind].length})`}
+            </button>
+          ))}
+        </div>
+        {change.isError && <Notice type="error">{errorText(change.error)}</Notice>}
+        {isLoading && (
+          <p className="flex items-center gap-2 text-text-2">
+            <Spinner />
+            {tc("loading")}
+          </p>
+        )}
+        {error && (
+          <Notice type="error">
+            {errorText(error)}{" "}
+            <button className="underline" onClick={() => refetch()}>
+              {tc("retry")}
+            </button>
+          </Notice>
+        )}
+        {rows?.length === 0 && (
+          <Card>
+            <p className="py-5 text-center text-sm text-text-2">{t(tab === "medicines" ? "emptyMedicines" : "emptyPharmacies")}</p>
+          </Card>
+        )}
+        {rows?.map((r) => (
+          <Card key={r.id} className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              {r.href ? (
+                <Link href={r.href} className="font-semibold text-primary underline-offset-2 hover:underline">
+                  <bdi>{r.name}</bdi>
+                </Link>
+              ) : (
+                <p className="font-semibold">
+                  <bdi>{r.name}</bdi>
+                </p>
+              )}
+              {r.detail && (
+                <p className="text-sm text-text-2">
+                  <bdi>{r.detail}</bdi>
+                </p>
+              )}
+              <StatusChip tone={r.tone}>{r.status}</StatusChip>
+            </div>
+            <Button
+              variant="ghost"
+              size="md"
+              aria-label={t("removeItem", { name: r.name })}
+              loading={change.isPending && change.variables.id === r.id}
+              onClick={() => change.mutate({ kind: tab, id: r.id, save: false })}
+            >
+              {t("remove")}
+            </Button>
+          </Card>
+        ))}
       </div>
-      {tab === "medicines" ? (
-        medicines.length ? medicines.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div><p className="font-semibold">{t("medicineId", { id: item.productId })}</p><p className="text-xs text-muted">{format.dateTime(new Date(item.createdAt), { dateStyle: "medium", timeZone: "Africa/Cairo" })}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.productId} onClick={() => remove.mutate({ kind: "medicines", id: item.productId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyMedicines")}</p></Card>
-      ) : (
-        pharmacies.length ? pharmacies.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{item.pharmacy.name}</p><p className="text-xs text-text-2">{item.pharmacy.district}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.pharmacyId} onClick={() => remove.mutate({ kind: "pharmacies", id: item.pharmacyId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyPharmacies")}</p></Card>
-      )}
-    </div>
-    </div>
+    </main>
   );
 }

@@ -15,16 +15,17 @@ import { PrismaModule } from './prisma/prisma.service.js';
 @Module({
   imports: [
     PrismaModule,
-    AccountModule,
-    VerificationModule,
-    ReportsModule,
-    SavedItemsModule,
-    InsightsModule,
+    AccountModule, // S1 · M1 (also the global AuthGuard)
+    VerificationModule, // S2 · M1
+    ReportsModule, // S9 · M6
+    SavedItemsModule, // S10 · M6
+    InsightsModule, // S12 · M6
     StubsModule, // stands in for M3 (catalogue) and M5 (stock) until they are merged
     SearchModule, // S5 · M2; before InformationModule: 'medicines/common' must match before 'medicines/:id'
     InformationModule, // S6 · M2
     StockModule, // S8 · M5
     OpeningHoursModule, // S11 · M5
+    // Add your module here in your own PR, one line each.
   ],
   controllers: [AppController],
 })

@@ -1,12 +1,9 @@
-# S9 Patient Reports
+# S9 Patient reports (M6)
 
-**Owner:** M6 Fatma Wahby
+- `GET /api/reports/records?productId=`: the pharmacies that have a medicine, for patients. `ReportSheet` reports one of them.
+- `POST /api/reports` `{ stockRecordId, reason, note? }` with `x-device-id`: `NOT_THERE`, `WRONG_ITEM` or `CLOSED`; note up to 200 characters; one report per device, record and day (Cairo time).
+- `GET /api/pharmacy/reports`: open reports of the pharmacist's own pharmacy. Never shows the device ID.
+- `POST /api/pharmacy/reports/:id/resolve` `{ status? }`: without a status the record is confirmed, with one it is corrected through M5's StockService.
+- `FlagManager.forRecords()` is exported for M4's ranker: `needsCheck` and `reliability` (0.5 by default, 0.25 at the lowest).
 
-Implemented:
-- `POST /api/reports`: accepts `NOT_THERE`, `WRONG_ITEM`, or `CLOSED`; note is limited to 200 characters and the anonymous device ID is supplied through `x-device-id`.
-- Duplicate reports for the same stock record, device and day (Cairo time) are rejected. Only approved pharmacies can be reported.
-- `GET /api/pharmacy/reports` and `POST /api/pharmacy/reports/:id/resolve` are pharmacist-only and require an approved pharmacy.
-- `ExpiryScheduler` closes reports older than 48 hours, every hour.
-- `ReliabilityCalculator` exposes the 0.5 default, 0.25 floor, `getReliabilityInput()` and `needsCheck()`.
-
-Integration still required: link report submission to M5's StockService/StockRecord so invalid stock-record identifiers are rejected, the Needs check flag is reflected on the stock record, and a pharmacist stock correction clears the flag.
+"Needs check" is worked out, not stored: a report counts for 48 hours and only while it is newer than the record's last confirmation. So any pharmacist update clears it.

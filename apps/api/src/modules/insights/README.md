@@ -1,10 +1,6 @@
-# S12 Shortage Insights
+# S12 Shortage insights (M6)
 
-**Owner:** M6 Fatma Wahby
+- `GET /api/admin/insights?district=&from=&to=`: Low and Out records now, by district; changes to Low or Out and reports, by day (or month for long periods); reports by reason. Counts only.
+- `GET /api/admin/insights/export.csv`: one row for each month and district, with no patient data.
 
-Implemented:
-- `GET /api/admin/insights?district=&from=&to=`: admin-only, date-filtered anonymous report aggregation by reason.
-- `GET /api/admin/insights/export.csv`: exports the filtered aggregate without patient identifiers.
-- Admin page: `/admin/insights`, with district/date filters, report KPI, reason breakdown and CSV export.
-
-Integration still required: aggregate M5 StockRecord OUT and LOW data through M5's exported StockService, then add district/time-series shortage KPIs and charting. Current dashboard metrics are based on report records only.
+Dates are whole days in Cairo; without dates it shows the last 30 days.
