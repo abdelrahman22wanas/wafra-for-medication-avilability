@@ -9,7 +9,18 @@ export class ReportRecorder {
     if (await this.reports.findDuplicate(input.stockRecordId, input.deviceId, dayKey)) {
       throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
     }
-    return this.reports.create({ ...input, dayKey });
+    try {
+      return await this.reports.create({ ...input, dayKey });
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      // P2002: the same report arrived twice at the same time and the other one was saved first.
+      if (code === 'P2002') {
+        throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
+      }
+      // P2003: the pharmacy in the report does not exist.
+      if (code === 'P2003') throw new NotFoundException({ code: 'NO_SUCH_PHARMACY', message: 'Pharmacy not found.' });
+      throw e;
+    }
   }
 }
 @Injectable()

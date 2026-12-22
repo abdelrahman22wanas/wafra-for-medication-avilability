@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Notice, Spinner, TopBar } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isOffline } from "@/lib/api";
 
 type SavedData = {
   medicines: { id: string; productId: string; createdAt: string }[];
@@ -23,12 +23,13 @@ export function SavedItemsScreen() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["saved"] }),
   });
   if (query.isLoading) return <div className="flex items-center gap-2 p-6 text-text-2"><Spinner />{tc("loading")}</div>;
-  if (query.isError) return <div className="p-4"><Notice type="error">{query.error instanceof ApiError ? query.error.message : tc("error")} <button className="underline" onClick={() => query.refetch()}>{tc("retry")}</button></Notice></div>;
+  if (query.isError) return <div className="p-4"><Notice type="error">{query.error instanceof ApiError ? query.error.message : isOffline() ? tc("offline") : tc("error")} <button className="underline" onClick={() => query.refetch()}>{tc("retry")}</button></Notice></div>;
   const medicines = query.data?.medicines ?? [];
   const pharmacies = query.data?.pharmacies ?? [];
   return (
     <div className="flex flex-col gap-4">
       <TopBar title={t("title")} />
+      {remove.isError && <Notice type="error">{remove.error instanceof ApiError ? remove.error.message : isOffline() ? tc("offline") : tc("error")}</Notice>}
       <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1">
         <button onClick={() => setTab("medicines")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "medicines" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("medicines")} ({medicines.length})</button>
         <button onClick={() => setTab("pharmacies")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "pharmacies" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("pharmacies")} ({pharmacies.length})</button>

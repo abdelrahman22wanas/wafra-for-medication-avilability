@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import { Roles } from '../../common/auth.js';
 import { InsightsRepository } from './insights.repository.js';
-import { escapeCsvCell } from './csv.js';
+import { toCsv } from './csv.js';
 const date = z.string().date();
 @Controller('admin/insights')
 @Roles('ADMIN')
@@ -24,9 +24,8 @@ export class InsightsController {
   async export(@Query('district') district: string | undefined, @Query('from') from: string | undefined, @Query('to') to: string | undefined, @Res() res: Response) {
     const data = await this.dashboard(district, from, to);
     const rows = [['reason','count'], ...data.byReason.map(x => [x.reason, String(x.count)])];
-    const csv = rows.map(row => row.map(escapeCsvCell).join(',')).join('\\r\\n');
     res.setHeader('Content-Type','text/csv; charset=utf-8');
     res.setHeader('Content-Disposition','attachment; filename="wafra-shortage-insights.csv"');
-    res.send('\\uFEFF' + csv);
+    res.send(toCsv(rows));
   }
 }

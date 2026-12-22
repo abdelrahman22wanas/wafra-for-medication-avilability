@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Field, Input, Notice, Spinner, TopBar } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, isOffline } from "@/lib/api";
 
 type Insights = { from: string; to: string; totalReports: number; byReason: { reason: string; count: number }[]; districts: string[] };
 export function InsightsDashboard() {
@@ -24,7 +24,7 @@ export function InsightsDashboard() {
       <Field label={t("from")}><Input type="date" value={from} onChange={e=>setFrom(e.target.value)} /></Field>
       <Field label={t("to")}><Input type="date" value={to} onChange={e=>setTo(e.target.value)} /></Field>
     </Card>
-    {query.isLoading ? <div className="flex items-center gap-2"><Spinner />{tc("loading")}</div> : query.isError ? <Notice type="error">{query.error instanceof ApiError ? query.error.message : tc("error")} <button className="underline" onClick={()=>query.refetch()}>{tc("retry")}</button></Notice> : null}
+    {query.isLoading ? <div className="flex items-center gap-2"><Spinner />{tc("loading")}</div> : query.isError ? <Notice type="error">{query.error instanceof ApiError ? query.error.message : isOffline() ? tc("offline") : tc("error")} <button className="underline" onClick={()=>query.refetch()}>{tc("retry")}</button></Notice> : null}
     {query.data && <><Card><p className="text-sm text-text-2">{t("totalReports")}</p><p className="mt-1 text-3xl font-bold tabular-nums">{query.data.totalReports}</p><p className="mt-1 text-xs text-muted">{new Date(query.data.from).toLocaleDateString()} – {new Date(query.data.to).toLocaleDateString()}</p></Card>
       <Card className="flex flex-col gap-4"><h2 className="font-semibold">{t("byReason")}</h2>{query.data.byReason.length ? query.data.byReason.map(row=><div key={row.reason} className="flex items-center justify-between gap-3 border-b border-border pb-3 last:border-0"><span className="text-sm">{t(`reason_${row.reason}`)}</span><strong className="tabular-nums">{row.count}</strong></div>) : <p className="text-sm text-text-2">{t("empty")}</p>}</Card>
       <Button full onClick={()=>window.open(`/api/admin/insights/export.csv?${exportParams.toString()}`, "_blank", "noopener,noreferrer")}>{t("export")}</Button>
