@@ -19,13 +19,14 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import { type AuthUser, CurrentUser, Public } from '../../common/auth.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
 import { AccountManager } from './account.manager.js';
 import { OtpManager } from './otp.manager.js';
 import { verifyPassword } from './password.js';
 import { normalizeEgyptPhone } from './phone.js';
 import { PolicyProvider } from './policy.provider.js';
+import { PreferenceManager } from './preference.manager.js';
 import { SessionManager } from './session.manager.js';
+import { UserRepository } from './user.repository.js';
 
 const phoneField = z.string().transform((v, ctx) => {
   const phone = normalizeEgyptPhone(v);
@@ -56,7 +57,8 @@ export class AccountController {
     private readonly accounts: AccountManager,
     private readonly sessions: SessionManager,
     private readonly policies: PolicyProvider,
-    private readonly db: PrismaService,
+    private readonly preferenceManager: PreferenceManager,
+    private readonly users: UserRepository,
   ) {}
 
   @Public()
@@ -114,7 +116,7 @@ export class AccountController {
     if (lock && lock.until > Date.now()) {
       throw new HttpException({ code: 'TOO_MANY_TRIES', message: 'Too many tries. Wait 15 minutes.' }, HttpStatus.TOO_MANY_REQUESTS);
     }
-    const admin = await this.db.admin.findUnique({ where: { email: body.email } });
+    const admin = await this.users.findAdminByEmail(body.email);
     const ok = admin ? await verifyPassword(body.password, admin.passwordHash) : false;
     if (!admin || !ok) {
       const count = (lock?.count ?? 0) + 1;
@@ -134,7 +136,7 @@ export class AccountController {
   @Get('me/preferences')
   preferences(@CurrentUser() auth: AuthUser) {
     this.requireUser(auth);
-    return this.accounts.getPreferences(auth.id);
+    return this.preferenceManager.get(auth.id);
   }
 
   @Put('me/preferences')
@@ -143,7 +145,7 @@ export class AccountController {
     @Body(new ZodPipe(preferencesBody)) body: z.infer<typeof preferencesBody>,
   ) {
     this.requireUser(auth);
-    return this.accounts.setPreferences(auth.id, body);
+    return this.preferenceManager.set(auth.id, body);
   }
 
   @Delete('me')
