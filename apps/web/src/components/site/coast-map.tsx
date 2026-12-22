@@ -38,7 +38,7 @@ export function CoastMap({ className = "" }: { className?: string }) {
             <span aria-hidden className="absolute -start-1.5 -top-1.5 size-3 rounded-full bg-primary ring-3 ring-bg" />
             <span
               className={`absolute w-max max-w-24 -translate-x-1/2 text-center text-xs leading-tight font-semibold md:max-w-none md:text-sm ${
-                p.side === "above" ? "bottom-6 md:bottom-9" : "top-3 rounded bg-bg px-1 py-0.5 text-text"
+                p.side === "above" ? "bottom-10 md:bottom-9" : "top-3 rounded bg-bg px-1 py-0.5 text-text"
               }`}
             >
               {t(p.key)}
