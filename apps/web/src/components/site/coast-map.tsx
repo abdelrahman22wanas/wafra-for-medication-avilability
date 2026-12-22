@@ -42,7 +42,7 @@ export function CoastMap({ className = "", travel = false }: { className?: strin
   });
 
   return (
-    <div ref={map} dir="ltr" className={`relative bg-sea text-on-sea ${className}`}>
+    <div ref={map} dir="ltr" className={`relative overflow-x-clip bg-sea text-on-sea ${className}`}>
       <svg aria-hidden viewBox="0 0 1000 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
         <path
           className="fill-bg"

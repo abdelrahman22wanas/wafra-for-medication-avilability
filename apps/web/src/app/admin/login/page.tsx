@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { ButtonLink, Icon } from "@/components/ui";
 import { AdminLoginForm } from "@/features/account/admin-login-form";
 import { LanguageToggle } from "@/features/account/language-toggle";
+import { ThemeToggle } from "@/features/account/theme-toggle";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("adminLogin"))("title") };
@@ -20,7 +21,8 @@ export default async function AdminLogin() {
         <p className="max-w-lg text-lg opacity-85">{t("hero")}</p>
       </section>
       <section className="flex w-full flex-col justify-center gap-6 px-8 py-10 lg:w-[560px] lg:px-20">
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end">
+          <ThemeToggle />
           <LanguageToggle />
         </div>
         <div>

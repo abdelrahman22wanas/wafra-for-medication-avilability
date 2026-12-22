@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Card, type ChipTone, Input, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { ThemeToggle } from "@/features/account/theme-toggle";
 import { ApiError, isOffline } from "@/lib/api";
 import type { StockStatus } from "./offline-queue";
 import { useStock } from "./use-stock";
@@ -41,7 +42,10 @@ export function StockScreen() {
 
   return (
     <main className="flex flex-col gap-4 pb-20">
-      <TopBar title={t("title")} />
+      <div className="flex items-center justify-between max-md:pe-4">
+        <TopBar title={t("title")} />
+        <ThemeToggle saveToAccount className="md:hidden" />
+      </div>
       <div className="flex flex-col gap-4 px-4 md:px-0">
         {!s.online && <Notice type="offline">{t("offlineBanner")}</Notice>}
         <p role="status" className="text-sm text-text-2">
