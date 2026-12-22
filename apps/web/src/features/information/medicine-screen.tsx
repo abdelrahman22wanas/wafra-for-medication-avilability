@@ -1,0 +1,84 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import type { MedicineDetails } from "@wafra/shared";
+import { ButtonLink, Card, Notice, Spinner, TopBar } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
+
+/** Medicine facts (S6). Shows information only, never dosage or medical advice. */
+export function MedicineScreen({ id }: { id: string }) {
+  const t = useTranslations("medicine");
+  const tc = useTranslations("common");
+  const ar = useLocale() === "ar";
+  const format = useFormatter();
+  const errorText = useErrorText();
+  const { data: m, error, isLoading, refetch } = useQuery({
+    queryKey: ["medicine", id],
+    queryFn: () => api<MedicineDetails>(`/medicines/${encodeURIComponent(id)}`),
+  });
+
+  const facts: [string, string | null | undefined][] = m
+    ? [
+        [t("strength"), m.strength],
+        [t("form"), m.form],
+        [t("packSize"), m.packSize],
+        [t("ingredients"), m.activeIngredients.join(", ")],
+        [t("barcode"), m.barcode],
+        [
+          t("referencePrice"),
+          m.referencePrice && format.number(m.referencePrice.amountPiastres / 100, { style: "currency", currency: m.referencePrice.currency }),
+        ],
+      ]
+    : [];
+
+  return (
+    <main className="flex flex-col gap-4 pb-4">
+      <TopBar title={m ? (ar ? m.nameAr : m.nameEn) : t("title")} back="/app" backLabel={tc("back")} />
+      <div className="flex flex-col gap-4 px-4">
+        {isLoading && (
+          <p className="flex items-center gap-2 text-text-2">
+            <Spinner />
+            {tc("loading")}
+          </p>
+        )}
+        {error && (
+          <Notice type="error">
+            {errorText(error)}{" "}
+            <button className="underline" onClick={() => refetch()}>
+              {tc("retry")}
+            </button>
+          </Notice>
+        )}
+        {m && (
+          <>
+            <p className="text-text-2">
+              <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
+            </p>
+            {m.prescriptionNotice && <Notice type="medical">{t("prescriptionRequired")}</Notice>}
+            <Card>
+              <dl className="divide-y divide-border">
+                {facts
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label} className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                      <dt className="text-sm text-text-2">{label}</dt>
+                      <dd className="text-end text-sm font-semibold">
+                        <bdi>{value}</bdi>
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </Card>
+            {m.referencePrice && <Notice>{t("priceNotice")}</Notice>}
+            {/* M5's alerts screen opens with this medicine ready to follow. */}
+            <ButtonLink href={`/app/alerts?follow=${encodeURIComponent(m.id)}`} variant="secondary" full>
+              {t("follow")}
+            </ButtonLink>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
