@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { BottomNav } from "@/components/shell/bottom-nav";
 import { PHARMACY_NAV } from "@/components/shell/nav-config";
+import { AppShell } from "@/components/site/app-shell";
 import { serverApi } from "@/lib/server";
 
 /**
@@ -13,9 +13,8 @@ export default async function PharmacyToolsLayout({ children }: LayoutProps<"/ph
   if (s.status === "NONE") redirect("/pharmacy/register");
   if (s.status !== "APPROVED") redirect("/pharmacy/pending");
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col pb-24">
+    <AppShell items={PHARMACY_NAV} home="/pharmacy">
       {children}
-      <BottomNav items={PHARMACY_NAV} />
-    </div>
+    </AppShell>
   );
 }

@@ -29,7 +29,7 @@ export function AuditScreen() {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("auditTitle")} back="/pharmacy/stock" backLabel={tc("back")} />
-      <div className="flex flex-col gap-3 px-4">
+      <div className="flex flex-col gap-3 px-4 md:px-0">
         {log.isLoading ? (
           <p className="flex items-center gap-2 text-text-2">
             <Spinner />
@@ -48,7 +48,7 @@ export function AuditScreen() {
               <div className="min-w-0">
                 <p className="font-semibold">{(locale === "ar" && row.product?.tradeNameAr) || row.product?.tradeName || row.productId}</p>
                 <p className="text-xs text-text-2">
-                  {t(`action_${row.action}`)} ·{" "}
+                  {t(`action_${row.action}`)},{" "}
                   {format.dateTime(new Date(row.createdAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}
                 </p>
               </div>

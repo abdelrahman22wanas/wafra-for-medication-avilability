@@ -35,7 +35,7 @@ export default function LocationMap({ value, onChange }: { value: LatLng; onChan
       center={[value.lat, value.lng]}
       zoom={14}
       scrollWheelZoom={false}
-      className="h-56 w-full rounded-xl border border-border"
+      className="h-56 w-full md:h-80 rounded-xl border border-border"
       style={{ zIndex: 0 }}
     >
       <TileLayer

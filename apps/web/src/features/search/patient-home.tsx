@@ -23,13 +23,13 @@ export function PatientHome() {
   };
 
   return (
-    <main className="flex flex-col gap-6 p-4">
-      <h1 className="text-2xl font-bold">{t("homeTitle")}</h1>
+    <main className="flex flex-col gap-6 p-4 md:gap-10 md:p-0">
+      <h1 className="text-2xl font-semibold md:text-4xl">{t("homeTitle")}</h1>
       <SearchBar value={q} onChange={setQ} onSubmit={() => go(q)} />
 
       <section aria-labelledby="recent" className="flex flex-col gap-2">
         <div className="flex min-h-11 items-center justify-between">
-          <h2 id="recent" className="font-semibold">
+          <h2 id="recent" className="font-semibold md:text-xl">
             {t("recent")}
           </h2>
           {!!recent.data?.length && (
@@ -66,7 +66,7 @@ export function PatientHome() {
       </section>
 
       <section aria-labelledby="common" className="flex flex-col gap-3">
-        <h2 id="common" className="font-semibold">
+        <h2 id="common" className="font-semibold md:text-xl">
           {t("common")}
         </h2>
         {common.isLoading ? (
@@ -79,7 +79,11 @@ export function PatientHome() {
             </button>
           </Notice>
         ) : common.data?.length ? (
-          common.data.map((m) => <MedicineCard key={m.id} m={m} />)
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {common.data.map((m) => (
+              <MedicineCard key={m.id} m={m} />
+            ))}
+          </div>
         ) : (
           <p className="text-sm text-text-2">{t("noCommon")}</p>
         )}

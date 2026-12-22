@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icon";
+import { Wordmark } from "@/components/site/wordmark";
 import { LanguageToggle } from "@/features/account/language-toggle";
 import { api } from "@/lib/api";
 import { ADMIN_NAV } from "./nav-config";
@@ -15,16 +16,13 @@ export function AdminSidebar({ name }: { name: string }) {
   const ts = useTranslations("settings");
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-62 shrink-0 flex-col bg-primary px-4 py-6 text-on-primary">
-      <div className="flex items-center gap-3 px-2">
-        <span className="size-10 rounded-xl bg-accent" aria-hidden />
-        <div>
-          <p className="font-bold">Wafra</p>
-          <p className="text-xs opacity-80">{t("portal")}</p>
-        </div>
+    <aside className="flex shrink-0 flex-col bg-sea px-4 py-3 text-on-sea lg:sticky lg:top-0 lg:h-dvh lg:w-62 lg:py-6">
+      <div className="px-2">
+        <Wordmark href="/admin/approvals" />
+        <p className="text-sm opacity-80">{t("portal")}</p>
       </div>
-      <nav className="mt-8">
-        <ul className="flex flex-col gap-1">
+      <nav aria-label={t("portal")} className="mt-3 lg:mt-8">
+        <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {ADMIN_NAV.map((item) => {
             const on = pathname.startsWith(item.href);
             return (
@@ -32,7 +30,7 @@ export function AdminSidebar({ name }: { name: string }) {
                 <Link
                   href={item.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
+                  className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition ${
                     on ? "bg-white/15" : "opacity-85 hover:bg-white/10"
                   }`}
                 >
@@ -44,8 +42,8 @@ export function AdminSidebar({ name }: { name: string }) {
           })}
         </ul>
       </nav>
-      <div className="mt-auto flex flex-col gap-3 px-2 text-sm">
-        <p className="truncate opacity-80">{name}</p>
+      <div className="flex items-center gap-4 px-2 text-sm max-lg:mt-2 lg:mt-auto lg:flex-col lg:items-start lg:gap-3">
+        <p className="truncate opacity-80 max-lg:hidden">{name}</p>
         <div className="text-text">
           <LanguageToggle />
         </div>

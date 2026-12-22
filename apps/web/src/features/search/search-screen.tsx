@@ -30,7 +30,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} back="/app" backLabel={tc("back")} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-4 px-4 md:px-0">
         <SearchBar
           value={text}
           onChange={setText}
@@ -40,13 +40,13 @@ export function SearchScreen({ submitted }: { submitted: string }) {
         />
 
         {showSuggest && (
-          <ul aria-label={t("suggestions")} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+          <ul aria-label={t("suggestions")} className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface md:max-w-3xl">
             {suggest.data!.map((m) => (
               <li key={m.id}>
                 <Link href={`/app/medicine/${m.id}`} className="flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-primary-tint">
                   <span>{locale === "ar" ? m.nameAr : m.nameEn}</span>
                   <span className="text-xs text-muted">
-                    <bdi dir="ltr">{[m.strength, m.form].filter(Boolean).join(" · ")}</bdi>
+                    <bdi dir="ltr">{[m.strength, m.form].filter(Boolean).join(", ")}</bdi>
                   </span>
                 </Link>
               </li>
@@ -54,53 +54,57 @@ export function SearchScreen({ submitted }: { submitted: string }) {
           </ul>
         )}
 
-        <div className="flex gap-2" role="group" aria-label={t("filters")}>
-          {filters.map(([key, on, set]) => (
-            <button
-              key={key}
-              aria-pressed={on}
-              onClick={() => set(!on)}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold ${on ? "border-primary bg-primary-tint text-primary" : "border-border bg-surface text-text-2"}`}
-            >
-              {on && <Icon name="check" size={16} />}
-              {t(key)}
-            </button>
-          ))}
-        </div>
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
+          <div className="flex gap-2 lg:flex-col lg:items-start" role="group" aria-label={t("filters")}>
+            {filters.map(([key, on, set]) => (
+              <button
+                key={key}
+                aria-pressed={on}
+                onClick={() => set(!on)}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold ${on ? "border-primary bg-primary-tint text-primary" : "border-border bg-surface text-text-2"}`}
+              >
+                {on && <Icon name="check" size={16} />}
+                {t(key)}
+              </button>
+            ))}
+          </div>
 
-        {!submitted ? (
-          <p className="text-sm text-text-2">{t("typeToSearch")}</p>
-        ) : results.isLoading ? (
-          <p className="flex items-center gap-2 text-text-2">
-            <Spinner />
-            {tc("loading")}
-          </p>
-        ) : results.isError ? (
-          <Notice type="error">
-            {errorText(results.error)}{" "}
-            <button className="underline" onClick={() => results.refetch()}>
-              {tc("retry")}
-            </button>
-          </Notice>
-        ) : results.data?.count === 0 ? (
-          <Card>
-            <h2 className="font-semibold">{t("noResultsTitle")}</h2>
-            <ul className="mt-2 list-disc ps-5 text-sm text-text-2">
-              {(inStock || openNow) && <li>{t("tipFilters")}</li>}
-              <li>{t("tipSpelling")}</li>
-              <li>{t("tipIngredient")}</li>
-              <li>{t("tipBarcode")}</li>
-            </ul>
-          </Card>
-        ) : (
-          results.data?.results.map((m) => (
-            <MedicineCard key={m.id} m={m}>
-              {!!m.availability?.inStockCount && (
-                <p className="mt-1 text-sm font-semibold text-in">{t("inStockAt", { count: m.availability.inStockCount })}</p>
-              )}
-            </MedicineCard>
-          ))
-        )}
+          <div className="flex min-w-0 flex-col gap-3">
+            {!submitted ? (
+              <p className="text-sm text-text-2">{t("typeToSearch")}</p>
+            ) : results.isLoading ? (
+              <p className="flex items-center gap-2 text-text-2">
+                <Spinner />
+                {tc("loading")}
+              </p>
+            ) : results.isError ? (
+              <Notice type="error">
+                {errorText(results.error)}{" "}
+                <button className="underline" onClick={() => results.refetch()}>
+                  {tc("retry")}
+                </button>
+              </Notice>
+            ) : results.data?.count === 0 ? (
+              <Card>
+                <h2 className="font-semibold">{t("noResultsTitle")}</h2>
+                <ul className="mt-2 list-disc ps-5 text-sm text-text-2">
+                  {(inStock || openNow) && <li>{t("tipFilters")}</li>}
+                  <li>{t("tipSpelling")}</li>
+                  <li>{t("tipIngredient")}</li>
+                  <li>{t("tipBarcode")}</li>
+                </ul>
+              </Card>
+            ) : (
+              results.data?.results.map((m) => (
+                <MedicineCard key={m.id} m={m}>
+                  {!!m.availability?.inStockCount && (
+                    <p className="mt-1 text-sm font-semibold text-in">{t("inStockAt", { count: m.availability.inStockCount })}</p>
+                  )}
+                </MedicineCard>
+              ))
+            )}
+          </div>
+        </div>
       </div>
     </main>
   );

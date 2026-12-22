@@ -74,7 +74,7 @@ export function InsightsDashboard() {
             <p className="text-sm text-text-2">{t("empty")}</p>
           )}
         </Card>
-        <a href={`/api/admin/insights/export.csv?${exportParams.toString()}`} download className={buttonClass("primary", "lg", true)}>
+        <a href={`/api/admin/insights/export.csv?${exportParams.toString()}`} download className={buttonClass()}>
           {t("export")}
         </a>
       </div>

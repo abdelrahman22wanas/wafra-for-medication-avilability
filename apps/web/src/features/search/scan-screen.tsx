@@ -68,7 +68,7 @@ export function ScanScreen() {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} back="/app" backLabel={tc("back")} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-4 px-4 md:max-w-2xl md:px-0">
         {cameraOk ? (
           <video ref={video} muted playsInline aria-label={t("camera")} className="aspect-[4/3] w-full rounded-2xl bg-sunken object-cover" />
         ) : (

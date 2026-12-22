@@ -1,64 +1,74 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ButtonLink, Icon } from "@/components/ui";
-import { LanguageToggle } from "@/features/account/language-toggle";
+import { CoastMap } from "@/components/site/coast-map";
+import { SiteFooter } from "@/components/site/site-footer";
+import { PublicHeader } from "@/components/site/site-header";
+import { ButtonLink, Icon, StatusChip } from "@/components/ui";
 
 export default async function Landing() {
   const t = await getTranslations("landing");
-  const stats = [
-    ["15", t("statPharmacies")],
-    ["25k", t("statMedicines")],
-    ["< 1 s", t("statSearch")],
-  ];
+  const ts = await getTranslations("stock");
+  const facts = ["confirmed", "ranked", "corrected"] as const;
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col overflow-hidden px-5 pb-8 pt-6">
-      {/* Decorative shapes from the Figma landing */}
-      <div aria-hidden className="pointer-events-none absolute -end-28 -top-24 size-80 rounded-full bg-primary-tint" />
-      <div aria-hidden className="pointer-events-none absolute -end-10 top-28 size-40 rounded-full bg-accent" />
+    <div className="flex min-h-dvh flex-col">
+      <PublicHeader links />
+      <main className="flex-1">
+        {/* The hero is the sea; the coast below it is where the page's land begins. */}
+        <section className="bg-sea text-on-sea">
+          <div className="mx-auto max-w-6xl px-5 pt-12 md:px-8 md:pt-20">
+            <h1 className="max-w-4xl text-4xl leading-[1.12] font-semibold text-balance md:text-6xl ltr:tracking-tight rtl:leading-[1.35]">{t("headline")}</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-90">{t("body")}</p>
+            <form action="/app/search" role="search" className="mt-8 flex max-w-2xl gap-2 rounded-2xl bg-surface p-2 text-text max-sm:flex-col">
+              <input
+                name="q"
+                type="search"
+                required
+                maxLength={80}
+                aria-label={t("searchLabel")}
+                placeholder={t("searchLabel")}
+                className="h-12 min-w-0 rounded-xl bg-transparent sm:flex-1 px-4 text-base placeholder:text-muted"
+              />
+              <button className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover">
+                <Icon name="search" size={18} />
+                {t("findMedicine")}
+              </button>
+            </form>
+            <p className="mt-3 text-sm opacity-80">{t("searchNote")}</p>
+          </div>
+          <CoastMap className="mt-4 h-72 md:h-96" />
+        </section>
 
-      <div className="relative flex items-center justify-between">
-        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary text-on-primary">
-          <Icon name="pill" size={24} />
-        </span>
-        <LanguageToggle />
-      </div>
+        <section id="how" className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 md:px-8 md:pt-8 md:pb-24 lg:grid-cols-[2fr_3fr]">
+          <h2 className="max-w-sm text-3xl leading-tight font-semibold text-balance md:text-4xl rtl:leading-snug">{t("howTitle")}</h2>
+          <dl className="divide-y divide-border border-y border-border">
+            {facts.map((k) => (
+              <div key={k} className="py-7">
+                <dt className="text-xl font-semibold">{t(`${k}Title`)}</dt>
+                <dd className="mt-2 max-w-prose leading-relaxed text-text-2">{t(`${k}Body`)}</dd>
+                {k === "confirmed" && (
+                  <dd className="mt-4 flex flex-wrap gap-2">
+                    <StatusChip tone="in">{ts("status_IN_STOCK")}</StatusChip>
+                    <StatusChip tone="low">{ts("status_LOW")}</StatusChip>
+                    <StatusChip tone="out">{ts("status_OUT")}</StatusChip>
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <div className="relative mt-auto pt-40">
-        <p className="text-5xl font-bold tracking-tight text-primary">Wafra</p>
-        <p className="mt-1 text-xl font-semibold text-accent" lang="ar">
-          وفرة
-        </p>
-        <h1 className="mt-6 text-2xl font-bold leading-snug">{t("headline")}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-text-2">{t("body")}</p>
-
-        <dl className="mt-6 grid grid-cols-3 gap-2">
-          {stats.map(([value, label]) => (
-            <div key={label} className="rounded-xl border border-border bg-surface px-3 py-2.5">
-              <dt className="sr-only">{label}</dt>
-              <dd className="font-bold text-primary">
-                <bdi dir="ltr">{value}</bdi>
-              </dd>
-              <dd className="text-xs text-text-2">{label}</dd>
+        <section id="pharmacies" className="bg-primary-tint">
+          <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-16 md:px-8 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="text-3xl font-semibold rtl:leading-snug">{t("pharmacyTitle")}</h2>
+              <p className="mt-3 max-w-prose leading-relaxed text-text-2">{t("pharmacyBody")}</p>
             </div>
-          ))}
-        </dl>
-
-        <div className="mt-6 flex flex-col gap-3">
-          <ButtonLink href="/login?as=patient" full>
-            {t("findMedicine")}
-          </ButtonLink>
-          <ButtonLink href="/login?as=pharmacist" variant="secondary" full>
-            {t("runPharmacy")}
-          </ButtonLink>
-        </div>
-        <Link
-          href="/admin/login"
-          className="mx-auto mt-5 flex w-fit items-center gap-1.5 py-2 text-sm text-text-2 hover:text-primary"
-        >
-          <Icon name="shield" size={16} />
-          {t("authorityPortal")}
-        </Link>
-      </div>
-    </main>
+            <ButtonLink href="/login?as=pharmacist" className="shrink-0 sm:self-start lg:self-auto">
+              {t("runPharmacy")}
+            </ButtonLink>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

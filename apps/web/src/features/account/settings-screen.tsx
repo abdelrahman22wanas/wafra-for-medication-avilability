@@ -65,8 +65,8 @@ export function SettingsScreen({
   }
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-6">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <div className="flex flex-col gap-5 px-4 pt-6 md:max-w-3xl md:gap-8 md:px-0 md:pt-0">
+      <h1 className="text-2xl font-semibold md:text-3xl">{t("title")}</h1>
       {error && <Notice type="error">{error}</Notice>}
 
       <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
@@ -160,7 +160,7 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
 
 function Row({ icon, label, children }: { icon: IconName; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2.5 px-4 py-3.5">
+    <div className="flex flex-col gap-2.5 px-4 py-3.5 md:flex-row md:items-center md:justify-between">
       <span className="flex items-center gap-3 font-medium">
         <Icon name={icon} className="text-text-2" />
         {label}
@@ -192,7 +192,7 @@ function Segmented({
   disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" className="flex gap-1 rounded-xl bg-sunken p-1">
+    <div role="radiogroup" className="flex gap-1 md:w-88 rounded-xl bg-sunken p-1">
       {options.map(([v, label]) => (
         <button
           key={v}

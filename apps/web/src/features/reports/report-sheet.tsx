@@ -11,7 +11,7 @@ export const REASONS = ["NOT_THERE", "WRONG_ITEM", "CLOSED"] as const;
 export type ReportReason = (typeof REASONS)[number];
 const NOTE_MAX = 200;
 
-/** Bottom sheet for reporting one stock record (21.1, 21.2). Render it only while it is open. */
+/** Sheet at the bottom on phones, dialog in the middle on wide screens, for reporting one stock record (21.1, 21.2). Render it only while it is open. */
 export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRecordId: string; pharmacyName: string; onClose: () => void }) {
   const t = useTranslations("reports");
   const tc = useTranslations("common");
@@ -37,7 +37,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
       aria-labelledby="report-title"
       onCancel={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-3xl border border-border bg-surface p-0 text-text backdrop:bg-black/50"
+      className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-3xl md:my-auto md:rounded-3xl border border-border bg-surface p-0 text-text backdrop:bg-black/50"
     >
       <div className="flex flex-col gap-4 p-5">
         <div>

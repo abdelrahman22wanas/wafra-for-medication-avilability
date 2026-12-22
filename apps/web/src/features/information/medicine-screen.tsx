@@ -16,7 +16,12 @@ export function MedicineScreen({ id }: { id: string }) {
   const ar = useLocale() === "ar";
   const format = useFormatter();
   const errorText = useErrorText();
-  const { data: m, error, isLoading, refetch } = useQuery({
+  const {
+    data: m,
+    error,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["medicine", id],
     queryFn: () => api<MedicineDetails>(`/medicines/${encodeURIComponent(id)}`),
   });
@@ -38,7 +43,7 @@ export function MedicineScreen({ id }: { id: string }) {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={m ? (ar ? m.nameAr : m.nameEn) : t("title")} back="/app" backLabel={tc("back")} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-4 px-4 md:px-0">
         {isLoading && (
           <p className="flex items-center gap-2 text-text-2">
             <Spinner />
@@ -54,35 +59,37 @@ export function MedicineScreen({ id }: { id: string }) {
           </Notice>
         )}
         {m && (
-          <>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-text-2">
-                <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
-              </p>
-              <SaveButton kind="medicines" id={m.id} name={ar ? m.nameAr : m.nameEn} />
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[22rem_1fr] lg:items-start">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-text-2">
+                  <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
+                </p>
+                <SaveButton kind="medicines" id={m.id} name={ar ? m.nameAr : m.nameEn} />
+              </div>
+              {m.prescriptionNotice && <Notice type="medical">{t("prescriptionRequired")}</Notice>}
+              <Card>
+                <dl className="divide-y divide-border">
+                  {facts
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                        <dt className="text-sm text-text-2">{label}</dt>
+                        <dd className="text-end text-sm font-semibold">
+                          <bdi>{value}</bdi>
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </Card>
+              {m.referencePrice && <Notice>{t("priceNotice")}</Notice>}
+              {/* M5's alerts screen opens with this medicine ready to follow. */}
+              <ButtonLink href={`/app/alerts?follow=${encodeURIComponent(m.id)}`} variant="secondary" full>
+                {t("follow")}
+              </ButtonLink>
             </div>
-            {m.prescriptionNotice && <Notice type="medical">{t("prescriptionRequired")}</Notice>}
-            <Card>
-              <dl className="divide-y divide-border">
-                {facts
-                  .filter(([, value]) => value)
-                  .map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                      <dt className="text-sm text-text-2">{label}</dt>
-                      <dd className="text-end text-sm font-semibold">
-                        <bdi>{value}</bdi>
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </Card>
-            {m.referencePrice && <Notice>{t("priceNotice")}</Notice>}
-            {/* M5's alerts screen opens with this medicine ready to follow. */}
-            <ButtonLink href={`/app/alerts?follow=${encodeURIComponent(m.id)}`} variant="secondary" full>
-              {t("follow")}
-            </ButtonLink>
             <MedicinePharmacies productId={m.id} />
-          </>
+          </div>
         )}
       </div>
     </main>

@@ -36,7 +36,7 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="pharmacies-title">
-      <h2 id="pharmacies-title" className="font-semibold">
+      <h2 id="pharmacies-title" className="font-semibold md:text-xl">
         {t("pharmacies")}
       </h2>
       {isLoading && (
@@ -58,34 +58,38 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
           <p className="py-5 text-center text-sm text-text-2">{t("noPharmacies")}</p>
         </Card>
       )}
-      {data?.map((r) => (
-        <Card key={r.stockRecordId} className="flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="font-semibold">
-                <bdi>{r.pharmacyName}</bdi>
-              </h3>
-              <p className="text-sm text-text-2">
-                <bdi>{r.district}</bdi>
-              </p>
-            </div>
-            <SaveButton kind="pharmacies" id={r.pharmacyId} name={r.pharmacyName} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusChip tone={STATUS_TONE[r.status]}>{ts(`status_${r.status}`)}</StatusChip>
-            {r.needsCheck && <StatusChip tone="nc">{t("needsCheck")}</StatusChip>}
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-text-2">
-              {t("confirmedAt", { time: format.dateTime(new Date(r.confirmedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })}
-            </p>
-            <Button size="md" variant="ghost" className="shrink-0" aria-label={t("reportFor", { name: r.pharmacyName })} onClick={() => setReporting(r)}>
-              <Icon name="flag" size={18} />
-              {t("report")}
-            </Button>
-          </div>
-        </Card>
-      ))}
+      {!!data?.length && (
+        <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
+          {data.map((r) => (
+            <li key={r.stockRecordId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:grid-cols-[1fr_14rem_auto_auto] md:px-5">
+              <div className="min-w-0">
+                <h3 className="font-semibold">
+                  <bdi>{r.pharmacyName}</bdi>
+                </h3>
+                <p className="text-sm text-text-2">
+                  <bdi>{r.district}</bdi>
+                </p>
+              </div>
+              <div className="max-md:order-last max-md:col-span-2">
+                <div className="flex flex-wrap gap-2">
+                  <StatusChip tone={STATUS_TONE[r.status]}>{ts(`status_${r.status}`)}</StatusChip>
+                  {r.needsCheck && <StatusChip tone="nc">{t("needsCheck")}</StatusChip>}
+                </div>
+                <p className="mt-1.5 text-xs text-text-2">
+                  {t("confirmedAt", { time: format.dateTime(new Date(r.confirmedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })}
+                </p>
+              </div>
+              <div className="flex items-center justify-end max-md:col-start-2 md:contents">
+                <Button size="md" variant="ghost" className="max-md:!px-3" aria-label={t("reportFor", { name: r.pharmacyName })} onClick={() => setReporting(r)}>
+                  <Icon name="flag" size={18} />
+                  <span className="max-md:sr-only">{t("report")}</span>
+                </Button>
+                <SaveButton kind="pharmacies" id={r.pharmacyId} name={r.pharmacyName} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       {reporting && <ReportSheet stockRecordId={reporting.stockRecordId} pharmacyName={reporting.pharmacyName} onClose={() => setReporting(null)} />}
     </section>
   );

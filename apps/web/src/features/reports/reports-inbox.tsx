@@ -40,7 +40,7 @@ export function ReportsInbox() {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-4 px-4 md:px-0">
         {isLoading && (
           <p className="flex items-center gap-2 text-text-2">
             <Spinner />
@@ -61,54 +61,56 @@ export function ReportsInbox() {
             <p className="py-5 text-center text-sm text-text-2">{t("empty")}</p>
           </Card>
         )}
-        {data?.map((r) => {
-          const busy = resolve.isPending && resolve.variables.id === r.id;
-          return (
-            <Card key={r.id} className="flex flex-col gap-3">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="font-semibold">
-                  <bdi>{(ar && r.product?.tradeNameAr) || r.product?.tradeName || r.productId}</bdi>
-                </h2>
-                <StatusChip tone="nc">{t("needsCheck")}</StatusChip>
-              </div>
-              <div>
-                <p className="text-sm font-medium">{t(`reason_${r.reason}`)}</p>
-                {r.note && (
-                  <p className="text-sm text-text-2">
-                    <bdi>{r.note}</bdi>
+        <div className="grid gap-4 md:grid-cols-2">
+          {data?.map((r) => {
+            const busy = resolve.isPending && resolve.variables.id === r.id;
+            return (
+              <Card key={r.id} className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-semibold">
+                    <bdi>{(ar && r.product?.tradeNameAr) || r.product?.tradeName || r.productId}</bdi>
+                  </h2>
+                  <StatusChip tone="nc">{t("needsCheck")}</StatusChip>
+                </div>
+                <div>
+                  <p className="text-sm font-medium">{t(`reason_${r.reason}`)}</p>
+                  {r.note && (
+                    <p className="text-sm text-text-2">
+                      <bdi>{r.note}</bdi>
+                    </p>
+                  )}
+                  <p className="mt-1 text-xs text-text-2">
+                    {format.dateTime(new Date(r.createdAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}
                   </p>
-                )}
-                <p className="mt-1 text-xs text-text-2">
-                  {format.dateTime(new Date(r.createdAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}
+                </div>
+                <p className="flex items-center gap-2 text-sm text-text-2">
+                  {t("statusNow")} <StatusChip tone={STATUS_TONE[r.status]}>{ts(`status_${r.status}`)}</StatusChip>
                 </p>
-              </div>
-              <p className="flex items-center gap-2 text-sm text-text-2">
-                {t("statusNow")} <StatusChip tone={STATUS_TONE[r.status]}>{ts(`status_${r.status}`)}</StatusChip>
-              </p>
-              {fixing === r.id ? (
-                <div className="flex flex-wrap gap-2">
-                  {STATUSES.filter((s) => s !== r.status).map((status) => (
-                    <Button key={status} size="md" variant="secondary" disabled={busy} onClick={() => resolve.mutate({ id: r.id, status })}>
-                      {ts(`status_${status}`)}
+                {fixing === r.id ? (
+                  <div className="flex flex-wrap gap-2">
+                    {STATUSES.filter((s) => s !== r.status).map((status) => (
+                      <Button key={status} size="md" variant="secondary" disabled={busy} onClick={() => resolve.mutate({ id: r.id, status })}>
+                        {ts(`status_${status}`)}
+                      </Button>
+                    ))}
+                    <Button size="md" variant="ghost" disabled={busy} onClick={() => setFixing(null)}>
+                      {tc("cancel")}
                     </Button>
-                  ))}
-                  <Button size="md" variant="ghost" disabled={busy} onClick={() => setFixing(null)}>
-                    {tc("cancel")}
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Button size="md" loading={busy} onClick={() => resolve.mutate({ id: r.id })}>
-                    {t(r.reason === "CLOSED" ? "markReviewed" : "statusIsRight")}
-                  </Button>
-                  <Button size="md" variant="secondary" disabled={busy} onClick={() => setFixing(r.id)}>
-                    {t("changeStatus")}
-                  </Button>
-                </div>
-              )}
-            </Card>
-          );
-        })}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button size="md" loading={busy} onClick={() => resolve.mutate({ id: r.id })}>
+                      {t(r.reason === "CLOSED" ? "markReviewed" : "statusIsRight")}
+                    </Button>
+                    <Button size="md" variant="secondary" disabled={busy} onClick={() => setFixing(r.id)}>
+                      {t("changeStatus")}
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
       </div>
     </main>
   );

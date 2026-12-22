@@ -81,7 +81,7 @@ export function ApprovalsBoard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
         {(["PENDING", "APPROVED", "REJECTED"] as const).map((s) => (
           <Card key={s} className="p-5">
             <p className="text-sm text-text-2">{t(LABEL[s])}</p>
@@ -90,8 +90,8 @@ export function ApprovalsBoard() {
         ))}
       </div>
 
-      <div className="flex items-start gap-5">
-        <div className="min-w-0 flex-1 overflow-x-auto rounded-2xl border border-border bg-surface">
+      <div className="flex items-start gap-5 max-lg:flex-col">
+        <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-2xl border border-border bg-surface">
           <table className="w-full text-sm">
             <thead className="bg-sunken text-start text-text-2">
               <tr>
@@ -131,7 +131,7 @@ export function ApprovalsBoard() {
           {waiting.length === 0 && <p className="border-t border-border px-5 py-4 text-sm text-text-2">{t("none")}</p>}
         </div>
 
-        <Card className="w-[360px] shrink-0 p-5 xl:w-[400px]">
+        <Card className="w-full shrink-0 p-5 lg:w-[360px] xl:w-[400px]">
           {!selected ? (
             <p className="text-sm text-text-2">{t("pick")}</p>
           ) : (

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { PublicHeader } from "@/components/site/site-header";
 import { ButtonLink, Icon, type IconName } from "@/components/ui";
-import { LanguageToggle } from "@/features/account/language-toggle";
 import { LogoutButton } from "@/features/account/logout-button";
 import { serverApi } from "@/lib/server";
 
@@ -43,50 +43,50 @@ export default async function PendingPage() {
   ];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center px-5 pb-8 pt-6 text-center">
-      <div className="flex w-full justify-end">
-        <LanguageToggle saveToAccount />
-      </div>
-      <span className={`mt-10 inline-flex size-22 items-center justify-center rounded-full ${view.tone}`}>
-        <Icon name={view.icon} size={40} />
-      </span>
-      <h1 className="mt-6 text-2xl font-bold">{view.title}</h1>
-      {s.pharmacy && <p className="mt-1 font-medium text-text-2">{s.pharmacy.name}</p>}
-      <p className="mt-3 max-w-sm leading-relaxed text-text-2">{view.body}</p>
+    <>
+      <PublicHeader />
+      <main className="mx-auto flex max-w-lg flex-col items-center px-5 pb-16 text-center">
+        <span className={`mt-10 inline-flex size-22 items-center justify-center rounded-full ${view.tone}`}>
+          <Icon name={view.icon} size={40} />
+        </span>
+        <h1 className="mt-6 text-3xl font-semibold">{view.title}</h1>
+        {s.pharmacy && <p className="mt-1 font-medium text-text-2">{s.pharmacy.name}</p>}
+        <p className="mt-3 max-w-sm leading-relaxed text-text-2">{view.body}</p>
 
-      {s.status === "PENDING" && (
-        <ol className="mt-8 flex w-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-start">
-          {steps.map((st) => (
-            <li key={st.label} className="flex items-center gap-3">
-              <span
-                className={`inline-flex size-7 items-center justify-center rounded-full ${
-                  st.state === "done" ? "bg-primary text-on-primary" : st.state === "now" ? "bg-nc-bg text-nc" : "bg-sunken text-muted"
-                }`}
-              >
-                <Icon name={st.state === "done" ? "check" : st.state === "now" ? "clock" : "store"} size={16} />
-              </span>
-              <span>
-                <span className={`block font-semibold ${st.state === "next" ? "text-muted" : ""}`}>{st.label}</span>
-                <span className="block text-sm text-text-2">{st.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      <div className="mt-auto flex w-full flex-col gap-3 pt-10">
-        {s.status === "REJECTED" ? (
-          <ButtonLink href="/pharmacy/register" full>
-            {t("fix")}
-          </ButtonLink>
-        ) : (
-          <ButtonLink href="/pharmacy/pending" variant="secondary" full>
-            <Icon name="refresh" size={18} />
-            {t("refresh")}
-          </ButtonLink>
+        {s.status === "PENDING" && (
+          <ol className="mt-8 flex w-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-start">
+            {steps.map((st) => (
+              <li key={st.label} className="flex items-center gap-3">
+                <span
+                  className={`inline-flex size-7 items-center justify-center rounded-full ${
+                    st.state === "done" ? "bg-primary text-on-primary" : st.state === "now" ? "bg-nc-bg text-nc" : "bg-sunken text-muted"
+                  }`}
+                >
+                  <Icon name={st.state === "done" ? "check" : st.state === "now" ? "clock" : "store"} size={16} />
+                </span>
+                <span>
+                  <span className={`block font-semibold ${st.state === "next" ? "text-muted" : ""}`}>{st.label}</span>
+                  <span className="block text-sm text-text-2">{st.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         )}
-        <LogoutButton />
-      </div>
-    </main>
+
+        <div className="flex w-full flex-col gap-3 pt-10">
+          {s.status === "REJECTED" ? (
+            <ButtonLink href="/pharmacy/register" full>
+              {t("fix")}
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/pharmacy/pending" variant="secondary" full>
+              <Icon name="refresh" size={18} />
+              {t("refresh")}
+            </ButtonLink>
+          )}
+          <LogoutButton />
+        </div>
+      </main>
+    </>
   );
 }

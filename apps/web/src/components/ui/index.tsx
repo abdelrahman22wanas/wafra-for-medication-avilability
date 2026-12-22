@@ -192,13 +192,13 @@ type TopBarProps = { title: string } & ({ back: string; backLabel: string } | { 
 
 export function TopBar({ title, back, backLabel }: TopBarProps) {
   return (
-    <header className="flex h-14 items-center gap-1 px-2">
+    <header className="flex min-h-14 items-center gap-1 px-2 md:px-0">
       {back && (
-        <Link href={back} aria-label={backLabel} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-sunken">
+        <Link href={back} aria-label={backLabel} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-sunken md:-ms-3">
           <Icon name="chevron-left" size={24} />
         </Link>
       )}
-      <h1 className={cx("text-[17px] font-semibold", !back && "px-2")}>{title}</h1>
+      <h1 className={cx("text-[17px] font-semibold md:text-3xl", !back && "px-2 md:px-0")}>{title}</h1>
     </header>
   );
 }

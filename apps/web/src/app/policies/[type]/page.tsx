@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { SiteFooter } from "@/components/site/site-footer";
+import { PublicHeader } from "@/components/site/site-header";
 import { TopBar } from "@/components/ui";
 import { serverApi } from "@/lib/server";
 
@@ -14,17 +16,21 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[type]
   const tc = await getTranslations("common");
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md pb-10">
-      <TopBar title={policy.title} back="/" backLabel={tc("back")} />
-      <article className="px-5">
-        <p className="text-sm text-muted">{t("updated", { date: policy.updated })}</p>
-        {policy.sections.map((s) => (
-          <section key={s.heading} className="mt-6">
-            <h2 className="text-lg font-semibold">{s.heading}</h2>
-            <p className="mt-2 leading-relaxed text-text-2">{s.body}</p>
-          </section>
-        ))}
-      </article>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <PublicHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 pb-16 md:px-8 md:pt-10">
+        <TopBar title={policy.title} back="/" backLabel={tc("back")} />
+        <article className="px-5 md:px-0">
+          <p className="text-sm text-muted">{t("updated", { date: policy.updated })}</p>
+          {policy.sections.map((s) => (
+            <section key={s.heading} className="mt-6">
+              <h2 className="text-lg font-semibold">{s.heading}</h2>
+              <p className="mt-2 leading-relaxed text-text-2">{s.body}</p>
+            </section>
+          ))}
+        </article>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
