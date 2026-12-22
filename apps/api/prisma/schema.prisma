@@ -1,0 +1,138 @@
+// Wafra database schema.
+// Tables are grouped by the PM2 data stores D1 to D9. Each owner adds their
+// own models in their own section, in a small PR announced first (team rule 9).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── D1 AccountDB · owner M1 ────────────────────────────────────────────────
+
+enum Role {
+  PATIENT
+  PHARMACIST
+}
+
+enum Theme {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum OtpStatus {
+  ACTIVE
+  USED
+  BLOCKED
+  CANCELLED
+}
+
+model User {
+  id          String    @id @default(cuid())
+  phone       String    @unique // E.164, e.g. +201012345678
+  role        Role? // null until the user picks a role after the first sign-in
+  language    String    @default("ar") // "ar" | "en"
+  theme       Theme     @default(SYSTEM)
+  createdAt   DateTime  @default(now())
+  lastLoginAt DateTime?
+
+  sessions Session[]
+  pharmacy Pharmacy?
+}
+
+/// One-time sign-in code. Only a hash of the code is stored (FR1, 1.1 to 1.5).
+model OtpCode {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  status    OtpStatus @default(ACTIVE)
+  createdAt DateTime  @default(now())
+
+  @@index([phone, status])
+}
+
+/// A signed-in device. Logout and account deletion revoke it.
+model Session {
+  id        String    @id @default(cuid())
+  userId    String?
+  adminId   String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user  User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: Cascade)
+}
+
+/// Health authority staff. Created by seed or by another admin, never by sign-up.
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+
+  sessions  Session[]
+  decisions VerificationDecision[]
+}
+
+// ─── D2 PharmacyDB · owner M1 (create, approve), M3 (directory edits) ──────
+
+enum PharmacyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum Decision {
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model Pharmacy {
+  id              String         @id @default(cuid())
+  ownerId         String         @unique
+  name            String
+  licenseNumber   String         @unique
+  phone           String
+  address         String
+  district        String
+  latitude        Float
+  longitude       Float
+  licenseFile     Bytes?
+  licenseFileName String?
+  licenseFileType String?
+  status          PharmacyStatus @default(PENDING)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  owner     User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  decisions VerificationDecision[]
+
+  @@index([status])
+}
+
+/// Audit trail of every approval decision (UC12).
+model VerificationDecision {
+  id         String   @id @default(cuid())
+  pharmacyId String
+  adminId    String
+  decision   Decision
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  admin    Admin    @relation(fields: [adminId], references: [id])
+
+  @@index([pharmacyId])
+}
