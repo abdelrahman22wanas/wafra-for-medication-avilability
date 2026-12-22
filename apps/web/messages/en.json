@@ -14,7 +14,8 @@
     "offline": "You're offline. Check your connection.",
     "notFound": "Page not found",
     "notFoundHint": "Check the address, or start again from the home page.",
-    "goHome": "Go to the home page"
+    "goHome": "Go to the home page",
+    "toTop": "Back to top"
   },
   "nav": {
     "home": "Home",
@@ -48,7 +49,13 @@
     "correctedBody": "If the shelf is empty when you arrive, report it. The pharmacy gets asked to check, and others see that the record needs checking.",
     "pharmacyTitle": "Do you run a pharmacy?",
     "pharmacyBody": "Register with your license. Once the health authority approves it, patients can see what you have in stock.",
-    "runPharmacy": "Register your pharmacy"
+    "runPharmacy": "Register your pharmacy",
+    "exampleTitle": "Example",
+    "examplePharmacy": "A pharmacy in {place}",
+    "exampleAgo": "Confirmed {hours, plural, one {# hour} other {# hours}} ago",
+    "pharmacyStep1": "Search for a medicine",
+    "pharmacyStep2": "Choose in stock, low or out",
+    "pharmacyStep3": "Patients see it, with the time you confirmed it"
   },
   "login": {
     "title": "Sign in with your mobile number",
@@ -196,7 +203,9 @@
     "pharmacyUnavailable": "Not on Wafra now",
     "saveItem": "Save {name}",
     "removeItem": "Remove {name}",
-    "saveFailed": "Could not save. Try again."
+    "saveFailed": "Could not save. Try again.",
+    "find": "Find a medicine",
+    "findPharmacy": "See pharmacies"
   },
   "reports": {
     "title": "Patient reports",
@@ -281,7 +290,6 @@
     "placeholder": "Search by medicine name",
     "scan": "Scan barcode",
     "recent": "Recent searches",
-    "noRecent": "Your searches will appear here.",
     "clear": "Clear all",
     "common": "Common medicines",
     "filters": "Filters",

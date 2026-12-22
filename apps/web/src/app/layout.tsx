@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html
+      data-scroll-behavior="smooth"
       lang={locale}
       dir={dirOf(locale)}
       data-theme={theme}

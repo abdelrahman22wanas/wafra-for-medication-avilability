@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Card, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { Button, ButtonLink, Card, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
 import { useErrorText } from "@/lib/use-error-text";
 import { type SavedKind, useSaved, useSaveItem } from "./use-saved";
 
@@ -68,8 +68,9 @@ export function SavedItemsScreen() {
           </Notice>
         )}
         {rows?.length === 0 && (
-          <Card>
-            <p className="py-5 text-center text-sm text-text-2">{t(tab === "medicines" ? "emptyMedicines" : "emptyPharmacies")}</p>
+          <Card className="flex flex-col items-center gap-4 py-10 text-center">
+            <p className="max-w-sm text-sm text-text-2">{t(tab === "medicines" ? "emptyMedicines" : "emptyPharmacies")}</p>
+            <ButtonLink href={tab === "medicines" ? "/app" : "/app/pharmacies"}>{t(tab === "medicines" ? "find" : "findPharmacy")}</ButtonLink>
           </Card>
         )}
         <div className="grid gap-3 md:grid-cols-2">

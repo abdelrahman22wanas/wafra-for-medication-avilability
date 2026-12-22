@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { CoastMap } from "@/components/site/coast-map";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PublicHeader } from "@/components/site/site-header";
+import { StockStory } from "@/components/site/stock-story";
 import { Button, ButtonLink, Icon, Input, StatusChip } from "@/components/ui";
 
 export default async function Landing() {
   const t = await getTranslations("landing");
   const ts = await getTranslations("stock");
-  const facts = ["confirmed", "ranked", "corrected"] as const;
   return (
     <div className="flex min-h-dvh flex-col">
       <PublicHeader links />
@@ -31,39 +31,41 @@ export default async function Landing() {
               <p className="text-sm text-text-2">{t("searchNote")}</p>
             </form>
           </div>
-          <CoastMap className="h-72 md:h-80" />
+          <CoastMap travel className="h-72 md:h-80" />
         </section>
 
         <section id="how" className="mt-8 bg-surface">
-          <div className="mx-auto grid max-w-[75rem] gap-10 px-5 py-12 md:px-8 md:py-20 lg:grid-cols-[2fr_3fr]">
-            <h2 className="max-w-sm type-title">{t("howTitle")}</h2>
-            <dl className="divide-y divide-border">
-              {facts.map((k) => (
-                <div key={k} className="py-7 first:pt-0 last:pb-0">
-                  <dt className="type-section">{t(`${k}Title`)}</dt>
-                  <dd className="mt-2 max-w-prose leading-relaxed text-text-2">{t(`${k}Body`)}</dd>
-                  {k === "confirmed" && (
-                    <dd className="mt-4 flex flex-wrap gap-2">
-                      <StatusChip tone="in">{ts("status_IN_STOCK")}</StatusChip>
-                      <StatusChip tone="low">{ts("status_LOW")}</StatusChip>
-                      <StatusChip tone="out">{ts("status_OUT")}</StatusChip>
-                    </dd>
-                  )}
-                </div>
-              ))}
-            </dl>
-          </div>
+          <StockStory />
         </section>
 
         <section id="pharmacies" className="mx-auto max-w-[75rem] px-5 py-12 md:px-8 md:py-20">
-          <div className="flex flex-col gap-8 rounded-2xl bg-primary-tint p-7 md:p-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid scroll-reveal gap-8 rounded-2xl bg-primary-tint p-7 md:p-12 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>
               <h2 className="type-title">{t("pharmacyTitle")}</h2>
-              <p className="mt-3 max-w-prose leading-relaxed text-text-2">{t("pharmacyBody")}</p>
+              <p className="mt-3 mb-6 max-w-prose leading-relaxed text-text-2">{t("pharmacyBody")}</p>
+              <ButtonLink href="/login?as=pharmacist">{t("runPharmacy")}</ButtonLink>
             </div>
-            <ButtonLink href="/login?as=pharmacist" className="shrink-0 sm:self-start lg:self-auto">
-              {t("runPharmacy")}
-            </ButtonLink>
+            <ol className="flex flex-col divide-y divide-border rounded-2xl bg-surface px-5 md:px-6">
+              <li className="flex items-center gap-4 py-5 font-semibold">
+                <Icon name="search" className="text-primary" />
+                {t("pharmacyStep1")}
+              </li>
+              <li className="flex items-start gap-4 py-5 font-semibold">
+                <Icon name="check" className="text-primary" />
+                <span>
+                  {t("pharmacyStep2")}
+                  <span className="mt-2.5 flex flex-wrap gap-2">
+                    <StatusChip tone="in">{ts("status_IN_STOCK")}</StatusChip>
+                    <StatusChip tone="low">{ts("status_LOW")}</StatusChip>
+                    <StatusChip tone="out">{ts("status_OUT")}</StatusChip>
+                  </span>
+                </span>
+              </li>
+              <li className="flex items-center gap-4 py-5 font-semibold">
+                <Icon name="user" className="text-primary" />
+                {t("pharmacyStep3")}
+              </li>
+            </ol>
           </div>
         </section>
       </main>

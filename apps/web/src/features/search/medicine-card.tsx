@@ -32,7 +32,7 @@ export function MedicineInfo({ m, children }: { m: MedicineSummary; children?: R
 
 export function MedicineCard({ m, children }: { m: MedicineSummary; children?: React.ReactNode }) {
   return (
-    <Link href={`/app/medicine/${m.id}`} className="group block rounded-2xl">
+    <Link href={`/app/medicine/${m.id}`} className="group block scroll-reveal rounded-2xl">
       <MedicineInfo m={m}>{children}</MedicineInfo>
     </Link>
   );
