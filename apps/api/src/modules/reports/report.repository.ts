@@ -11,7 +11,9 @@ export class ReportRepository {
     return this.db.report.findUnique({ where: { stockRecordId_deviceId_dayKey: { stockRecordId, deviceId, dayKey } } });
   }
   inbox(pharmacyId: string) {
-    return this.db.report.findMany({ where: { pharmacyId, active: true, createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } }, orderBy: { createdAt: 'desc' } });
+    return this.db.report.findMany({ where: { pharmacyId, active: true, createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } }, orderBy: { createdAt: 'desc' },
+      // Never the device ID: a pharmacy could use it to link the reports of one patient.
+      select: { id: true, stockRecordId: true, productId: true, reason: true, note: true, needsCheck: true, createdAt: true } });
   }
   resolve(id: string, pharmacyId: string) {
     return this.db.report.updateMany({ where: { id, pharmacyId, active: true }, data: { active: false, needsCheck: false } });

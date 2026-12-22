@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Field, Input, Notice, Spinner, TopBar } from "@/components/ui";
 import { api, ApiError, isOffline } from "@/lib/api";
@@ -10,10 +10,12 @@ type Insights = { from: string; to: string; totalReports: number; byReason: { re
 export function InsightsDashboard() {
   const t = useTranslations("insights");
   const tc = useTranslations("common");
+  const format = useFormatter();
+  const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "Africa/Cairo" });
   const [district, setDistrict] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const query = useQuery({ queryKey: ["admin-insights", district, from, to], queryFn: () => {
+  const query = useQuery({ queryKey: ["admin-insights", district, from, to], placeholderData: keepPreviousData, queryFn: () => {
     const p = new URLSearchParams(); if (district) p.set("district", district); if (from) p.set("from", from); if (to) p.set("to", to);
     return api<Insights>(`/admin/insights?${p.toString()}`);
   }});
@@ -25,7 +27,7 @@ export function InsightsDashboard() {
       <Field label={t("to")}><Input type="date" value={to} onChange={e=>setTo(e.target.value)} /></Field>
     </Card>
     {query.isLoading ? <div className="flex items-center gap-2"><Spinner />{tc("loading")}</div> : query.isError ? <Notice type="error">{query.error instanceof ApiError ? query.error.message : isOffline() ? tc("offline") : tc("error")} <button className="underline" onClick={()=>query.refetch()}>{tc("retry")}</button></Notice> : null}
-    {query.data && <><Card><p className="text-sm text-text-2">{t("totalReports")}</p><p className="mt-1 text-3xl font-bold tabular-nums">{query.data.totalReports}</p><p className="mt-1 text-xs text-muted">{new Date(query.data.from).toLocaleDateString()} – {new Date(query.data.to).toLocaleDateString()}</p></Card>
+    {query.data && <><Card><p className="text-sm text-text-2">{t("totalReports")}</p><p className="mt-1 text-3xl font-bold tabular-nums">{query.data.totalReports}</p><p className="mt-1 text-xs text-muted">{day(query.data.from)} – {day(query.data.to)}</p></Card>
       <Card className="flex flex-col gap-4"><h2 className="font-semibold">{t("byReason")}</h2>{query.data.byReason.length ? query.data.byReason.map(row=><div key={row.reason} className="flex items-center justify-between gap-3 border-b border-border pb-3 last:border-0"><span className="text-sm">{t(`reason_${row.reason}`)}</span><strong className="tabular-nums">{row.count}</strong></div>) : <p className="text-sm text-text-2">{t("empty")}</p>}</Card>
       <Button full onClick={()=>window.open(`/api/admin/insights/export.csv?${exportParams.toString()}`, "_blank", "noopener,noreferrer")}>{t("export")}</Button>
     </>}

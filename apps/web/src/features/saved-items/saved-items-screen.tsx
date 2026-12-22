@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Notice, Spinner, TopBar } from "@/components/ui";
 import { api, ApiError, isOffline } from "@/lib/api";
@@ -14,6 +14,7 @@ type SavedData = {
 export function SavedItemsScreen() {
   const t = useTranslations("saved");
   const tc = useTranslations("common");
+  const format = useFormatter();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"medicines" | "pharmacies">("medicines");
   const query = useQuery({ queryKey: ["saved"], queryFn: () => api<SavedData>("/saved") });
@@ -36,7 +37,7 @@ export function SavedItemsScreen() {
         <button onClick={() => setTab("pharmacies")} className={`min-h-11 rounded-lg text-sm font-semibold ${tab === "pharmacies" ? "bg-surface shadow-sm" : "text-text-2"}`}>{t("pharmacies")} ({pharmacies.length})</button>
       </div>
       {tab === "medicines" ? (
-        medicines.length ? medicines.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div><p className="font-semibold">{t("medicineId", { id: item.productId })}</p><p className="text-xs text-muted">{new Date(item.createdAt).toLocaleDateString()}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.productId} onClick={() => remove.mutate({ kind: "medicines", id: item.productId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyMedicines")}</p></Card>
+        medicines.length ? medicines.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div><p className="font-semibold">{t("medicineId", { id: item.productId })}</p><p className="text-xs text-muted">{format.dateTime(new Date(item.createdAt), { dateStyle: "medium", timeZone: "Africa/Cairo" })}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.productId} onClick={() => remove.mutate({ kind: "medicines", id: item.productId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyMedicines")}</p></Card>
       ) : (
         pharmacies.length ? pharmacies.map(item => <Card key={item.id} className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{item.pharmacy.name}</p><p className="text-xs text-text-2">{item.pharmacy.district}</p></div><Button variant="ghost" size="md" loading={remove.isPending && remove.variables?.id === item.pharmacyId} onClick={() => remove.mutate({ kind: "pharmacies", id: item.pharmacyId })}>{t("remove")}</Button></Card>) : <Card><p className="py-5 text-center text-sm text-text-2">{t("emptyPharmacies")}</p></Card>
       )}

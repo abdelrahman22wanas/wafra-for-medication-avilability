@@ -1,11 +1,20 @@
 import { ConflictException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { cairoDay } from '../../common/cairo.js';
+import { VerificationService } from '../verification/verification.service.js';
 import { ReportRepository } from './report.repository.js';
 
 @Injectable()
 export class ReportRecorder {
-  constructor(private readonly reports: ReportRepository) {}
+  constructor(
+    private readonly reports: ReportRepository,
+    private readonly verification: VerificationService,
+  ) {}
   async submit(input: { stockRecordId: string; pharmacyId: string; productId: string; deviceId: string; reason: 'NOT_THERE'|'WRONG_ITEM'|'CLOSED'; note?: string }) {
-    const dayKey = new Date().toISOString().slice(0, 10);
+    // Patients only see approved pharmacies, so they can only report those.
+    if (!(await this.verification.isApproved(input.pharmacyId))) {
+      throw new NotFoundException({ code: 'NO_SUCH_PHARMACY', message: 'Pharmacy not found.' });
+    }
+    const dayKey = cairoDay(new Date());
     if (await this.reports.findDuplicate(input.stockRecordId, input.deviceId, dayKey)) {
       throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
     }
@@ -17,7 +26,7 @@ export class ReportRecorder {
       if (code === 'P2002') {
         throw new ConflictException({ code: 'REPORT_ALREADY_SUBMITTED', message: 'You already reported this record today.' });
       }
-      // P2003: the pharmacy in the report does not exist.
+      // P2003: the pharmacy was deleted in the meantime.
       if (code === 'P2003') throw new NotFoundException({ code: 'NO_SUCH_PHARMACY', message: 'Pharmacy not found.' });
       throw e;
     }

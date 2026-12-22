@@ -1,11 +1,12 @@
 import { HttpException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReportRepository } from './report.repository.js';
+import type { VerificationService } from '../verification/verification.service.js';
 import { ExpiryScheduler, ReportRecorder } from './report.service.js';
 
 const report = { stockRecordId: 's1', pharmacyId: 'ph1', productId: 'p1', deviceId: 'device-0123456789', reason: 'CLOSED' as const };
 
-const submitWhenCreateFailsWith = async (code: string) => {
+const submitWhenCreateFailsWith = async (code: string, approved = true) => {
   const repo = {
     findDuplicate: async () => null,
     create: async () => {
@@ -13,7 +14,7 @@ const submitWhenCreateFailsWith = async (code: string) => {
     },
   } as unknown as ReportRepository;
   try {
-    await new ReportRecorder(repo).submit(report);
+    await new ReportRecorder(repo, { isApproved: async () => approved } as unknown as VerificationService).submit(report);
     return null;
   } catch (e) {
     return e instanceof HttpException ? e.getStatus() : 500;
@@ -23,6 +24,9 @@ const submitWhenCreateFailsWith = async (code: string) => {
 describe('ReportRecorder', () => {
   it('answers 409 when the same report is saved twice at the same time', async () => {
     expect(await submitWhenCreateFailsWith('P2002')).toBe(409);
+  });
+  it('answers 404 for a pharmacy that is not approved', async () => {
+    expect(await submitWhenCreateFailsWith('not reached', false)).toBe(404);
   });
   it('answers 404 for a pharmacy that does not exist', async () => {
     expect(await submitWhenCreateFailsWith('P2003')).toBe(404);
