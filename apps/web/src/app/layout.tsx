@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Alexandria, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -12,7 +12,10 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
 });
-const plex = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+// First in the list, so Latin letters and digits use it. Its stand-in (Arial) has Arabic letters, which would hide Plex.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], adjustFontFallback: false });
+/** Page titles only. One family for Arabic and English. */
+const alexandria = Alexandria({ variable: "--font-alexandria", subsets: ["arabic", "latin"], weight: "900" });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={locale}
       dir={dirOf(locale)}
       data-theme={theme}
-      className={`${plexArabic.variable} ${plex.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${plexArabic.variable} ${inter.variable} ${alexandria.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg text-text">
         <NextIntlClientProvider>

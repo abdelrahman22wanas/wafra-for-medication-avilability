@@ -33,7 +33,7 @@ export function PharmaciesScreen() {
       <div className="flex flex-col gap-10 px-4 md:px-0">
         <section aria-labelledby="on-wafra" className="flex flex-col gap-4">
           <div>
-            <h2 id="on-wafra" className="font-semibold md:text-xl">
+            <h2 id="on-wafra" className="type-section">
               {t("onWafra")}
             </h2>
             <p className="text-sm text-text-2">{t("onWafraHint")}</p>
@@ -42,7 +42,7 @@ export function PharmaciesScreen() {
           {!!data?.length && (
             <div className="grid gap-6 lg:grid-cols-2">
               <LazyPharmaciesMap places={data.map((p) => ({ ...p, detail: p.address }))} />
-              <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-[var(--radius-card)] border border-border bg-surface">
+              <ul className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-2xl bg-surface">
                 {data.map((p) => (
                   <li key={p.id}>
                     <Link href={`/app/pharmacy/${p.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-primary-tint">
@@ -69,7 +69,7 @@ export function PharmaciesScreen() {
           )}
         </section>
         <section aria-labelledby="listed" className="flex flex-col gap-4">
-          <h2 id="listed" className="font-semibold md:text-xl">
+          <h2 id="listed" className="type-section">
             {t("listed")}
           </h2>
           <Notice>{t("listedHint")}</Notice>

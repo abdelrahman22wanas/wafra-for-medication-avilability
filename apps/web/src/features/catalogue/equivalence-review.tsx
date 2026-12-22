@@ -73,7 +73,7 @@ function ReviewOf({ id }: { id: string }) {
       {d && (
         <>
           <div>
-            <h2 id="review-title" className="text-xl font-bold">
+            <h2 id="review-title" className="type-section">
               <bdi>{ar ? d.medicine.nameAr : d.medicine.nameEn}</bdi>
             </h2>
             <p className="text-sm text-text-2">
@@ -90,7 +90,7 @@ function ReviewOf({ id }: { id: string }) {
             <p className="text-sm text-text-2">{t("sameIngredients", { count: d.total, shown: d.others.length })}</p>
           )}
           {d.others.length > 0 && (
-            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+            <ul className="divide-y divide-border rounded-2xl bg-surface">
               {d.others.map((o) => (
                 <ReviewRow key={o.medicine.id} productId={id} row={o} />
               ))}
@@ -176,7 +176,7 @@ function Recent({ onChoose }: { onChoose: (id: string) => void }) {
   const name = (n: Name) => (ar && n.tradeNameAr) || n.tradeName;
   return (
     <Card className="p-5">
-      <h2 className="text-lg font-bold">{t("recent")}</h2>
+      <h2 className="type-section">{t("recent")}</h2>
       <LoadState query={query} />
       {query.data?.length === 0 && <p className="mt-1 text-sm text-text-2">{t("noRecent")}</p>}
       <ul className="divide-y divide-border">

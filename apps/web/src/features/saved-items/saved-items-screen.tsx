@@ -40,13 +40,13 @@ export function SavedItemsScreen() {
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} />
       <div className="flex flex-col gap-4 px-4 md:px-0">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1 md:w-96">
+        <div className="grid grid-cols-2 gap-2 rounded-full bg-sunken p-1 md:w-96">
           {(["medicines", "pharmacies"] as const).map((kind) => (
             <button
               key={kind}
               aria-pressed={tab === kind}
               onClick={() => setTab(kind)}
-              className={`min-h-11 rounded-lg text-sm font-semibold ${tab === kind ? "bg-surface shadow-sm" : "text-text-2"}`}
+              className={`min-h-11 rounded-full text-sm font-semibold ${tab === kind ? "bg-surface shadow-sm" : "text-text-2"}`}
             >
               {t(kind)} {data && `(${data[kind].length})`}
             </button>

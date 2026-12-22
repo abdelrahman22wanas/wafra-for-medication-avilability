@@ -55,7 +55,7 @@ export function CatalogueBoard() {
             setMissing(e.target.value as Gap | "");
             setPage(1);
           }}
-          className="h-12 rounded-xl border border-border bg-surface px-4 text-[15px]"
+          className="h-12 rounded-xl border border-field bg-surface px-4 text-base"
         >
           <option value="">{t("allMedicines")}</option>
           {GAPS.map((g) => (
@@ -72,7 +72,7 @@ export function CatalogueBoard() {
             <p role="status" className="text-sm text-text-2">
               {t("found", { count: data.total })}
             </p>
-            <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
+            <div className="overflow-x-auto rounded-2xl bg-surface">
               <table className="w-full text-sm">
                 <thead className="bg-sunken text-text-2">
                   <tr>
@@ -135,7 +135,7 @@ function Details({ m }: { m: AdminMedicine }) {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-bold">
+        <h2 className="type-section">
           <bdi>{m.nameEn}</bdi>
         </h2>
         <p className="text-text-2">

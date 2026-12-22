@@ -37,7 +37,7 @@ export function InsightsDashboard() {
   const exportParams = new URLSearchParams(); if (district) exportParams.set("district", district); if (from) exportParams.set("from", from); if (to) exportParams.set("to", to);
   return <div className="flex flex-col gap-6"><TopBar title={t("title")} />
     <Card className="grid gap-4 sm:grid-cols-3">
-      <Field label={t("district")}><select value={district} onChange={e=>setDistrict(e.target.value)} className="h-12 rounded-xl border border-border bg-surface px-3"><option value="">{t("allDistricts")}</option>{(query.data?.districts ?? []).map(d=><option key={d} value={d}>{d}</option>)}</select></Field>
+      <Field label={t("district")}><select value={district} onChange={e=>setDistrict(e.target.value)} className="h-12 rounded-xl border border-field bg-surface px-3"><option value="">{t("allDistricts")}</option>{(query.data?.districts ?? []).map(d=><option key={d} value={d}>{d}</option>)}</select></Field>
       <Field label={t("from")}><Input type="date" value={from} onChange={e=>setFrom(e.target.value)} /></Field>
       <Field label={t("to")}><Input type="date" value={to} onChange={e=>setTo(e.target.value)} /></Field>
     </Card>

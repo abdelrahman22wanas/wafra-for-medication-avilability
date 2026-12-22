@@ -30,7 +30,7 @@ export function AdminSidebar({ name }: { name: string }) {
                 <Link
                   href={item.href}
                   aria-current={on ? "page" : undefined}
-                  className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition ${
+                  className={`flex h-11 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition ${
                     on ? "bg-white/15" : "opacity-85 hover:bg-white/10"
                   }`}
                 >
@@ -44,7 +44,7 @@ export function AdminSidebar({ name }: { name: string }) {
       </nav>
       <div className="flex items-center gap-4 px-2 text-sm max-lg:mt-2 lg:mt-auto lg:flex-col lg:items-start lg:gap-3">
         <p className="truncate opacity-80 max-lg:hidden">{name}</p>
-        <div className="text-text">
+        <div className="lg:-ms-3 [&_button]:hover:bg-white/10">
           <LanguageToggle />
         </div>
         <button

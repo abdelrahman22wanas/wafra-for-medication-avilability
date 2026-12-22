@@ -22,7 +22,7 @@ export function Alternatives({ productId }: { productId: string }) {
   if (!data?.total) return null; // most medicines have none, and the page is complete without it
   return (
     <section aria-labelledby="alternatives-title" className="flex flex-col gap-3">
-      <h2 id="alternatives-title" className="font-semibold md:text-xl">
+      <h2 id="alternatives-title" className="type-section">
         {t("title")}
       </h2>
       <Notice type="medical">{t("notice")}</Notice>

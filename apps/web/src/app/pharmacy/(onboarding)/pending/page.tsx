@@ -49,12 +49,12 @@ export default async function PendingPage() {
         <span className={`mt-10 inline-flex size-22 items-center justify-center rounded-full ${view.tone}`}>
           <Icon name={view.icon} size={40} />
         </span>
-        <h1 className="mt-6 text-3xl font-semibold">{view.title}</h1>
+        <h1 className="mt-6 type-title">{view.title}</h1>
         {s.pharmacy && <p className="mt-1 font-medium text-text-2">{s.pharmacy.name}</p>}
         <p className="mt-3 max-w-sm leading-relaxed text-text-2">{view.body}</p>
 
         {s.status === "PENDING" && (
-          <ol className="mt-8 flex w-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-start">
+          <ol className="mt-8 flex w-full flex-col gap-4 rounded-2xl bg-surface p-4 text-start">
             {steps.map((st) => (
               <li key={st.label} className="flex items-center gap-3">
                 <span

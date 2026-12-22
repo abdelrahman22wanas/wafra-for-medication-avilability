@@ -19,13 +19,13 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
   const showSearch = search && pathname !== home && !pathname.startsWith(`${home}/search`);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface max-md:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-8">
+    <header className="sticky top-0 z-20 bg-surface max-md:hidden">
+      <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-6 px-8">
         <span className="text-primary">
           <Wordmark href={home} />
         </span>
-        <nav aria-label={ts("menu")} className="h-full">
-          <ul className="flex h-full">
+        <nav aria-label={ts("menu")}>
+          <ul className="flex gap-1">
             {items
               .filter((i) => i !== settings)
               .map((item) => (
@@ -33,8 +33,8 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
                   <Link
                     href={item.href}
                     aria-current={item === active ? "page" : undefined}
-                    className={`flex h-full items-center border-b-2 px-3 text-[15px] font-medium ${
-                      item === active ? "border-primary text-primary" : "border-transparent text-text-2 hover:text-primary"
+                    className={`flex h-11 items-center rounded-full px-3 text-sm font-semibold lg:px-4 ${
+                      item === active ? "bg-primary-tint text-primary-strong" : "text-text hover:bg-sunken"
                     }`}
                   >
                     {t(item.label)}
@@ -54,7 +54,7 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
                 maxLength={80}
                 aria-label={ts("searchLabel")}
                 placeholder={ts("searchLabel")}
-                className="h-11 w-60 rounded-lg border border-border bg-bg ps-10 pe-3 text-sm placeholder:text-muted"
+                className="h-11 w-60 rounded-full border border-field bg-surface ps-10 pe-4 text-sm placeholder:text-muted"
               />
             </form>
           )}
@@ -64,7 +64,7 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
               href={settings.href}
               aria-label={t("settings")}
               aria-current={settings === active ? "page" : undefined}
-              className={`inline-flex size-11 items-center justify-center rounded-lg hover:bg-primary-tint ${settings === active ? "bg-primary-tint text-primary" : "text-text-2"}`}
+              className={`inline-flex size-11 items-center justify-center rounded-full hover:bg-primary-tint ${settings === active ? "bg-primary-tint text-primary" : "text-text-2"}`}
             >
               <Icon name="settings" />
             </Link>
@@ -79,13 +79,13 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
 export function PublicHeader({ links = false }: { links?: boolean }) {
   const t = useTranslations("site");
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 md:gap-6 md:px-8">
+    <header className="bg-surface">
+      <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 md:gap-6 md:px-8">
         <span className="text-primary">
           <Wordmark />
         </span>
         {links && (
-          <nav aria-label={t("menu")} className="flex gap-6 text-[15px] font-medium text-text-2 max-md:hidden">
+          <nav aria-label={t("menu")} className="flex gap-6 text-sm font-semibold text-text max-md:hidden">
             <a href="#how" className="py-3 hover:text-primary">
               {t("how")}
             </a>
@@ -97,7 +97,7 @@ export function PublicHeader({ links = false }: { links?: boolean }) {
         <div className="ms-auto flex items-center gap-2 md:gap-3">
           <LanguageToggle />
           {links && (
-            <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3 text-[15px] font-semibold text-primary hover:bg-primary-tint">
+            <Link href="/login" className="inline-flex h-11 items-center rounded-3xl bg-primary px-5 text-sm font-semibold whitespace-nowrap text-on-primary hover:bg-primary-hover">
               {t("signIn")}
             </Link>
           )}

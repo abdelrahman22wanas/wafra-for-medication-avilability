@@ -43,7 +43,7 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
   const { data } = query;
   return (
     <section className="flex flex-col gap-3" aria-labelledby="pharmacies-title">
-      <h2 id="pharmacies-title" className="font-semibold md:text-xl">
+      <h2 id="pharmacies-title" className="type-section">
         {t("pharmacies")}
       </h2>
       <LoadState query={query} />
@@ -75,7 +75,7 @@ export function PharmacyRows<T extends StockRecord>({ rows, medicineId, distance
   const [reporting, setReporting] = useState<StockRecord | null>(null);
   return (
     <>
-      <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
+      <ul className="divide-y divide-border rounded-2xl bg-surface">
         {rows.map((r) => (
           <li key={r.stockRecordId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:grid-cols-[1fr_12.25rem_6rem_auto_auto] md:gap-x-3 md:px-5">
             <div className="min-w-0">

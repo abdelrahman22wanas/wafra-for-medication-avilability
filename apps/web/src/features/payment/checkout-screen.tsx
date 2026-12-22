@@ -60,7 +60,7 @@ export function CheckoutScreen({ medicineId, recordId }: { medicineId: string; r
           >
             <div className="flex flex-col gap-5">
               <Card>
-                <h2 className="text-lg font-semibold">
+                <h2 className="type-section">
                   <bdi>{ar ? m.nameAr : m.nameEn}</bdi>
                 </h2>
                 <p className="mt-3 font-semibold">
@@ -77,7 +77,7 @@ export function CheckoutScreen({ medicineId, recordId }: { medicineId: string; r
                   {QUANTITIES.map((n) => (
                     <label
                       key={n}
-                      className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface text-sm font-semibold has-checked:border-primary has-checked:bg-primary-tint has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary"
+                      className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-field bg-surface text-sm font-semibold has-checked:border-primary has-checked:bg-primary-tint has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-primary"
                     >
                       <input type="radio" name="quantity" value={n} checked={quantity === n} onChange={() => setQuantity(n)} className="sr-only" />
                       {t("packs", { count: n })}

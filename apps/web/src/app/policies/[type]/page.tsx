@@ -24,7 +24,7 @@ export default async function PolicyPage({ params }: PageProps<"/policies/[type]
           <p className="text-sm text-muted">{t("updated", { date: policy.updated })}</p>
           {policy.sections.map((s) => (
             <section key={s.heading} className="mt-6">
-              <h2 className="text-lg font-semibold">{s.heading}</h2>
+              <h2 className="type-section">{s.heading}</h2>
               <p className="mt-2 leading-relaxed text-text-2">{s.body}</p>
             </section>
           ))}

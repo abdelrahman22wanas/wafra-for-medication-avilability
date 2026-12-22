@@ -74,7 +74,7 @@ export function AlertsScreen({ follow }: { follow?: string }) {
 
         <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
           <section className="flex flex-col gap-3">
-            <h2 className="font-semibold md:text-xl">{t("followed")}</h2>
+            <h2 className="type-section">{t("followed")}</h2>
             {alerts.isLoading ? (
               <Loading text={tc("loading")} />
             ) : alerts.isError ? (
@@ -106,7 +106,7 @@ export function AlertsScreen({ follow }: { follow?: string }) {
             )}
           </section>
           <section className="flex flex-col gap-3">
-            <h2 className="font-semibold md:text-xl">{t("news")}</h2>
+            <h2 className="type-section">{t("news")}</h2>
             {news.isLoading ? (
               <Loading text={tc("loading")} />
             ) : news.isError ? (
@@ -150,7 +150,7 @@ function RadiusSelect({ value, onChange }: { value: number; onChange: (km: numbe
   return (
     <label className="flex items-center gap-2 text-sm text-text-2">
       {t("radius")}
-      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 rounded-xl border border-border bg-surface px-3 text-text">
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 rounded-xl border border-field bg-surface px-3 text-text">
         {options.map((km) => (
           <option key={km} value={km}>
             {t("km", { km })}
