@@ -22,8 +22,8 @@ function summary(p: ProductWithIngredients): MedicineSummary {
 export class CatalogueService implements CatalogueReader {
   constructor(private readonly products: ProductRepository) {}
 
-  async queryIndex(q: string, limit: number) {
-    return (await this.products.search(searchKey(q), limit)).map(summary);
+  async queryIndex(q: string, limit: number, among?: string[]) {
+    return (await this.products.search(searchKey(q), limit, among)).map(summary);
   }
 
   async getProduct(id: string) {

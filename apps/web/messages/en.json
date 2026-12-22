@@ -297,7 +297,9 @@
     "noCommon": "No medicines to show yet.",
     "removeNamed": "Remove {query}",
     "tipFilters": "Turn off the filters.",
-    "submit": "Search"
+    "submit": "Search",
+    "noneInStock": "No pharmacy has this in stock",
+    "noneOpen": "No open pharmacy has this in stock"
   },
   "scan": {
     "title": "Scan barcode",

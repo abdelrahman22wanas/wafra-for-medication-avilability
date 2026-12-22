@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validatePeriods, Period } from './period-validator.js';
+import { HoursManager } from './hours.manager.js';
 import { isOpenAt, localParts } from './open-now-calculator.js';
 
 const p = (weekday: number, opensAt: string, closesAt: string, isDuty = false): Period =>
@@ -37,5 +38,16 @@ describe('localParts', () => {
     const r = localParts(new Date('2026-12-19T10:30:00Z')); // Saturday, Cairo is UTC+2 in winter
     expect(r.weekday).toBe(6);
     expect(r.minutes).toBe(12 * 60 + 30);
+  });
+});
+
+describe('listOpenNow', () => {
+  const day = (pharmacyId: string, weekday: number, opensAt: string, closesAt: string) => ({ id: '', pharmacyId, weekday, opensAt, closesAt, isDuty: false });
+  const manager = new HoursManager({ listAll: async () => [day('a', 2, '09:00', '12:00'), day('a', 2, '17:00', '23:00'), day('b', 2, '09:00', '16:00'), day('c', 1, '20:00', '02:00')] } as never);
+
+  it('lists the pharmacies open at that time in Egypt', async () => {
+    expect(await manager.listOpenNow(new Date('2026-12-22T09:00:00Z'))).toEqual(['a', 'b']); // Tuesday 11:00
+    expect(await manager.listOpenNow(new Date('2026-12-22T16:00:00Z'))).toEqual(['a']); // Tuesday 18:00
+    expect(await manager.listOpenNow(new Date('2026-12-21T23:00:00Z'))).toEqual(['c']); // Tuesday 01:00
   });
 });

@@ -8,19 +8,35 @@ const med = (id: string, nameEn: string) => ({
 });
 
 function make() {
-  const catalogue: any = { queryIndex: vi.fn(async () => [med('1', 'Panadol'), med('2', 'Cataflam')]) };
+  const catalogue: any = { queryIndex: vi.fn(async (_q: string, _limit: number, among?: string[]) => [med('1', 'Panadol'), med('2', 'Cataflam')].filter((m) => !among || among.includes(m.id))) };
   const stock: any = {
-    getSummary: vi.fn(async (id: string) => ({ inStockCount: id === '1' ? 2 : 0, needsCheckCount: 0 })),
-    hasOpenPharmacyInStock: vi.fn(async () => true),
+    // Two pharmacies have medicine 1; one of them is open.
+    countPharmaciesInStock: vi.fn(async (f: { openNow?: boolean }) => new Map([['1', f.openNow ? 1 : 2]])),
   };
-  return { engine: new SearchEngine(catalogue, stock), catalogue };
+  return { engine: new SearchEngine(catalogue, stock), catalogue, stock };
 }
 
 describe('SearchEngine', () => {
-  it('filters to in-stock only', async () => {
+  const counts = (r: { id: string; availability: { inStockCount: number } }[]) => r.map((x) => [x.id, x.availability.inStockCount]);
+
+  it('shows every match, with how many pharmacies have it', async () => {
+    expect(counts(await make().engine.search({ q: 'panadol' }))).toEqual([['1', 2], ['2', 0]]);
+  });
+  it('searches only medicines in stock when the filter is on', async () => {
+    const { engine, catalogue } = make();
+    expect(counts(await engine.search({ q: 'panadol', inStock: true }))).toEqual([['1', 2]]);
+    expect(catalogue.queryIndex).toHaveBeenCalledWith('panadol', 20, ['1']);
+  });
+  it('counts only open pharmacies for "open now", with or without "in stock"', async () => {
     const { engine } = make();
-    const r = await engine.search({ q: 'panadol', inStock: true });
-    expect(r.map((x) => x.id)).toEqual(['1']);
+    expect(counts(await engine.search({ q: 'panadol', openNow: true }))).toEqual([['1', 1]]);
+    expect(counts(await engine.search({ q: 'panadol', inStock: true, openNow: true }))).toEqual([['1', 1]]);
+  });
+  it('finds nothing when no pharmacy has stock', async () => {
+    const { engine, stock, catalogue } = make();
+    stock.countPharmaciesInStock.mockResolvedValue(new Map());
+    expect(await engine.search({ q: 'panadol', inStock: true })).toEqual([]);
+    expect(catalogue.queryIndex).not.toHaveBeenCalled();
   });
   it('serves a repeated search from the 60 s cache', async () => {
     const { engine, catalogue } = make();
