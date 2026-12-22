@@ -72,7 +72,9 @@ On the web, call the API with `api()` from `src/lib/api.ts` (browser) or `server
 
 ## Features
 
-_Each member adds their section here: services, pages, main endpoints, one screenshot._
+### M4 · Ahmed Hesham Gebreil
+
+Availability/ranking primitives for S8: stock records older than 24 hours are labeled `UNCONFIRMED` and remain visible; confidence accounts for reliability and `needsCheck`; ranking prioritizes stock status, freshness, open-now status, reliability, and distance, without using payment or order data. The summary reports in-stock and needs-check counts. S13 includes a Paymob transaction callback HMAC verifier using SHA-512 and constant-time comparison. Unit tests cover these business rules. These are domain-level building blocks; database persistence, HTTP controllers, Paymob intent creation, and M4 UI pages are not yet implemented.
 
 ### S1 Account and S2 Verification (M1)
 
