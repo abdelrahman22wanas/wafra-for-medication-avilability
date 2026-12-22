@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
-import { DirectoryController } from './directory.controller.js';
+import { OpeningHoursModule } from '../opening-hours/opening-hours.module.js';
+import { VerificationModule } from '../verification/verification.module.js';
+import { DirectoryController, PublicDirectoryController } from './directory.controller.js';
 import { DirectoryManager } from './directory.manager.js';
 import { DIRECTORY_REPOSITORY } from './directory.repository.js';
 import { PrismaDirectoryRepository } from './prisma-directory.repository.js';
 
+/** S3 Pharmacy Directory (owner M3). */
 @Module({
-  controllers: [DirectoryController],
+  imports: [VerificationModule, OpeningHoursModule],
+  controllers: [DirectoryController, PublicDirectoryController],
   providers: [
     DirectoryManager,
     PrismaDirectoryRepository,

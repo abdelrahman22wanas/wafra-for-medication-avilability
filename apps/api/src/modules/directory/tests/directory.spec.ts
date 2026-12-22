@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { PharmacyStatus } from '../../../generated/prisma/enums.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
@@ -10,7 +10,11 @@ describe('PrismaDirectoryRepository', () => {
       findMany: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
+      count: vi.fn(),
     },
+    verificationDecision: { create: vi.fn() },
+    $transaction: vi.fn((run: (tx: unknown) => unknown) => run(db)),
   };
 
   const repository = new PrismaDirectoryRepository(
@@ -38,51 +42,43 @@ describe('PrismaDirectoryRepository', () => {
     expect(db.pharmacy.findMany).not.toHaveBeenCalled();
   });
 
-  it('should suspend an approved pharmacy', async () => {
-    db.pharmacy.findUnique.mockResolvedValue({
-      id: 'pharmacy-1',
-      status: PharmacyStatus.APPROVED,
-    });
-    db.pharmacy.update.mockResolvedValue({ id: 'pharmacy-1' });
+  it('should suspend an approved pharmacy and record who did it and why', async () => {
+    db.pharmacy.updateMany.mockResolvedValue({ count: 1 });
 
-    await repository.suspend('pharmacy-1');
+    const result = await repository.suspend('pharmacy-1', 'admin-1', 'License expired');
 
-    expect(db.pharmacy.update).toHaveBeenCalledWith({
-      where: { id: 'pharmacy-1' },
+    expect(result).toEqual({ id: 'pharmacy-1', status: PharmacyStatus.SUSPENDED });
+    expect(db.pharmacy.updateMany).toHaveBeenCalledWith({
+      where: { id: 'pharmacy-1', status: PharmacyStatus.APPROVED },
       data: { status: PharmacyStatus.SUSPENDED },
+    });
+    expect(db.verificationDecision.create).toHaveBeenCalledWith({
+      data: { pharmacyId: 'pharmacy-1', adminId: 'admin-1', decision: PharmacyStatus.SUSPENDED, reason: 'License expired' },
     });
   });
 
   it('should reject suspending a pharmacy that is not approved', async () => {
-    db.pharmacy.findUnique.mockResolvedValue({
-      id: 'pharmacy-1',
-      status: PharmacyStatus.SUSPENDED,
-    });
+    db.pharmacy.updateMany.mockResolvedValue({ count: 0 });
+    db.pharmacy.count.mockResolvedValue(1);
 
-    await expect(repository.suspend('pharmacy-1')).rejects.toThrow(
-      ConflictException,
-    );
+    await expect(repository.suspend('pharmacy-1', 'admin-1', 'License expired')).rejects.toThrow(ConflictException);
+    expect(db.verificationDecision.create).not.toHaveBeenCalled();
   });
 
   it('should throw when suspending a pharmacy that does not exist', async () => {
-    db.pharmacy.findUnique.mockResolvedValue(null);
+    db.pharmacy.updateMany.mockResolvedValue({ count: 0 });
+    db.pharmacy.count.mockResolvedValue(0);
 
-    await expect(repository.suspend('missing')).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(repository.suspend('missing', 'admin-1', 'License expired')).rejects.toThrow(NotFoundException);
   });
 
   it('should reactivate a suspended pharmacy', async () => {
-    db.pharmacy.findUnique.mockResolvedValue({
-      id: 'pharmacy-1',
-      status: PharmacyStatus.SUSPENDED,
-    });
-    db.pharmacy.update.mockResolvedValue({ id: 'pharmacy-1' });
+    db.pharmacy.updateMany.mockResolvedValue({ count: 1 });
 
-    await repository.reactivate('pharmacy-1');
+    await repository.reactivate('pharmacy-1', 'admin-1');
 
-    expect(db.pharmacy.update).toHaveBeenCalledWith({
-      where: { id: 'pharmacy-1' },
+    expect(db.pharmacy.updateMany).toHaveBeenCalledWith({
+      where: { id: 'pharmacy-1', status: PharmacyStatus.SUSPENDED },
       data: { status: PharmacyStatus.APPROVED },
     });
   });

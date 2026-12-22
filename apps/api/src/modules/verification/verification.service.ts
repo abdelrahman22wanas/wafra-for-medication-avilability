@@ -15,6 +15,15 @@ export class VerificationService {
     return this.pharmacies.findByOwner(userId);
   }
 
+  /** What a patient may see of a pharmacy (S7). null unless it is approved. */
+  getApprovedPharmacy(pharmacyId: string) {
+    return this.pharmacies.findApproved(pharmacyId);
+  }
+
+  listApprovedPharmacies() {
+    return this.pharmacies.listApproved();
+  }
+
   /** Name and map position, for restock alerts near a patient (M5). null if there is no such pharmacy. */
   async getPharmacyLocation(pharmacyId: string): Promise<{ name: string; lat: number; lng: number } | null> {
     const p = await this.pharmacies.findLocation(pharmacyId);

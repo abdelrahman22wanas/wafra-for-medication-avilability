@@ -5,6 +5,9 @@ import { HoursManager } from './hours.manager.js';
 @Injectable()
 export class OpeningHoursService {
   constructor(private readonly hours: HoursManager) {}
+  list(pharmacyId: string) {
+    return this.hours.get(pharmacyId);
+  }
   isOpenNow(pharmacyId: string, at?: Date) {
     return this.hours.isOpenNow(pharmacyId, at);
   }

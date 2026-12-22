@@ -16,6 +16,7 @@ import type { PharmacyStatus } from '../src/generated/prisma/enums.js';
 import { COMMON_MEDICINES } from '../src/modules/catalogue/common-medicines.js';
 import { hashPassword } from '../src/modules/account/password.js';
 import { importMedicines } from './import-medicines.js';
+import { importPharmacies } from './import-pharmacies.js';
 
 const rootEnv = resolve(process.cwd(), '../../.env');
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
@@ -122,10 +123,11 @@ async function main() {
   }
 
   const medicines = await importMedicines(db);
+  const listed = await importPharmacies(db);
   await replaceSampleMedicines();
   await seedStockAndHours();
 
-  console.log(`Seeded: ${medicines} medicines, 1 admin, 3 patients, 15 pharmacies (12 approved, 2 pending, 1 suspended).`);
+  console.log(`Seeded: ${medicines} medicines, 1 admin, 3 patients, 15 pharmacies (12 approved, 2 pending, 1 suspended), ${listed} listed pharmacies.`);
 }
 
 /** Older databases hold the two sample medicines, p1 and p2. Point their rows at the real ones. */

@@ -10,6 +10,7 @@ const reportBody = z.object({
   reason: z.enum(['NOT_THERE', 'WRONG_ITEM', 'CLOSED']),
   note: z.string().trim().max(200).optional(),
 });
+const recordsQuery = z.object({ productId: z.string({ error: 'productId is required.' }).min(1).max(128) });
 const resolveBody = z.object({ status: z.enum(['IN_STOCK', 'LOW', 'OUT']).optional() });
 
 @Controller('reports')
@@ -18,8 +19,7 @@ export class ReportController {
   /** The pharmacies that have a record for this medicine. */
   @Roles('PATIENT')
   @Get('records')
-  records(@Query('productId') productId?: string) {
-    if (!productId) throw new BadRequestException({ code: 'PRODUCT_REQUIRED', message: 'productId is required.' });
+  records(@Query(new ZodPipe(recordsQuery)) { productId }: z.infer<typeof recordsQuery>) {
     return this.inbox.listRecords(productId);
   }
   @Roles('PATIENT')

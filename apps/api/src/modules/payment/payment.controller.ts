@@ -20,6 +20,11 @@ export class PaymentController {
     return this.orders.listForPatient(user.id);
   }
 
+  @Get(':id')
+  receipt(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.orders.receipt(user.id, id);
+  }
+
   @Post()
   reserve(@CurrentUser() user: AuthUser, @Body(new ZodPipe(reserveBody)) body: z.infer<typeof reserveBody>) {
     return this.orders.reserve(user.id, body.stockRecordId, body.quantity);

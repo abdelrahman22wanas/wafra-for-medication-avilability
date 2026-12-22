@@ -1,21 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { CatalogueReader, MedicineSummary } from '@wafra/shared';
+import type { CatalogueReader } from '@wafra/shared';
 import { COMMON_MEDICINES } from './common-medicines.js';
-import { ProductRepository, type ProductWithIngredients } from './product.repository.js';
+import { summary } from './product-summary.js';
+import { type Gap, ProductRepository } from './product.repository.js';
 import { searchKey } from './search-key.js';
-
-function summary(p: ProductWithIngredients): MedicineSummary {
-  return {
-    id: p.id,
-    nameEn: p.tradeName,
-    nameAr: p.tradeNameAr ?? p.tradeName,
-    strength: p.strength,
-    form: p.form === 'OTHER' ? null : p.form,
-    packSize: p.packSize === null ? null : String(p.packSize),
-    activeIngredients: p.ingredients.map((i) => i.activeIngredient.name),
-    prescriptionRequired: p.requiresPrescription,
-  };
-}
 
 /** Exported interface of S4 for search, information, stock, reports and saved items. */
 @Injectable()
@@ -39,5 +27,20 @@ export class CatalogueService implements CatalogueReader {
 
   async listCommon(limit: number) {
     return (await this.products.findMany(COMMON_MEDICINES.slice(0, limit))).map(summary);
+  }
+
+  // ─── For admins (UC16) ─────────────────────────────────────────────────────
+
+  async listForAdmin(filter: { q?: string; missing?: Gap; page: number }) {
+    const { products, ...rest } = await this.products.page(filter);
+    return { ...rest, medicines: products.map((p) => ({ ...summary(p), barcode: p.barcode, price: p.price === null ? null : Number(p.price) })) };
+  }
+
+  listChanges(id: string) {
+    return this.products.listChanges(id);
+  }
+
+  listImports() {
+    return this.products.listImports();
   }
 }

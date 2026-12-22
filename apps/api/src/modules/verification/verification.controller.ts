@@ -16,6 +16,7 @@ import { ApiConsumes, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { type AuthUser, CurrentUser, Roles } from '../../common/auth.js';
+import { pharmacyFields } from '../../common/pharmacy-fields.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { ApprovalManager } from './approval.manager.js';
 import { type LicenseFile, RegistrationManager } from './registration.manager.js';
@@ -23,22 +24,12 @@ import { type LicenseFile, RegistrationManager } from './registration.manager.js
 const LICENSE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_LICENSE_BYTES = 3 * 1024 * 1024;
 
-const registerBody = z.object({
-  name: z.string().trim().min(2).max(80),
+const registerBody = pharmacyFields.extend({
   licenseNumber: z
     .string()
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9-]{4,30}$/, 'Letters, digits and dashes, 4 to 30 characters.'),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ]{8,16}$/, 'Enter the pharmacy phone number.'),
-  address: z.string().trim().min(5).max(200),
-  district: z.string().trim().min(2).max(60),
-  // Matrouh governorate around El Alamein; catches swapped or mistyped coordinates.
-  latitude: z.coerce.number().min(30.3).max(31.4),
-  longitude: z.coerce.number().min(27.5).max(30),
 });
 
 const rejectBody = z.object({

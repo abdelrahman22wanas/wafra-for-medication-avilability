@@ -1,6 +1,8 @@
 import { Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { cairoDay } from '../../common/cairo.js';
 import type { ReportReason, StockStatus } from '../../generated/prisma/enums.js';
+import { OpeningHoursService } from '../opening-hours/opening-hours.service.js';
+import { AvailabilityAggregator } from '../stock/availability-aggregator.js';
 import { StockService } from '../stock/stock.service.js';
 import { FlagManager, isOpen } from './flag-manager.js';
 import { ReportRepository } from './report.repository.js';
@@ -27,31 +29,43 @@ export class ReportRecorder {
   }
 }
 
-const ORDER: Record<StockStatus, number> = { IN_STOCK: 0, LOW: 1, OUT: 2 };
-
 @Injectable()
 export class ReportInbox {
   constructor(
     private readonly reports: ReportRepository,
     private readonly stock: StockService,
     private readonly flags: FlagManager,
+    private readonly hours: OpeningHoursService,
   ) {}
 
-  /** What a patient sees for one medicine and can report. M4's ranked list can replace the simple order. */
+  /**
+   * What a patient sees for one medicine and can report, best first: pharmacies that have it, then the freshest and
+   * most reliable. Payment never plays a part.
+   * The browser sorts by distance itself, so a patient's position never reaches the server.
+   */
   async listRecords(productId: string) {
     const records = await this.stock.listForPatients(productId);
-    const flags = await this.flags.forRecords(records);
-    return records
-      .sort((a, b) => ORDER[a.status] - ORDER[b.status])
-      .map((r) => ({
-        stockRecordId: r.id,
-        pharmacyId: r.pharmacyId,
-        pharmacyName: r.pharmacy.name,
-        district: r.pharmacy.district,
-        status: r.status,
-        confirmedAt: r.confirmedAt,
-        needsCheck: flags.get(r.id)?.needsCheck ?? false,
-      }));
+    const [flags, open] = await Promise.all([this.flags.forRecords(records), this.hours.listOpenNow()]);
+    const shown = records.map((r) => ({
+      stockRecordId: r.id,
+      pharmacyId: r.pharmacyId,
+      productId: r.productId,
+      pharmacyName: r.pharmacy.name,
+      district: r.pharmacy.district,
+      address: r.pharmacy.address,
+      latitude: r.pharmacy.latitude,
+      longitude: r.pharmacy.longitude,
+      status: r.status,
+      confirmedAt: r.confirmedAt,
+      isOpenNow: open.includes(r.pharmacyId),
+      needsCheck: flags.get(r.id)?.needsCheck ?? false,
+      reliability: flags.get(r.id)?.reliability,
+    }));
+    const byPharmacy = new Map(shown.map((r) => [r.pharmacyId, r]));
+    return new AvailabilityAggregator().aggregate(shown).pharmacies.map(({ pharmacyId, freshness }) => {
+      const { reliability: _, productId: __, ...r } = byPharmacy.get(pharmacyId)!;
+      return { ...r, freshness };
+    });
   }
 
   /** Open reports of one pharmacy, with the medicine and its status now. */

@@ -4,9 +4,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PharmacyStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { DirectoryRepository } from './directory.repository.js';
+import { searchKey } from '../catalogue/search-key.js';
+import type { DirectoryRepository, ListedFilter, Move } from './directory.repository.js';
+
+const PAGE = 24;
 
 @Injectable()
 export class PrismaDirectoryRepository implements DirectoryRepository {
@@ -32,34 +36,58 @@ export class PrismaDirectoryRepository implements DirectoryRepository {
         status: true,
         createdAt: true,
         updatedAt: true,
+        owner: { select: { phone: true } },
+        decisions: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { decision: true, reason: true, createdAt: true, admin: { select: { name: true } } },
+        },
       },
     });
   }
 
-  async suspend(id: string) {
-    const pharmacy = await this.db.pharmacy.findUnique({ where: { id } });
-    if (!pharmacy) throw new NotFoundException('Pharmacy not found');
-    if (pharmacy.status !== PharmacyStatus.APPROVED) {
-      throw new ConflictException('Only approved pharmacies can be suspended');
-    }
+  suspend(id: string, adminId: string, reason: string) {
+    return this.move(id, { from: PharmacyStatus.APPROVED, to: PharmacyStatus.SUSPENDED }, adminId, reason, 'Only approved pharmacies can be suspended');
+  }
 
-    return this.db.pharmacy.update({
-      where: { id },
-      data: { status: PharmacyStatus.SUSPENDED },
+  reactivate(id: string, adminId: string) {
+    return this.move(id, { from: PharmacyStatus.SUSPENDED, to: PharmacyStatus.APPROVED }, adminId, null, 'Only suspended pharmacies can be reactivated');
+  }
+
+  /** Changes the status only while it is still `from`, and saves the decision with it (UC13). */
+  private move(id: string, { from, to }: Move, adminId: string, reason: string | null, conflict: string) {
+    return this.db.$transaction(async (tx) => {
+      const { count } = await tx.pharmacy.updateMany({ where: { id, status: from }, data: { status: to } });
+      if (!count) {
+        if (!(await tx.pharmacy.count({ where: { id } }))) throw new NotFoundException('Pharmacy not found');
+        throw new ConflictException({ code: 'WRONG_STATUS', message: conflict });
+      }
+      await tx.verificationDecision.create({ data: { pharmacyId: id, adminId, decision: to, reason } });
+      return { id, status: to };
     });
   }
 
-  async reactivate(id: string) {
-    const pharmacy = await this.db.pharmacy.findUnique({ where: { id } });
-    if (!pharmacy) throw new NotFoundException('Pharmacy not found');
-    if (pharmacy.status !== PharmacyStatus.SUSPENDED) {
-      throw new ConflictException('Only suspended pharmacies can be reactivated');
-    }
+  async findListed({ q, area, page }: ListedFilter) {
+    const where: Prisma.ListedPharmacyWhereInput = {
+      ...(area && { area: area === 'NONE' ? null : area }),
+      AND: searchKey(q ?? '').split(' ').filter(Boolean).map((word) => ({ searchText: { contains: word } })),
+    };
+    const [total, pharmacies] = await Promise.all([
+      this.db.listedPharmacy.count({ where }),
+      this.db.listedPharmacy.findMany({
+        where,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * PAGE,
+        take: PAGE,
+        select: { id: true, name: true, address: true, area: true, licenseNumber: true },
+      }),
+    ]);
+    return { total, pages: Math.ceil(total / PAGE), pharmacies };
+  }
 
-    return this.db.pharmacy.update({
-      where: { id },
-      data: { status: PharmacyStatus.APPROVED },
-    });
+  async countAreas() {
+    const rows = await this.db.listedPharmacy.groupBy({ by: ['area'], _count: { _all: true } });
+    return rows.map((r) => ({ area: r.area, count: r._count._all })).sort((a, b) => b.count - a.count);
   }
 
   async update(id: string, data: Record<string, unknown>) {

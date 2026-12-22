@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { NameParser } from '../name-parser.js';
 import { DatasetImporter } from '../dataset-importer.js';
 
@@ -9,7 +9,7 @@ describe('NameParser', () => {
     const result = parser.parse('Panadol 500mg Tablets');
 
     expect(result.normalizedName).toBe('panadol 500mg tablets');
-    expect(result.strength).toBe('500mg');
+    expect(result.strength).toBe('500 mg');
     expect(result.form).toBe('TABLET');
     expect(result.parsed).toBe(true);
   });

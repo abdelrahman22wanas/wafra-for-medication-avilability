@@ -1,49 +1,12 @@
-import type { CatalogueImportReport } from './dataset-importer.js';
+import { Injectable } from '@nestjs/common';
+import { ProductRepository } from './product.repository.js';
 
-export interface CatalogueQualityReport {
-  totalMedicines: number;
-  validMedicines: number;
-  flaggedMedicines: number;
-  qualityPercentage: number;
-  duplicateNames: string[];
-  flaggedRows: {
-    rowNumber: number;
-    name: string;
-    reason: string;
-  }[];
-}
-
+/** QualityReporter from PM2 S4: how complete the catalogue is. A medicine is complete with a strength, a form and an ingredient. */
+@Injectable()
 export class QualityReporter {
-  generate(report: CatalogueImportReport): CatalogueQualityReport {
-    const counts = new Map<string, number>();
+  constructor(private readonly products: ProductRepository) {}
 
-    for (const row of report.rows) {
-      const key = row.name.trim().toLowerCase();
-      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-
-    const duplicateNames = [...counts.entries()]
-      .filter(([, count]) => count > 1)
-      .map(([name]) => name);
-
-    const flaggedRows = report.rows
-      .filter((row) => row.status === 'FLAGGED')
-      .map((row) => ({
-        rowNumber: row.rowNumber,
-        name: row.name,
-        reason: row.error ?? 'Invalid medicine data',
-      }));
-
-    return {
-      totalMedicines: report.totalRows,
-      validMedicines: report.parsedCount,
-      flaggedMedicines: report.flaggedCount,
-      qualityPercentage:
-        report.totalRows === 0
-          ? 0
-          : Number(((report.parsedCount / report.totalRows) * 100).toFixed(2)),
-      duplicateNames,
-      flaggedRows,
-    };
+  report() {
+    return this.products.countGaps();
   }
 }

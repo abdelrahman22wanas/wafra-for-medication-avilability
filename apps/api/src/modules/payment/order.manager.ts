@@ -44,6 +44,12 @@ export class OrderManager {
     return this.withProducts(await this.orders.listForPatient(patientId));
   }
 
+  async receipt(patientId: string, id: string) {
+    const [order] = await this.withProducts(await this.orders.listForPatient(patientId, id));
+    if (!order) throw new NotFoundException({ code: 'ORDER_NOT_FOUND', message: 'Reservation not found.' });
+    return order;
+  }
+
   async listForPharmacy(pharmacyId: string) {
     return this.withProducts(await this.orders.listForPharmacy(pharmacyId));
   }

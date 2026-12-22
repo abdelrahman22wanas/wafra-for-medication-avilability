@@ -87,6 +87,10 @@ model Admin {
 
   sessions  Session[]
   decisions VerificationDecision[]
+
+  equivalenceOverrides EquivalenceOverride[]
+  catalogueChanges     CatalogueChange[]
+  importRuns           ImportRun[]
 }
 
 // ─── D2 PharmacyDB · owner M1 (create, approve), M3 (directory edits) ──────
@@ -132,6 +136,19 @@ model Pharmacy {
   orders       Order[]
 
   @@index([status])
+}
+
+/// The official list of licensed pharmacies in Matrouh, filled by prisma/import-pharmacies.ts.
+/// They have not joined Wafra, so nothing is known about their stock or opening hours.
+model ListedPharmacy {
+  id            String  @id
+  name          String
+  address       String
+  area          String? // null when the address does not name one
+  licenseNumber String
+  searchText    String // name and address, as searchKey writes them
+
+  @@index([area])
 }
 
 /// Audit trail of every approval decision (UC12).
@@ -240,9 +257,13 @@ model Product {
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @default(now()) @updatedAt
 
-  ingredients ProductIngredient[]
+  ingredients        ProductIngredient[]
+  changes            CatalogueChange[]
+  overridesAsProduct EquivalenceOverride[] @relation("OverrideProduct")
+  overridesAsTarget  EquivalenceOverride[] @relation("OverrideTarget")
 
   @@index([form, strength])
+  @@index([normalizedName])
 }
 
 model ActiveIngredient {
@@ -262,6 +283,64 @@ model ProductIngredient {
 
   @@id([productId, activeIngredientId])
   @@index([activeIngredientId])
+}
+
+enum EquivalenceOverrideAction {
+  CONFIRM
+  EXCLUDE
+}
+
+/// An admin's decision about two medicines. It holds in both directions, so the smaller id is always productId.
+model EquivalenceOverride {
+  id              String                    @id @default(cuid())
+  productId       String
+  targetProductId String
+  action          EquivalenceOverrideAction
+  reason          String?
+  adminId         String
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  product       Product @relation("OverrideProduct", fields: [productId], references: [id], onDelete: Cascade)
+  targetProduct Product @relation("OverrideTarget", fields: [targetProductId], references: [id], onDelete: Cascade)
+  admin         Admin   @relation(fields: [adminId], references: [id])
+
+  @@unique([productId, targetProductId])
+  @@index([targetProductId])
+  @@index([updatedAt])
+}
+
+/// Audit trail of what admins change in the catalogue (UC16).
+model CatalogueChange {
+  id        String   @id @default(cuid())
+  productId String
+  adminId   String
+  action    String // IMPORTED, IMPORT_UPDATED, PRESCRIPTION, EQUIVALENCE_CONFIRMED, EQUIVALENCE_EXCLUDED
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  admin   Admin   @relation(fields: [adminId], references: [id])
+
+  @@index([productId, createdAt])
+}
+
+model ImportRun {
+  id        String   @id @default(cuid())
+  fileName  String
+  adminId   String
+  totalRows Int
+  created   Int
+  updated   Int
+  unchanged Int
+  skipped   Int
+  flagged   Int // saved, but the strength or the form is missing
+  createdAt DateTime @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id])
+
+  @@index([createdAt])
 }
 
 // ─── D4 SearchDB · owner M2 ─────────────────────────────────────────────────

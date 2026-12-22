@@ -1,23 +1,15 @@
-export interface PrescriptionMedicine {
-  medicineName: string;
-  requiresPrescription: boolean | null;
-}
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ProductRepository } from './product.repository.js';
 
+/** PrescriptionManager from PM2 S4: a person sets this from an official source. null means "not known", never "no". */
+@Injectable()
 export class PrescriptionManager {
-  generateReport(medicines: PrescriptionMedicine[]) {
-    return {
-      totalMedicines: medicines.length,
-      prescriptionRequired: medicines.filter(
-        (medicine) => medicine.requiresPrescription === true,
-      ),
-      noPrescriptionRequired: medicines.filter(
-        (medicine) => medicine.requiresPrescription === false,
-      ),
-      needsReview: medicines.filter(
-        (medicine) => medicine.requiresPrescription === null,
-      ),
-      reviewMessage:
-        'Prescription status must be verified against an authoritative source.',
-    };
+  constructor(private readonly products: ProductRepository) {}
+
+  async update(id: string, requiresPrescription: boolean | null, adminId: string) {
+    if (!(await this.products.setPrescription(id, requiresPrescription, adminId))) {
+      throw new NotFoundException({ code: 'NO_SUCH_MEDICINE', message: 'Medicine not found.' });
+    }
+    return { ok: true };
   }
 }

@@ -1,3 +1,4 @@
+import type { OpeningHoursService } from '../opening-hours/opening-hours.service.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StockService } from '../stock/stock.service.js';
 import { FlagManager } from './flag-manager.js';
@@ -39,7 +40,7 @@ describe('ReportInbox.resolve', () => {
   const resolveWith = async (reason: string, status?: 'OUT') => {
     const stock = { confirm: vi.fn(), setStatus: vi.fn() };
     const reports = { findActive: async () => ({ productId: 'p1', reason }), resolve: vi.fn() };
-    await new ReportInbox(reports as unknown as ReportRepository, stock as unknown as StockService, {} as FlagManager).resolve('r1', 'ph1', 'u1', status);
+    await new ReportInbox(reports as unknown as ReportRepository, stock as unknown as StockService, {} as FlagManager, {} as OpeningHoursService).resolve('r1', 'ph1', 'u1', status);
     expect(reports.resolve).toHaveBeenCalledWith('r1', 'ph1');
     return [stock.confirm.mock.calls.length, stock.setStatus.mock.calls.length];
   };

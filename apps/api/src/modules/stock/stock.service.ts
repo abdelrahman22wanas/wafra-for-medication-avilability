@@ -57,6 +57,11 @@ export class StockService implements StockReader {
     return this.repo.listApprovedWithPharmacy(productId);
   }
 
+  /** What one pharmacy lists, for its page (S7). */
+  listForPharmacy(pharmacyId: string) {
+    return this.repo.listForPharmacy(pharmacyId);
+  }
+
   /** How many medicines each pharmacy has in stock. */
   countInStock(pharmacyIds: string[]) {
     return this.repo.countInStock(pharmacyIds);
