@@ -1,5 +1,5 @@
 /**
- * Seed data for D1 and D2 (owner M1). Safe to run again: everything is upserted by fixed id.
+ * Seed data for D1 and D2 (owner M1) and D5 (owner M5). Safe to run again: everything is upserted by fixed id.
  * Run: pnpm --filter api db:seed
  *
  * Dev accounts (also usable with the `x-dev-user` header when DEV_AUTH=true):
@@ -119,7 +119,44 @@ async function main() {
     }
   }
 
+  await seedStockAndHours();
+
   console.log('Seeded: 1 admin, 3 patients, 15 pharmacies (12 approved, 2 pending, 1 suspended).');
+}
+
+/** D5 (owner M5). Medicines are the two samples in stock/catalogue.port.ts until M3's catalogue is merged. */
+async function seedStockAndHours() {
+  const HOUR = 60 * 60 * 1000;
+  const statuses = ['IN_STOCK', 'LOW', 'OUT'] as const;
+  const approved = PHARMACIES.flatMap((p, i) => (p[5] === 'APPROVED' ? [String(i + 1).padStart(2, '0')] : []));
+
+  for (const [i, n] of approved.entries()) {
+    const pharmacyId = `seed-pharmacy-${n}`;
+    for (const [j, productId] of ['p1', 'p2'].entries()) {
+      await db.stockRecord.upsert({
+        where: { pharmacyId_productId: { pharmacyId, productId } },
+        create: {
+          pharmacyId,
+          productId,
+          status: statuses[(i + j) % 3],
+          // Every fourth pharmacy has not confirmed for more than a day.
+          confirmedAt: new Date(Date.now() - (i % 4 === 3 ? 30 : i + 1) * HOUR),
+          updatedById: `seed-pharmacist-${n}`,
+        },
+        update: {},
+      });
+    }
+    // Pharmacy 02 is open overnight, 03 has duty hours on Friday, the rest open 09:00 to 23:00.
+    for (let weekday = 0; weekday < 7; weekday++) {
+      const id = `seed-hours-${n}-${weekday}`;
+      const [opensAt, closesAt] = n === '02' ? ['18:00', '06:00'] : ['09:00', '23:00'];
+      await db.openingHours.upsert({
+        where: { id },
+        create: { id, pharmacyId, weekday, opensAt, closesAt, isDuty: n === '03' && weekday === 5 },
+        update: {},
+      });
+    }
+  }
 }
 
 await main().finally(() => db.$disconnect());

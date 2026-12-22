@@ -29,6 +29,10 @@ export class PharmacyRepository {
     return p?.status ?? null;
   }
 
+  findLocation(id: string) {
+    return this.db.pharmacy.findUnique({ where: { id }, select: { name: true, latitude: true, longitude: true } });
+  }
+
   findByOwner(ownerId: string) {
     return this.db.pharmacy.findUnique({ where: { ownerId }, select: pharmacyFields });
   }

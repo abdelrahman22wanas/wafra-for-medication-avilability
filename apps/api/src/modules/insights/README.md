@@ -1,7 +1,6 @@
-# S12 Shortage Insights
+# S12 Shortage insights (M6)
 
-**Owner:** M6 Fatma Wahby
+- `GET /api/admin/insights?district=&from=&to=`: Low and Out records now, by district; changes to Low or Out and reports, by day (or month for long periods); reports by reason. Counts only.
+- `GET /api/admin/insights/export.csv`: one row for each month and district, with no patient data.
 
-Components (from PM2 Level 2 and Level 3): InsightsController, Aggregator, DashboardProvider, MonthlyExporter.
-
-Tasks: see section 7 of `docs/WAFRA-Bonus-Team-Plan.pdf`.
+Dates are whole days in Cairo; without dates it shows the last 30 days.

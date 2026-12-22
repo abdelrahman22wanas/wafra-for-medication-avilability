@@ -1,7 +1,5 @@
-# S10 Saved Items
+# S10 Saved items (M6)
 
-**Owner:** M6 Fatma Wahby
-
-Components (from PM2 Level 2 and Level 3): SavedItemController, SavedItemManager, SavedRepository.
-
-Tasks: see section 7 of `docs/WAFRA-Bonus-Team-Plan.pdf`.
+- `GET /api/saved`: the patient's saved medicines and pharmacies with their availability now.
+- `POST` and `DELETE /api/saved/medicines` and `/api/saved/pharmacies` `{ id }`: only real medicines and approved pharmacies, each saved once.
+- `SaveButton` is the heart other screens can use.
