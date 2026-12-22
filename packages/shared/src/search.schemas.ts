@@ -33,7 +33,7 @@ export interface MedicineSummary {
   form: string | null;
   packSize: string | null;
   activeIngredients: string[];
-  prescriptionRequired: boolean;
+  prescriptionRequired: boolean | null; // null = not known, never show it as "no"
 }
 
 export interface SearchResultItem extends MedicineSummary {

@@ -8,8 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { SEARCH_DB, SearchRepository } from './search.repository.js';
 import { SuggestionEngine } from './suggestion-engine.js';
 
-// CATALOGUE_READER (M3's CatalogueService) and STOCK_READER (M5's StockService)
-// are provided by their modules; see stubs/ until they are merged.
+// CATALOGUE_READER comes from CatalogueModule; STOCK_READER is still a stand-in, see stubs/.
 @Module({
   controllers: [SearchController],
   providers: [SearchEngine, SuggestionEngine, BarcodeResolver, HistoryManager, SearchRepository, CatalogueCommon, { provide: SEARCH_DB, useExisting: PrismaService }],

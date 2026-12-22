@@ -18,7 +18,7 @@ run('S9 + S10 + S12 flow (e2e)', () => {
   const deviceId = `e2e-device-${Date.now()}`;
   const pharmacist = as('seed-pharmacist-12');
   const patient = as('seed-patient-1');
-  const records = async () => (await http().get('/api/reports/records?productId=p1').set(patient).expect(200)).body as { stockRecordId: string; pharmacyId: string; status: string; needsCheck: boolean }[];
+  const records = async () => (await http().get('/api/reports/records?productId=egd-24475').set(patient).expect(200)).body as { stockRecordId: string; pharmacyId: string; status: string; needsCheck: boolean }[];
   const own = async () => (await records()).find((r) => r.pharmacyId === 'seed-pharmacy-12')!;
 
   beforeAll(async () => {
@@ -33,7 +33,7 @@ run('S9 + S10 + S12 flow (e2e)', () => {
   });
 
   it('flags the record without changing its status, and clears the flag when the pharmacist answers', async () => {
-    await http().put('/api/stock/p1').set(pharmacist).send({ status: 'IN_STOCK' }).expect(200);
+    await http().put('/api/stock/egd-24475').set(pharmacist).send({ status: 'IN_STOCK' }).expect(200);
     const { stockRecordId } = await own();
     const send = (data: object, device = deviceId) => http().post('/api/reports').set(patient).set('x-device-id', device).send(data);
     const { body: saved } = await send({ stockRecordId, reason: 'NOT_THERE', note: 'Shelf was empty' }).expect(201);
@@ -43,7 +43,7 @@ run('S9 + S10 + S12 flow (e2e)', () => {
     expect(await own()).toMatchObject({ status: 'IN_STOCK', needsCheck: true });
 
     const inbox = await http().get('/api/pharmacy/reports').set(pharmacist).expect(200);
-    expect(inbox.body.find((r: { id: string }) => r.id === saved.id)).toMatchObject({ product: { tradeName: 'Panadol' }, status: 'IN_STOCK' });
+    expect(inbox.body.find((r: { id: string }) => r.id === saved.id)).toMatchObject({ product: { tradeName: 'Panadol Advance 500 mg 48 Tablets' }, status: 'IN_STOCK' });
     expect(inbox.text).not.toContain(deviceId);
 
     await http().post(`/api/pharmacy/reports/${saved.id}/resolve`).set(as('seed-pharmacist-01')).send({ status: 'OUT' }).expect(404);
@@ -53,7 +53,7 @@ run('S9 + S10 + S12 flow (e2e)', () => {
     // A normal stock update clears the flag too.
     await send({ stockRecordId, reason: 'WRONG_ITEM' }, `${deviceId}-b`).expect(201);
     expect((await own()).needsCheck).toBe(true);
-    await http().post('/api/stock/p1/confirm').set(pharmacist).expect(201);
+    await http().post('/api/stock/egd-24475/confirm').set(pharmacist).expect(201);
     expect((await own()).needsCheck).toBe(false);
     expect((await http().get('/api/pharmacy/reports').set(pharmacist).expect(200)).body).toEqual([]);
   });
@@ -73,14 +73,14 @@ run('S9 + S10 + S12 flow (e2e)', () => {
 
   it('saves real medicines and approved pharmacies once, with their availability', async () => {
     await http().post('/api/saved/medicines').set(patient).send({ id: 'made-up' }).expect(404);
-    await http().post('/api/saved/medicines').set(patient).send({ id: 'p1' }).expect(201);
+    await http().post('/api/saved/medicines').set(patient).send({ id: 'egd-24475' }).expect(201);
     await http().post('/api/saved/pharmacies').set(patient).send({ id: 'seed-pharmacy-07' }).expect(404);
     for (let i = 0; i < 2; i++) await http().post('/api/saved/pharmacies').set(patient).send({ id: 'seed-pharmacy-12' }).expect(201);
     const { body } = await http().get('/api/saved').set(patient).expect(200);
-    expect(body.medicines.find((m: { productId: string }) => m.productId === 'p1')).toMatchObject({ product: { tradeName: 'Panadol' } });
+    expect(body.medicines.find((m: { productId: string }) => m.productId === 'egd-24475')).toMatchObject({ product: { tradeName: 'Panadol Advance 500 mg 48 Tablets' } });
     expect(body.medicines[0].inStock).toBeGreaterThan(0);
     expect(body.pharmacies.filter((p: { pharmacyId: string }) => p.pharmacyId === 'seed-pharmacy-12')).toHaveLength(1);
     await http().delete('/api/saved/pharmacies').set(patient).send({ id: 'seed-pharmacy-12' }).expect(200);
-    await http().delete('/api/saved/medicines').set(patient).send({ id: 'p1' }).expect(200);
+    await http().delete('/api/saved/medicines').set(patient).send({ id: 'egd-24475' }).expect(200);
   });
 });

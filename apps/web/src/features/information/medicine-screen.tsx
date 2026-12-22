@@ -26,12 +26,13 @@ export function MedicineScreen({ id }: { id: string }) {
     queryFn: () => api<MedicineDetails>(`/medicines/${encodeURIComponent(id)}`),
   });
 
-  const facts: [string, string | null | undefined][] = m
+  const facts: [string, string | null | undefined | false][] = m
     ? [
         [t("strength"), m.strength],
-        [t("form"), m.form],
+        [t("form"), m.form && t(`forms.${m.form}`)],
         [t("packSize"), m.packSize],
         [t("ingredients"), m.activeIngredients.join(", ")],
+        [t("prescription"), m.prescriptionRequired === null && t("askPharmacist")],
         [t("barcode"), m.barcode],
         [
           t("referencePrice"),

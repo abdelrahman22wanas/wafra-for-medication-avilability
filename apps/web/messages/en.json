@@ -320,7 +320,25 @@
     "priceNotice": "This price is a reference only. The pharmacy sets the final price.",
     "prescriptionRequired": "This medicine needs a prescription.",
     "follow": "Alert me when it is in stock",
-    "title": "Medicine"
+    "title": "Medicine",
+    "prescription": "Prescription",
+    "askPharmacist": "Ask the pharmacist",
+    "forms": {
+      "TABLET": "Tablet",
+      "CAPSULE": "Capsule",
+      "SYRUP": "Syrup",
+      "SUSPENSION": "Suspension",
+      "INJECTION": "Injection",
+      "CREAM": "Cream",
+      "OINTMENT": "Ointment",
+      "DROPS": "Drops",
+      "GEL": "Gel",
+      "SPRAY": "Spray",
+      "SACHET": "Sachet",
+      "SUPPOSITORY": "Suppository",
+      "INHALER": "Inhaler",
+      "OTHER": "Other"
+    }
   },
   "hours": {
     "title": "Opening hours",
@@ -366,7 +384,8 @@
     "forPharmacies": "For pharmacies",
     "signIn": "Sign in",
     "searchLabel": "Search for a medicine",
-    "advice": "Wafra shows which pharmacy has a medicine. For advice about treatment, ask a doctor or pharmacist."
+    "advice": "Wafra shows which pharmacy has a medicine. For advice about treatment, ask a doctor or pharmacist.",
+    "data": "Medicine names and prices: <link>Egyptian Drug Database</link> by Mahmoud Mohamed, <license>CC BY 4.0</license>, adapted by Wafra."
   },
   "places": {
     "label": "Areas Wafra covers",

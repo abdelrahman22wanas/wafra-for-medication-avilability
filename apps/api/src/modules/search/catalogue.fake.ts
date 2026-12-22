@@ -1,0 +1,18 @@
+import { Global, Module } from '@nestjs/common';
+import { CATALOGUE_READER, type CatalogueReader, type MedicineSummary } from '@wafra/shared';
+
+/** One medicine, for tests that run without a database. */
+const panadol: MedicineSummary = {
+  id: 'p1', nameAr: 'بنادول', nameEn: 'Panadol', strength: '500 mg', form: 'TABLET', packSize: '24',
+  activeIngredients: ['paracetamol'], prescriptionRequired: null,
+};
+const catalogue: CatalogueReader = {
+  queryIndex: async (q) => (q === panadol.nameAr ? [panadol] : []),
+  getProduct: async (id) => (id === panadol.id ? { ...panadol, barcode: null, priceAmountPiastres: 4500 } : null),
+  findByBarcode: async () => null,
+  listCommon: async () => [panadol],
+};
+
+@Global()
+@Module({ providers: [{ provide: CATALOGUE_READER, useValue: catalogue }], exports: [CATALOGUE_READER] })
+export class FakeCatalogueModule {}

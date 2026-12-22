@@ -42,7 +42,7 @@ Requirements: Node.js 24+, pnpm 10+, a PostgreSQL database (Docker works: `docke
 pnpm install
 cp .env.example .env     # DATABASE_URL, JWT_SECRET, DEV_AUTH=true for local work
 pnpm db:migrate          # create the tables
-pnpm db:seed             # 1 admin, 3 patients, 15 pharmacies in El Alamein
+pnpm db:seed             # 27,617 medicines, 1 admin, 3 patients, 15 pharmacies in El Alamein
 pnpm dev:api             # http://localhost:4000/api, Swagger at /api/docs
 pnpm dev:web             # http://localhost:3000 (forwards /api to the API)
 ```

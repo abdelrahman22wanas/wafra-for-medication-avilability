@@ -1,5 +1,5 @@
 /**
- * Seed data for D1 and D2 (owner M1) and D5 (owner M5). Safe to run again: everything is upserted by fixed id.
+ * Seed data for D1 and D2 (owner M1), D3 (owner M3) and D5 (owner M5). Safe to run again: everything is upserted by fixed id.
  * Run: pnpm --filter api db:seed
  *
  * Dev accounts (also usable with the `x-dev-user` header when DEV_AUTH=true):
@@ -13,7 +13,9 @@ import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import type { PharmacyStatus } from '../src/generated/prisma/enums.js';
+import { COMMON_MEDICINES } from '../src/modules/catalogue/common-medicines.js';
 import { hashPassword } from '../src/modules/account/password.js';
+import { importMedicines } from './import-medicines.js';
 
 const rootEnv = resolve(process.cwd(), '../../.env');
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
@@ -119,12 +121,26 @@ async function main() {
     }
   }
 
+  const medicines = await importMedicines(db);
+  await replaceSampleMedicines();
   await seedStockAndHours();
 
-  console.log('Seeded: 1 admin, 3 patients, 15 pharmacies (12 approved, 2 pending, 1 suspended).');
+  console.log(`Seeded: ${medicines} medicines, 1 admin, 3 patients, 15 pharmacies (12 approved, 2 pending, 1 suspended).`);
 }
 
-/** D5 (owner M5). Medicines are the two samples in stock/catalogue.port.ts until M3's catalogue is merged. */
+/** Older databases hold the two sample medicines, p1 and p2. Point their rows at the real ones. */
+async function replaceSampleMedicines() {
+  for (const [old, productId] of [['p1', COMMON_MEDICINES[0]], ['p2', COMMON_MEDICINES[1]]]) {
+    const change = { where: { productId: old }, data: { productId } };
+    if (!(await db.stockRecord.count({ where: { productId: old } }))) continue;
+    await db.$transaction([
+      db.stockRecord.updateMany(change), db.stockAudit.updateMany(change), db.report.updateMany(change), db.savedMedicine.updateMany(change),
+      db.restockAlert.updateMany(change), db.notification.updateMany(change), db.barcodeLink.updateMany(change),
+    ]);
+  }
+}
+
+/** D5 (owner M5). The stock is made up; the medicines are real. */
 async function seedStockAndHours() {
   const HOUR = 60 * 60 * 1000;
   const statuses = ['IN_STOCK', 'LOW', 'OUT'] as const;
@@ -132,7 +148,7 @@ async function seedStockAndHours() {
 
   for (const [i, n] of approved.entries()) {
     const pharmacyId = `seed-pharmacy-${n}`;
-    for (const [j, productId] of ['p1', 'p2'].entries()) {
+    for (const [j, productId] of COMMON_MEDICINES.entries()) {
       await db.stockRecord.upsert({
         where: { pharmacyId_productId: { pharmacyId, productId } },
         create: {
