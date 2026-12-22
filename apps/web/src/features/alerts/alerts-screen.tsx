@@ -68,61 +68,68 @@ export function AlertsScreen({ follow }: { follow?: string }) {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} />
-      <div className="flex flex-col gap-4 px-4">
+      <div className="flex flex-col gap-4 px-4 md:px-0">
         {follow && alerts.data && !following && <FollowCard productId={follow} />}
         {failed && <Notice type="error">{errorText(failed)}</Notice>}
 
-        <h2 className="font-semibold">{t("followed")}</h2>
-        {alerts.isLoading ? (
-          <Loading text={tc("loading")} />
-        ) : alerts.isError ? (
-          <Notice type="error">
-            {errorText(alerts.error)}{" "}
-            <button className="underline" onClick={() => alerts.refetch()}>
-              {tc("retry")}
-            </button>
-          </Notice>
-        ) : alerts.data?.length ? (
-          alerts.data.map((a) => (
-            <Card key={a.id} className="flex flex-col gap-2">
-              <p className="font-semibold">{nameOf(a.product, a.productId)}</p>
-              <div className="flex items-center justify-between gap-2">
-                <RadiusSelect
-                  value={edit.isPending && edit.variables.id === a.id ? edit.variables.radiusKm : a.radiusKm}
-                  onChange={(radiusKm) => edit.mutate({ id: a.id, radiusKm })}
-                />
-                <Button size="md" variant="ghost" loading={remove.isPending && remove.variables === a.id} onClick={() => remove.mutate(a.id)}>
-                  {t("unfollow")}
-                </Button>
-              </div>
-            </Card>
-          ))
-        ) : (
-          <Card>
-            <p className="py-5 text-center text-sm text-text-2">{t("empty")}</p>
-          </Card>
-        )}
-
-        <h2 className="font-semibold">{t("news")}</h2>
-        {news.isLoading ? (
-          <Loading text={tc("loading")} />
-        ) : news.isError ? (
-          <Notice type="error">
-            {errorText(news.error)}{" "}
-            <button className="underline" onClick={() => news.refetch()}>
-              {tc("retry")}
-            </button>
-          </Notice>
-        ) : news.data?.length ? (
-          news.data.map((n) => (
-            <Card key={n.id}>
-              <p>{t("backInStock", { medicine: nameOf(n.product, n.productId), pharmacy: n.pharmacyName ?? "" })}</p>
-              <p className="text-xs text-text-2">{format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}</p>
-            </Card>
-          ))
-        ) : (
-          <p className="text-sm text-text-2">{t("noNews")}</p>
-        )}
+        <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
+          <section className="flex flex-col gap-3">
+            <h2 className="font-semibold md:text-xl">{t("followed")}</h2>
+            {alerts.isLoading ? (
+              <Loading text={tc("loading")} />
+            ) : alerts.isError ? (
+              <Notice type="error">
+                {errorText(alerts.error)}{" "}
+                <button className="underline" onClick={() => alerts.refetch()}>
+                  {tc("retry")}
+                </button>
+              </Notice>
+            ) : alerts.data?.length ? (
+              alerts.data.map((a) => (
+                <Card key={a.id} className="flex flex-col gap-2">
+                  <p className="font-semibold">{nameOf(a.product, a.productId)}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <RadiusSelect
+                      value={edit.isPending && edit.variables.id === a.id ? edit.variables.radiusKm : a.radiusKm}
+                      onChange={(radiusKm) => edit.mutate({ id: a.id, radiusKm })}
+                    />
+                    <Button size="md" variant="ghost" loading={remove.isPending && remove.variables === a.id} onClick={() => remove.mutate(a.id)}>
+                      {t("unfollow")}
+                    </Button>
+                  </div>
+                </Card>
+              ))
+            ) : (
+              <Card>
+                <p className="py-5 text-center text-sm text-text-2">{t("empty")}</p>
+              </Card>
+            )}
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="font-semibold md:text-xl">{t("news")}</h2>
+            {news.isLoading ? (
+              <Loading text={tc("loading")} />
+            ) : news.isError ? (
+              <Notice type="error">
+                {errorText(news.error)}{" "}
+                <button className="underline" onClick={() => news.refetch()}>
+                  {tc("retry")}
+                </button>
+              </Notice>
+            ) : news.data?.length ? (
+              news.data.map((n) => (
+                <Card key={n.id}>
+                  <p>{t("backInStock", { medicine: nameOf(n.product, n.productId), pharmacy: n.pharmacyName ?? "" })}</p>
+                  <p className="text-xs text-text-2">
+                    {format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" })}
+                  </p>
+                </Card>
+              ))
+            ) : (
+              <p className="text-sm text-text-2">{t("noNews")}</p>
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );
@@ -172,7 +179,7 @@ function FollowCard({ productId }: { productId: string }) {
   if (product.isError) return <Notice type="error">{errorText(product.error)}</Notice>;
   if (!product.data) return null;
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-3 md:max-w-xl">
       <p className="font-semibold">{t("followQuestion", { medicine: nameOf(product.data) })}</p>
       <p className="text-sm text-text-2">{t("locationHint")}</p>
       <RadiusSelect value={radiusKm} onChange={setRadiusKm} />

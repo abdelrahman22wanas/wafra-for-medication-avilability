@@ -90,7 +90,8 @@ export function VerifyForm() {
       if (me?.kind === "user") await applyPreferences(me.preferences);
       const as = params.get("as");
       const next = params.get("next");
-      router.replace(res.needsRole ? `/role${as ? `?as=${as}` : ""}` : (next ?? homeFor(res.user.role)));
+      const inside = next && /^\/(?![/\\])/.test(next) ? next : null; // never leave this site
+      router.replace(res.needsRole ? `/role${as ? `?as=${as}` : ""}` : (inside ?? homeFor(res.user.role)));
       router.refresh();
     } catch (err) {
       const e = err instanceof ApiError ? err : null;
@@ -127,8 +128,8 @@ export function VerifyForm() {
     : null;
 
   return (
-    <div className="flex flex-1 flex-col px-5">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <div className="flex flex-1 flex-col">
+      <h1 className="text-3xl font-semibold">{t("title")}</h1>
       <p className="mt-2 text-[15px] text-text-2">
         {t.rich("sentTo", {
           phone,

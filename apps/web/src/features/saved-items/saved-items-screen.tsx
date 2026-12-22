@@ -39,8 +39,8 @@ export function SavedItemsScreen() {
   return (
     <main className="flex flex-col gap-4 pb-4">
       <TopBar title={t("title")} />
-      <div className="flex flex-col gap-4 px-4">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1">
+      <div className="flex flex-col gap-4 px-4 md:px-0">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-sunken p-1 md:w-96">
           {(["medicines", "pharmacies"] as const).map((kind) => (
             <button
               key={kind}
@@ -72,36 +72,38 @@ export function SavedItemsScreen() {
             <p className="py-5 text-center text-sm text-text-2">{t(tab === "medicines" ? "emptyMedicines" : "emptyPharmacies")}</p>
           </Card>
         )}
-        {rows?.map((r) => (
-          <Card key={r.id} className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-col items-start gap-1.5">
-              {r.href ? (
-                <Link href={r.href} className="font-semibold text-primary underline-offset-2 hover:underline">
-                  <bdi>{r.name}</bdi>
-                </Link>
-              ) : (
-                <p className="font-semibold">
-                  <bdi>{r.name}</bdi>
-                </p>
-              )}
-              {r.detail && (
-                <p className="text-sm text-text-2">
-                  <bdi>{r.detail}</bdi>
-                </p>
-              )}
-              <StatusChip tone={r.tone}>{r.status}</StatusChip>
-            </div>
-            <Button
-              variant="ghost"
-              size="md"
-              aria-label={t("removeItem", { name: r.name })}
-              loading={change.isPending && change.variables.id === r.id}
-              onClick={() => change.mutate({ kind: tab, id: r.id, save: false })}
-            >
-              {t("remove")}
-            </Button>
-          </Card>
-        ))}
+        <div className="grid gap-3 md:grid-cols-2">
+          {rows?.map((r) => (
+            <Card key={r.id} className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-col items-start gap-1.5">
+                {r.href ? (
+                  <Link href={r.href} className="font-semibold text-primary underline-offset-2 hover:underline">
+                    <bdi>{r.name}</bdi>
+                  </Link>
+                ) : (
+                  <p className="font-semibold">
+                    <bdi>{r.name}</bdi>
+                  </p>
+                )}
+                {r.detail && (
+                  <p className="text-sm text-text-2">
+                    <bdi>{r.detail}</bdi>
+                  </p>
+                )}
+                <StatusChip tone={r.tone}>{r.status}</StatusChip>
+              </div>
+              <Button
+                variant="ghost"
+                size="md"
+                aria-label={t("removeItem", { name: r.name })}
+                loading={change.isPending && change.variables.id === r.id}
+                onClick={() => change.mutate({ kind: tab, id: r.id, save: false })}
+              >
+                {t("remove")}
+              </Button>
+            </Card>
+          ))}
+        </div>
       </div>
     </main>
   );

@@ -1,20 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { TopBar } from "@/components/ui";
+import { AuthFrame } from "@/components/site/auth-frame";
 import { VerifyForm } from "@/features/account/verify-form";
 
 export async function generateMetadata() {
   return { title: (await getTranslations("verify"))("title") };
 }
 
-export default async function VerifyPage() {
-  const tc = await getTranslations("common");
+export default function VerifyPage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col pb-8">
-      <TopBar title="" back="/login" backLabel={tc("back")} />
+    <AuthFrame>
       <Suspense>
         <VerifyForm />
       </Suspense>
-    </main>
+    </AuthFrame>
   );
 }

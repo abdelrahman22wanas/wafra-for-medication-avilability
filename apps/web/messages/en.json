@@ -31,14 +31,21 @@
     "portal": "Health authority portal"
   },
   "landing": {
-    "headline": "Find the pharmacy that has your medicine, in seconds.",
-    "body": "Live stock from approved pharmacies in El Alamein, ranked by how recently they confirmed it. Never by payment.",
-    "statPharmacies": "pharmacies",
-    "statMedicines": "medicines",
-    "statSearch": "search",
-    "findMedicine": "Find a medicine",
-    "runPharmacy": "I run a pharmacy",
-    "authorityPortal": "Health authority portal"
+    "headline": "Find the pharmacy that has your medicine",
+    "body": "Search once and see which pharmacies around El Alamein have it, and when each one last confirmed it.",
+    "searchLabel": "Medicine name, in Arabic or English",
+    "findMedicine": "Find medicine",
+    "searchNote": "Free to use. You sign in with your mobile number to see the results.",
+    "howTitle": "You know before you go",
+    "confirmedTitle": "Pharmacies report their own stock",
+    "confirmedBody": "Each pharmacy marks a medicine as in stock, low or out, and you see the time it was confirmed.",
+    "rankedTitle": "Payment never changes the order",
+    "rankedBody": "Pharmacies that have the medicine come first, then the most recent confirmation. No pharmacy can pay to move up.",
+    "correctedTitle": "Patients keep it accurate",
+    "correctedBody": "If the shelf is empty when you arrive, report it. The pharmacy gets asked to check, and others see that the record needs checking.",
+    "pharmacyTitle": "Do you run a pharmacy?",
+    "pharmacyBody": "Register with your license. Once the health authority approves it, patients can see what you have in stock.",
+    "runPharmacy": "Register your pharmacy"
   },
   "login": {
     "title": "Sign in with your mobile number",
@@ -88,7 +95,7 @@
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "Same as phone",
+    "themeSystem": "Same as device",
     "about": "About your data",
     "privacy": "Privacy policy",
     "location": "Why we ask for location",
@@ -289,7 +296,8 @@
     "typeToSearch": "Type a medicine name to search.",
     "noCommon": "No medicines to show yet.",
     "removeNamed": "Remove {query}",
-    "tipFilters": "Turn off the filters."
+    "tipFilters": "Turn off the filters.",
+    "submit": "Search"
   },
   "scan": {
     "title": "Scan barcode",
@@ -351,5 +359,22 @@
     "unfollow": "Stop following",
     "followQuestion": "Tell you when {medicine} is in stock nearby?",
     "locationHint": "We use your position to find pharmacies near you. If you do not share it, we use the center of El Alamein."
+  },
+  "site": {
+    "menu": "Main menu",
+    "how": "How it works",
+    "forPharmacies": "For pharmacies",
+    "signIn": "Sign in",
+    "searchLabel": "Search for a medicine",
+    "advice": "Wafra shows which pharmacy has a medicine. For advice about treatment, ask a doctor or pharmacist."
+  },
+  "places": {
+    "label": "Areas Wafra covers",
+    "sea": "Mediterranean Sea",
+    "sidi": "Sidi Abdel Rahman",
+    "ghazala": "Ghazala Bay",
+    "alamein": "El Alamein",
+    "newAlamein": "New Alamein",
+    "marina": "Marina"
   }
 }

@@ -12,7 +12,7 @@ export function proxy(req: NextRequest) {
   // for example when saving the language right after sign-in, while still on /verify.
   if (req.headers.has("next-action")) return NextResponse.next();
 
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
   const claims = readClaims(req.cookies.get(SESSION_COOKIE)?.value);
   const go = (to: string) => NextResponse.redirect(new URL(to, req.url));
 
@@ -25,7 +25,7 @@ export function proxy(req: NextRequest) {
 
   const area = pathname.startsWith("/pharmacy") ? "PHARMACIST" : pathname.startsWith("/app") ? "PATIENT" : null;
   if (area) {
-    if (!claims) return go(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!claims) return go(`/login?next=${encodeURIComponent(pathname + search)}`);
     if (claims.role === null) return go("/role");
     if (claims.role !== area) return go(homeFor(claims.role));
     return NextResponse.next();

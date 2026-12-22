@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { PublicHeader } from "@/components/site/site-header";
 import { TopBar } from "@/components/ui";
 import { RegisterForm, type RegisterDefaults } from "@/features/verification/register-form";
 import { serverApi } from "@/lib/server";
@@ -25,15 +26,18 @@ export default async function RegisterPharmacy() {
   const rejected = s.status === "REJECTED";
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md pb-10">
-      <TopBar title={t("title")} back={rejected ? "/pharmacy/pending" : "/role"} backLabel={tc("back")} />
-      <div className="px-4">
-        <p className="mb-5 text-sm text-text-2">{t("body")}</p>
-        <RegisterForm
-          defaults={rejected && s.pharmacy ? s.pharmacy : undefined}
-          rejectedReason={rejected ? (s.lastDecision?.reason ?? undefined) : undefined}
-        />
-      </div>
-    </main>
+    <>
+      <PublicHeader />
+      <main className="mx-auto max-w-2xl pb-16 md:px-8 md:pt-10">
+        <TopBar title={t("title")} back={rejected ? "/pharmacy/pending" : "/role"} backLabel={tc("back")} />
+        <div className="px-4 md:px-0">
+          <p className="mb-5 text-sm text-text-2">{t("body")}</p>
+          <RegisterForm
+            defaults={rejected && s.pharmacy ? s.pharmacy : undefined}
+            rejectedReason={rejected ? (s.lastDecision?.reason ?? undefined) : undefined}
+          />
+        </div>
+      </main>
+    </>
   );
 }

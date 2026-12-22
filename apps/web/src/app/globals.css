@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Wafra design tokens. Same names and values as the Figma "Design System" page. */
+/* Wafra design tokens. Same names as the Figma "Design System" page;
+   the page background, sunken and border colours were cooled for the website. */
 :root {
   --primary: #0b5d52;
   --primary-hover: #094c43;
@@ -11,10 +12,10 @@
   --accent: #e07a3f; /* never for text */
   --on-primary: #ffffff;
 
-  --bg: #f7f3ea;
+  --bg: #f5f8f7;
   --surface: #ffffff;
-  --sunken: #efe9dd;
-  --border: #e7e0d1;
+  --sunken: #e9efed;
+  --border: #d8e2df;
   --text: #1a1d1c;
   --text-2: #4b5250;
   --muted: #6b716f;
@@ -29,6 +30,11 @@
   --unc-bg: #eeebe5;
   --nc: #1d4ed8;
   --nc-bg: #dbeafe;
+
+  /* The coast on the website: the sea is the brand green, the land is --bg. */
+  --sea: #0b5d52;
+  --on-sea: #ffffff;
+  --road: #b9cbc6;
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -59,6 +65,9 @@
   --unc-bg: #2a2724;
   --nc: #93b4ff;
   --nc-bg: #172447;
+  --sea: #12403a;
+  --on-sea: #ecefed;
+  --road: #35504a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -88,6 +97,9 @@
     --unc-bg: #2a2724;
     --nc: #93b4ff;
     --nc-bg: #172447;
+    --sea: #12403a;
+    --on-sea: #ecefed;
+    --road: #35504a;
   }
 }
 
@@ -116,6 +128,9 @@
   --color-unc-bg: var(--unc-bg);
   --color-nc: var(--nc);
   --color-nc-bg: var(--nc-bg);
+  --color-sea: var(--sea);
+  --color-on-sea: var(--on-sea);
+  --color-road: var(--road);
 
   --font-sans: var(--font-plex-arabic), var(--font-plex), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;

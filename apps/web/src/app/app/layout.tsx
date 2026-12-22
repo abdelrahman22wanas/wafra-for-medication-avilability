@@ -1,12 +1,11 @@
-import { BottomNav } from "@/components/shell/bottom-nav";
 import { PATIENT_NAV } from "@/components/shell/nav-config";
+import { AppShell } from "@/components/site/app-shell";
 
-/** Patient shell: phone-width column with the bottom nav. */
+/** Patient area: website frame on wide screens, tab bar on phones. */
 export default function PatientLayout({ children }: LayoutProps<"/app">) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col pb-24">
+    <AppShell items={PATIENT_NAV} home="/app" search>
       {children}
-      <BottomNav items={PATIENT_NAV} />
-    </div>
+    </AppShell>
   );
 }
