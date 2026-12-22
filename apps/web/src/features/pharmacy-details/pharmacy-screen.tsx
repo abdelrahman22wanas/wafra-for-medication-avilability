@@ -151,7 +151,7 @@ function Items({ items }: { items: Item[] }) {
 
   return (
     <section aria-labelledby="items-title" className="flex min-w-0 flex-col gap-4">
-      <h2 id="items-title" className="font-semibold md:text-xl">
+      <h2 id="items-title" className="type-section">
         {t("items")}
       </h2>
       {items.length === 0 ? (
@@ -166,7 +166,7 @@ function Items({ items }: { items: Item[] }) {
             <div key={key} className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-text-2">{t(key, { count: rows.length })}</h3>
               {key === "needsCheck" && <p className="text-sm text-text-2">{t("needsCheckHint")}</p>}
-              <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
+              <ul className="divide-y divide-border rounded-2xl bg-surface">
                 {rows.map((i) => (
                   <ItemRow key={i.stockRecordId} item={i} name={name(i)} />
                 ))}

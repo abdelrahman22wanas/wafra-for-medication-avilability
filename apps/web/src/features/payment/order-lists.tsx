@@ -39,7 +39,7 @@ export function OrderLists<T extends Order>({ query, empty, children }: { query:
           ([key, orders]) =>
             orders.length > 0 && (
               <section key={key} aria-labelledby={`orders-${key}`} className="flex flex-col gap-3">
-                <h2 id={`orders-${key}`} className="font-semibold md:text-xl">
+                <h2 id={`orders-${key}`} className="type-section">
                   {t(key)}
                 </h2>
                 <div className="grid gap-4 md:grid-cols-2 md:items-start">{orders.map(children)}</div>

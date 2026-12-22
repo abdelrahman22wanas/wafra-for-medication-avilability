@@ -13,20 +13,20 @@ export function SiteFooter({ className = "" }: { className?: string }) {
     ["/admin/login", tn("portal")],
   ];
   return (
-    <footer className={`border-t border-border bg-surface ${className}`}>
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:justify-between md:px-8">
+    <footer className={`bg-band text-on-band ${className}`}>
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-6 px-5 py-12 md:flex-row md:justify-between md:px-8">
         <div className="max-w-md">
-          <span className="text-primary">
+          <span className="text-band-accent">
             <Wordmark />
           </span>
-          <p className="mt-1 text-sm leading-relaxed text-text-2">{t("advice")}</p>
+          <p className="mt-1 text-sm leading-relaxed opacity-85">{t("advice")}</p>
           {(
             [
               ["data", "https://github.com/mahmoudfalous/eg-drugs"],
               ["pharmacyData", "https://github.com/mahmoudfalous/eg-pharmacies"],
             ] as const
           ).map(([credit, href]) => (
-            <p key={credit} className="mt-3 text-xs leading-relaxed text-text-2">
+            <p key={credit} className="mt-3 text-xs leading-relaxed opacity-85">
               {t.rich(credit, {
                 link: (text) => (
                   <a className="underline" href={href}>
@@ -45,7 +45,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         <ul className="grid content-start gap-x-10 text-sm sm:grid-cols-2">
           {links.map(([href, label]) => (
             <li key={href}>
-              <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-text-2 hover:text-primary hover:underline">
+              <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap hover:text-band-accent hover:underline">
                 {label}
               </Link>
             </li>

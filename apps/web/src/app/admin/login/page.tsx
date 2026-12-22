@@ -16,7 +16,7 @@ export default async function AdminLogin() {
         <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-on-sea text-sea">
           <Icon name="shield" size={32} />
         </span>
-        <h1 className="text-4xl font-semibold">{tn("portal")}</h1>
+        <h1 className="type-title">{tn("portal")}</h1>
         <p className="max-w-lg text-lg opacity-85">{t("hero")}</p>
       </section>
       <section className="flex w-full flex-col justify-center gap-6 px-8 py-10 lg:w-[560px] lg:px-20">

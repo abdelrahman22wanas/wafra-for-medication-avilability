@@ -41,7 +41,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
     >
       <div className="flex flex-col gap-4 p-5">
         <div>
-          <h2 id="report-title" className="text-lg font-bold">
+          <h2 id="report-title" className="type-section">
             {send.isSuccess ? t("thanksTitle") : t("sheetTitle")}
           </h2>
           <p className="text-sm text-text-2">{pharmacyName}</p>
@@ -64,7 +64,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-semibold text-text-2">{t("question")}</legend>
               {REASONS.map((r) => (
-                <label key={r} className="flex min-h-12 items-center gap-3 rounded-xl border border-border px-4 has-checked:border-primary has-checked:bg-primary-tint">
+                <label key={r} className="flex min-h-12 items-center gap-3 rounded-xl border border-field px-4 has-checked:border-primary has-checked:bg-primary-tint">
                   <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="size-4 accent-primary" />
                   <span className="text-sm font-medium">{t(`reason_${r}`)}</span>
                 </label>
@@ -77,7 +77,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
                 maxLength={NOTE_MAX}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-[15px] outline-none focus:border-primary"
+                className="w-full rounded-xl border border-field bg-surface px-4 py-3 text-base outline-none focus:border-primary"
               />
             </Field>
             <Notice>{t("privacy")}</Notice>

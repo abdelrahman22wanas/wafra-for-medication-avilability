@@ -13,8 +13,8 @@ export default async function LoginPage() {
   return (
     <AuthFrame>
       <div>
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-2 text-[15px] text-text-2">{t("body")}</p>
+        <h1 className="type-title">{t("title")}</h1>
+        <p className="mt-2 text-base text-text-2">{t("body")}</p>
       </div>
       <Suspense>
         <LoginForm />

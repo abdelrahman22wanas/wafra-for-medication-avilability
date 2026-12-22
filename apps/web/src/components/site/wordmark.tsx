@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 export function Wordmark({ href = "/" }: { href?: string }) {
   const t = useTranslations("meta");
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center gap-2 text-xl font-bold">
+    <Link href={href} className="inline-flex min-h-11 items-center gap-2 font-display text-xl font-black">
       <Icon name="pill" size={26} />
       {t("short")}
     </Link>

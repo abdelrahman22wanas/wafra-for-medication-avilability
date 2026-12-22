@@ -48,7 +48,7 @@ export function CatalogueImport() {
   return (
     <Card className="flex w-full flex-col gap-4 p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-lg font-bold">{t("title")}</h2>
+        <h2 className="type-section">{t("title")}</h2>
         <button aria-label={t("close")} onClick={() => setOpen(false)} className="-m-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-sunken">
           <Icon name="x" size={20} />
         </button>

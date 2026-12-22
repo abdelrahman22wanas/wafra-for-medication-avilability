@@ -30,7 +30,7 @@ export function SearchBar({ value, onChange, onSubmit }: { value: string; onChan
       <Link
         href="/app/scan"
         aria-label={t("scan")}
-        className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-primary"
+        className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-field bg-surface text-text hover:bg-primary-tint"
       >
         <Icon name="barcode" size={24} />
       </Link>

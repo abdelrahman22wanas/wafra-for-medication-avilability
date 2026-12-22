@@ -17,15 +17,15 @@ type Size = "lg" | "md";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
-  secondary: "bg-surface text-primary border border-border hover:bg-primary-tint",
+  secondary: "bg-surface text-text border border-field hover:bg-primary-tint",
   ghost: "text-primary hover:bg-primary-tint",
   danger: "bg-out-bg text-out hover:brightness-95",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "lg", full = false) {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-50 disabled:pointer-events-none",
-    size === "lg" ? "h-12 px-5 text-[15px]" : "h-11 px-4 text-sm",
+    "inline-flex items-center justify-center gap-2 rounded-3xl font-semibold transition disabled:opacity-50 disabled:pointer-events-none",
+    size === "lg" ? "h-12 px-6 text-base" : "h-11 px-5 text-sm",
     full && "w-full",
     variants[variant],
   );
@@ -81,8 +81,8 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cx(
-          "h-12 w-full rounded-xl border bg-surface px-4 text-[15px] text-text placeholder:text-muted outline-none transition",
-          invalid ? "border-out" : "border-border focus:border-primary",
+          "h-12 w-full rounded-xl border bg-surface px-4 text-base text-text placeholder:text-muted outline-none transition",
+          invalid ? "border-out" : "border-field focus:border-primary",
           className,
         )}
         {...rest}
@@ -125,7 +125,7 @@ export function Field({
 
 export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-[var(--radius-card)] border border-border bg-surface p-4", className)} {...rest}>
+    <div className={cx("rounded-2xl border border-transparent bg-surface p-4 sm:p-5", className)} {...rest}>
       {children}
     </div>
   );
@@ -159,7 +159,7 @@ const chipTone: Record<ChipTone, string> = {
 /** Colour is never the only signal: every chip has a dot and a word. */
 export function StatusChip({ tone, children }: { tone: ChipTone; children: React.ReactNode }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", chipTone[tone])}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] leading-5 font-semibold whitespace-nowrap", chipTone[tone])}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {children}
     </span>
@@ -198,7 +198,7 @@ export function TopBar({ title, back, backLabel }: TopBarProps) {
           <Icon name="chevron-left" size={24} />
         </Link>
       )}
-      <h1 className={cx("text-[17px] font-semibold md:text-3xl", !back && "px-2 md:px-0")}>{title}</h1>
+      <h1 className={cx("type-title py-2", !back && "px-2 md:px-0")}>{title}</h1>
     </header>
   );
 }

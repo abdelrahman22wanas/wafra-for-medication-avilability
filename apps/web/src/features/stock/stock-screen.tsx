@@ -58,7 +58,7 @@ export function StockScreen() {
         {failed && <Notice type="error">{message(failed)}</Notice>}
 
         <div className="flex min-h-11 items-center justify-between gap-2">
-          <h2 className="font-semibold md:text-xl">{debounced ? t("results") : t("recent")}</h2>
+          <h2 className="type-section">{debounced ? t("results") : t("recent")}</h2>
           <Link href="/pharmacy/audit" className="text-sm font-semibold text-primary">
             {t("auditTitle")}
           </Link>

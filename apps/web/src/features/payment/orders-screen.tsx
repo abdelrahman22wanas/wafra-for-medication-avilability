@@ -69,7 +69,7 @@ export function PatientOrderCard({ order: o, children }: { order: PatientOrder; 
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <a href={`tel:${o.pharmacy.phone}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold text-primary hover:bg-primary-tint">
+              <a href={`tel:${o.pharmacy.phone}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-3xl border border-field text-sm font-semibold text-primary hover:bg-primary-tint">
                 <Icon name="phone" size={18} />
                 {t("call")}
               </a>

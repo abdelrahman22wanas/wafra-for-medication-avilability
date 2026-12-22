@@ -30,10 +30,10 @@ export function QualityReport() {
             <p className="mt-3 text-sm text-text-2">{t("completeHint")}</p>
           </Card>
           <section aria-labelledby="gaps" className="flex flex-col gap-3">
-            <h2 id="gaps" className="text-xl font-semibold">
+            <h2 id="gaps" className="type-section">
               {t("gaps")}
             </h2>
-            <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
+            <ul className="divide-y divide-border rounded-2xl bg-surface">
               {GAPS.map((g) => (
                 <li key={g}>
                   <Link href={`/admin/catalogue?missing=${g}`} className="block px-5 py-4 hover:bg-primary-tint">

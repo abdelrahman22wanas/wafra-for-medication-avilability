@@ -37,7 +37,7 @@ const LIMITS: Record<(typeof FIELDS)[number], React.InputHTMLAttributes<HTMLInpu
   longitude: { type: "number", step: "any", min: 27.5, max: 30 },
 };
 
-export const tabClass = (on: boolean) => `min-h-11 rounded-lg px-4 text-sm font-semibold ${on ? "bg-surface shadow-sm" : "text-text-2"}`;
+export const tabClass = (on: boolean) => `min-h-11 rounded-full px-4 text-sm font-semibold ${on ? "bg-surface shadow-sm" : "text-text-2"}`;
 
 /** UC13: pharmacies on Wafra, and the official list next to them. */
 export function DirectoryBoard() {
@@ -45,7 +45,7 @@ export function DirectoryBoard() {
   const [tab, setTab] = useState<"wafra" | "official">("wafra");
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex gap-1 self-start rounded-xl bg-sunken p-1">
+      <div className="flex gap-1 self-start rounded-full bg-sunken p-1">
         {(["wafra", "official"] as const).map((k) => (
           <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className={tabClass(tab === k)}>
             {t(k)}
@@ -85,7 +85,7 @@ function Registered() {
           aria-label={ta("status")}
           value={status}
           onChange={(e) => setStatus(e.target.value as typeof status)}
-          className="h-12 rounded-xl border border-border bg-surface px-4 text-[15px]"
+          className="h-12 rounded-xl border border-field bg-surface px-4 text-base"
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -97,7 +97,7 @@ function Registered() {
       <LoadState query={query} />
       {query.data && (
         <div className="flex items-start gap-5 max-xl:flex-col">
-          <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-2xl border border-border bg-surface">
+          <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-2xl bg-surface">
             <table className="w-full text-sm">
               <thead className="bg-sunken text-text-2">
                 <tr>
@@ -162,7 +162,7 @@ function Details({ p }: { p: Pharmacy }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-xl font-bold">
+        <h2 className="type-section">
           <bdi>{p.name}</bdi>
         </h2>
         <StatusChip tone={TONE[p.status]}>{ta(LABEL[p.status])}</StatusChip>

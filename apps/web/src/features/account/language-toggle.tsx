@@ -23,7 +23,7 @@ export function LanguageToggle({ saveToAccount = false }: { saveToAccount?: bool
           await applyPreferences({ language: next });
         })
       }
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm font-medium disabled:opacity-60"
+      className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold hover:bg-primary-tint disabled:opacity-60"
     >
       <Icon name="globe" size={16} />
       {t("switchLanguage")}

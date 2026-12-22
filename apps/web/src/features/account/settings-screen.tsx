@@ -66,10 +66,10 @@ export function SettingsScreen({
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-6 md:max-w-3xl md:gap-8 md:px-0 md:pt-0">
-      <h1 className="text-2xl font-semibold md:text-3xl">{t("title")}</h1>
+      <h1 className="type-title">{t("title")}</h1>
       {error && <Notice type="error">{error}</Notice>}
 
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+      <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
         <IconTile name="user" />
         <div>
           <bdi dir="ltr" className="block font-semibold">
@@ -134,7 +134,7 @@ export function SettingsScreen({
         ref={dialog}
         className="m-auto w-[min(92vw,380px)] rounded-2xl bg-surface p-5 text-text shadow-[var(--shadow-sheet)] backdrop:bg-black/40"
       >
-        <h2 className="text-lg font-bold">{t("deleteConfirmTitle")}</h2>
+        <h2 className="type-section">{t("deleteConfirmTitle")}</h2>
         <p className="mt-2 text-sm text-text-2">{t("deleteConfirmBody")}</p>
         <div className="mt-5 flex gap-3">
           <Button variant="secondary" size="md" full onClick={() => dialog.current?.close()}>
@@ -153,7 +153,7 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
   return (
     <section>
       {title && <h2 className="mb-2 px-1 text-sm font-semibold text-text-2">{title}</h2>}
-      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">{children}</div>
+      <div className="divide-y divide-border overflow-hidden rounded-2xl bg-surface">{children}</div>
     </section>
   );
 }
@@ -192,7 +192,7 @@ function Segmented({
   disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" className="flex gap-1 md:w-88 rounded-xl bg-sunken p-1">
+    <div role="radiogroup" className="flex gap-1 md:w-88 rounded-full bg-sunken p-1">
       {options.map(([v, label]) => (
         <button
           key={v}
@@ -201,7 +201,7 @@ function Segmented({
           aria-checked={value === v}
           disabled={disabled}
           onClick={() => value !== v && onChange(v)}
-          className={`h-10 flex-1 rounded-lg text-sm font-medium transition ${
+          className={`h-10 flex-1 rounded-full text-sm font-medium transition ${
             value === v ? "bg-surface text-primary shadow-[var(--shadow-card)]" : "text-text-2"
           }`}
         >

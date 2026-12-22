@@ -91,7 +91,7 @@ export function ApprovalsBoard() {
       </div>
 
       <div className="flex items-start gap-5 max-lg:flex-col">
-        <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-2xl border border-border bg-surface">
+        <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-2xl bg-surface">
           <table className="w-full text-sm">
             <thead className="bg-sunken text-start text-text-2">
               <tr>
@@ -137,7 +137,7 @@ export function ApprovalsBoard() {
           ) : (
             <div className="flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-xl font-bold">{selected.name}</h2>
+                <h2 className="type-section">{selected.name}</h2>
                 <StatusChip tone={TONE[selected.status]}>{t(LABEL[selected.status])}</StatusChip>
               </div>
               <dl className="flex flex-col gap-2.5 text-sm">

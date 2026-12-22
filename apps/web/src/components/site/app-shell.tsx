@@ -8,7 +8,7 @@ export function AppShell({ items, home, search, children }: { items: NavItem[]; 
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader items={items} home={home} search={search} />
-      <div className="mx-auto w-full max-w-6xl flex-1 pb-24 md:px-8 md:pt-8 md:pb-16">{children}</div>
+      <div className="mx-auto w-full max-w-[75rem] flex-1 pb-24 md:px-8 md:pt-8 md:pb-16">{children}</div>
       <SiteFooter className="max-md:hidden" />
       <BottomNav items={items} />
     </div>

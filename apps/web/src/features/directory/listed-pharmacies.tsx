@@ -55,7 +55,7 @@ export function ListedPharmacies() {
             setArea(e.target.value as AreaFilter);
             setPage(1);
           }}
-          className="h-12 rounded-xl border border-border bg-surface px-4 text-[15px]"
+          className="h-12 rounded-xl border border-field bg-surface px-4 text-base"
         >
           {(["ALL", ...AREAS, "NONE"] as const).map((a) => (
             <option key={a} value={a}>

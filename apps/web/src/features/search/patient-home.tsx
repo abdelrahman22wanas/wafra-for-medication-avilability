@@ -24,12 +24,14 @@ export function PatientHome() {
 
   return (
     <main className="flex flex-col gap-6 p-4 md:gap-10 md:p-0">
-      <h1 className="text-2xl font-semibold md:text-4xl">{t("homeTitle")}</h1>
-      <SearchBar value={q} onChange={setQ} onSubmit={() => go(q)} />
+      <section className="flex flex-col gap-5 md:gap-7 md:rounded-2xl md:bg-primary-tint md:px-12 md:py-14">
+        <h1 className="max-w-3xl type-hero max-md:type-title">{t("homeTitle")}</h1>
+        <SearchBar value={q} onChange={setQ} onSubmit={() => go(q)} />
+      </section>
 
       <section aria-labelledby="recent" className="flex flex-col gap-2">
         <div className="flex min-h-11 items-center justify-between">
-          <h2 id="recent" className="font-semibold md:text-xl">
+          <h2 id="recent" className="type-section">
             {t("recent")}
           </h2>
           {!!recent.data?.length && (
@@ -66,7 +68,7 @@ export function PatientHome() {
       </section>
 
       <section aria-labelledby="common" className="flex flex-col gap-3">
-        <h2 id="common" className="font-semibold md:text-xl">
+        <h2 id="common" className="type-section">
           {t("common")}
         </h2>
         {common.isLoading ? (
