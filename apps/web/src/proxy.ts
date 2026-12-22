@@ -8,6 +8,10 @@ import { readClaims, SESSION_COOKIE } from "./lib/session-token";
  * The API still checks every request; this only avoids showing the wrong screen.
  */
 export function proxy(req: NextRequest) {
+  // Server Actions post to the current page. Redirecting them would make the action fail,
+  // for example when saving the language right after sign-in, while still on /verify.
+  if (req.headers.has("next-action")) return NextResponse.next();
+
   const { pathname } = req.nextUrl;
   const claims = readClaims(req.cookies.get(SESSION_COOKIE)?.value);
   const go = (to: string) => NextResponse.redirect(new URL(to, req.url));
