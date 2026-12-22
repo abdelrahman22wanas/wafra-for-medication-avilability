@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ReportRepository } from './report.repository.js';
 
 @Injectable()
@@ -34,7 +34,25 @@ export class ReportInbox {
   }
 }
 @Injectable()
-export class ExpiryScheduler {
+export class ExpiryScheduler implements OnModuleInit, OnModuleDestroy {
+  private readonly log = new Logger(ExpiryScheduler.name);
+  private timer?: NodeJS.Timeout;
   constructor(private readonly reports: ReportRepository) {}
+
+  /** Closes reports older than 48 hours, every hour. Lists already hide them, so a late run shows nothing wrong. */
+  onModuleInit() {
+    this.timer = setInterval(() => void this.run(), 60 * 60 * 1000);
+    this.timer.unref();
+  }
+  onModuleDestroy() { clearInterval(this.timer); }
+
+  private async run() {
+    try {
+      const { count } = await this.expire();
+      if (count) this.log.log(`${count} reports expired`);
+    } catch (e) {
+      this.log.error('Could not expire old reports; the next run tries again.', e);
+    }
+  }
   expire() { return this.reports.expire(new Date(Date.now() - 48 * 60 * 60 * 1000)); }
 }
