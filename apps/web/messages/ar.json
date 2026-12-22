@@ -175,5 +175,22 @@
   "placeholder": {
     "patientHome": "صفحات البحث والدواء",
     "stock": "أدوات المخزون"
+  },
+  "stock": {
+    "title": "المخزون",
+    "searchPlaceholder": "ابحث عن دواء لتحديثه",
+    "recent": "آخر ما تم تأكيده",
+    "results": "النتائج",
+    "empty": "لا يوجد شيء بعد",
+    "confirm": "تأكيد",
+    "updated": "تم تحديث الحالة",
+    "undo": "تراجع",
+    "synced": "تمت المزامنة",
+    "pendingSync": "{count} تحديثات في انتظار المزامنة",
+    "offlineBanner": "أنت غير متصل. سيتم حفظ التحديثات ومزامنتها لاحقًا.",
+    "status_IN_STOCK": "متوفر",
+    "status_LOW": "كمية قليلة",
+    "status_OUT": "غير متوفر",
+    "status_NONE": "غير محدد"
   }
 }

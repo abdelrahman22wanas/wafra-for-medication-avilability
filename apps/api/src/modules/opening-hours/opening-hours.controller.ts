@@ -1,8 +1,10 @@
-import { BadRequestException, Body, Controller, Get, Put } from '@nestjs/common';
+import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { CurrentUser, Roles, type SessionUser } from '../account/auth';
-import { HoursManager } from './hours.manager';
+import { Roles } from '../../common/auth.js';
+import { ZodPipe } from '../../common/zod.pipe.js';
+import { ApprovedPharmacyGuard, CurrentPharmacy } from '../verification/approved-pharmacy.guard.js';
+import { HoursManager } from './hours.manager.js';
 
 const PutHoursSchema = z.object({
   periods: z.array(z.object({
@@ -16,23 +18,17 @@ const PutHoursSchema = z.object({
 @ApiTags('hours')
 @Controller('hours')
 @Roles('PHARMACIST')
+@UseGuards(ApprovedPharmacyGuard)
 export class OpeningHoursController {
   constructor(private readonly hours: HoursManager) {}
 
   @Get()
-  get(@CurrentUser() u: SessionUser) {
-    return this.hours.get(this.pid(u));
+  get(@CurrentPharmacy() pharmacy: { id: string }) {
+    return this.hours.get(pharmacy.id);
   }
 
   @Put()
-  put(@CurrentUser() u: SessionUser, @Body() body: unknown) {
-    const r = PutHoursSchema.safeParse(body);
-    if (!r.success) throw new BadRequestException(r.error.issues.map((i) => i.message));
-    return this.hours.save(this.pid(u), r.data.periods);
-  }
-
-  private pid(u: SessionUser) {
-    if (!u.pharmacyId) throw new BadRequestException('No pharmacy linked to this account');
-    return u.pharmacyId;
+  put(@CurrentPharmacy() pharmacy: { id: string }, @Body(new ZodPipe(PutHoursSchema)) body: z.infer<typeof PutHoursSchema>) {
+    return this.hours.save(pharmacy.id, body.periods);
   }
 }

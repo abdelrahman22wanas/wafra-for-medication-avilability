@@ -31,9 +31,11 @@ export const UpdateAlertSchema = z.object({
 export function parseOrThrow<T>(schema: z.ZodType<T>, body: unknown): T {
   const r = schema.safeParse(body);
   if (!r.success) {
-    throw new BadRequestException(
-      r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`),
-    );
+    throw new BadRequestException({
+      code: 'VALIDATION_FAILED',
+      message: 'Some fields are not valid.',
+      fields: r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+    });
   }
   return r.data;
 }

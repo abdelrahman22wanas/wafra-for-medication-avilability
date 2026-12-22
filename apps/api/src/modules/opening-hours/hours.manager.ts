@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Period, validatePeriods } from './period-validator';
-import { OpenNowCalculator } from './open-now-calculator';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { Period, validatePeriods } from './period-validator.js';
+import { OpenNowCalculator } from './open-now-calculator.js';
 
 @Injectable()
 export class HoursRepository {
@@ -30,7 +30,7 @@ export class HoursManager {
 
   async save(pharmacyId: string, periods: Period[]) {
     const errors = validatePeriods(periods);
-    if (errors.length) throw new BadRequestException(errors);
+    if (errors.length) throw new BadRequestException({ code: 'INVALID_HOURS', message: 'These opening hours are not valid.', errors });
     await this.repo.replace(pharmacyId, periods);
     return this.repo.list(pharmacyId);
   }

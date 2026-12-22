@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { StockRepository } from './stock.repository';
+import { StockRepository } from './stock.repository.js';
 
 /** PM2 PushClient. Pushes are saved as in-app notifications (bell icon); Web Push is a stretch goal. */
 export interface PushSender {

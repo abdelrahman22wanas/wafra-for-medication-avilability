@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
-import { StockRepository } from './stock.repository';
-import { canUndo } from './stock.rules';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { StockRepository } from './stock.repository.js';
+import { canUndo } from './stock.rules.js';
 
 @Injectable()
 export class UndoManager {
@@ -20,7 +20,7 @@ export class UndoManager {
     }
     await this.repo.revert({
       auditId: audit.id, pharmacyId, productId: audit.productId, userId,
-      restoreTo: audit.oldStatus, fromStatus: audit.newStatus,
+      restoreTo: audit.oldStatus, fromStatus: audit.newStatus, oldConfirmedAt: audit.oldConfirmedAt,
     });
     return { restoredStatus: audit.oldStatus };
   }

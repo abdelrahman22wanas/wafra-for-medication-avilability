@@ -1,4 +1,4 @@
-import { Period, durationMinutes, toMinutes } from './period-validator';
+import { Period, durationMinutes, toMinutes } from './period-validator.js';
 
 const WEEK = 7 * 1440;
 

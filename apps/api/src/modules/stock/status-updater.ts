@@ -1,17 +1,17 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
-import type { StockStatus } from '@prisma/client';
-import { StockRepository } from './stock.repository';
-import { VerificationService } from '../verification/verification.service';
-import { CatalogueService } from '../catalogue/catalogue.service';
-import { RestockAlertManager } from './restock-alert.manager';
-import { UNDO_WINDOW_MS } from './stock.rules';
+import { Inject, Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import type { StockStatus } from '../../generated/prisma/enums.js';
+import { StockRepository } from './stock.repository.js';
+import { VerificationService } from '../verification/verification.service.js';
+import { STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
+import { RestockAlertManager } from './restock-alert.manager.js';
+import { UNDO_WINDOW_MS } from './stock.rules.js';
 
 @Injectable()
 export class StatusUpdater {
   constructor(
     private readonly repo: StockRepository,
     private readonly verification: VerificationService,
-    private readonly catalogue: CatalogueService,
+    @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
     private readonly alerts: RestockAlertManager,
   ) {}
 
@@ -34,7 +34,7 @@ export class StatusUpdater {
       oldStatus: existing?.status ?? null,
     });
     if (status === 'IN_STOCK') {
-      await this.alerts.onInStock(pharmacyId, productId, product.tradeNameEn ?? product.tradeNameAr);
+      await this.alerts.onInStock(pharmacyId, productId, product.tradeName);
     }
     return {
       record,
@@ -56,7 +56,7 @@ export class StatusUpdater {
     });
     if (existing.status === 'IN_STOCK') {
       const product = await this.catalogue.getProduct(productId);
-      await this.alerts.onInStock(pharmacyId, productId, product?.tradeNameEn ?? product?.tradeNameAr ?? '');
+      await this.alerts.onInStock(pharmacyId, productId, product?.tradeName ?? '');
     }
     return { record, updateId: audit.id };
   }

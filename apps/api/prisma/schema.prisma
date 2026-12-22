@@ -42,8 +42,10 @@ model User {
   createdAt   DateTime  @default(now())
   lastLoginAt DateTime?
 
-  sessions Session[]
-  pharmacy Pharmacy?
+  sessions      Session[]
+  pharmacy      Pharmacy?
+  restockAlerts RestockAlert[]
+  notifications Notification[]
 }
 
 /// One-time sign-in code. Only a hash of the code is stored (FR1, 1.1 to 1.5).
@@ -116,8 +118,11 @@ model Pharmacy {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  owner     User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  decisions VerificationDecision[]
+  owner        User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  decisions    VerificationDecision[]
+  stockRecords StockRecord[]
+  stockAudits  StockAudit[]
+  openingHours OpeningHours[]
 
   @@index([status])
 }
@@ -135,4 +140,94 @@ model VerificationDecision {
   admin    Admin    @relation(fields: [adminId], references: [id])
 
   @@index([pharmacyId])
+}
+
+// ─── D5 StockDB · owner M5 ──────────────────────────────────────────────────
+
+enum StockStatus {
+  IN_STOCK
+  LOW
+  OUT
+}
+
+enum StockAction {
+  UPDATE
+  CONFIRM
+  UNDO
+  SYNC
+}
+
+model StockRecord {
+  id          String      @id @default(cuid())
+  pharmacyId  String
+  productId   String // Product.id (M3); no foreign key until M3's table is merged
+  status      StockStatus
+  confirmedAt DateTime    @default(now())
+  updatedById String
+  updatedAt   DateTime    @updatedAt
+  pharmacy    Pharmacy    @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([pharmacyId, productId])
+  @@index([productId])
+}
+
+model StockAudit {
+  id             String       @id @default(cuid())
+  pharmacyId     String
+  productId      String
+  userId         String
+  action         StockAction
+  oldStatus      StockStatus?
+  newStatus      StockStatus
+  oldConfirmedAt DateTime? // so undo can put the old confirmation time back
+  undone         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, createdAt])
+}
+
+model RestockAlert {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  radiusKm  Int      @default(5)
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  type       String // RESTOCK
+  productId  String?
+  pharmacyId String?
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, productId, pharmacyId, createdAt])
+}
+
+model OpeningHours {
+  id         String  @id @default(cuid())
+  pharmacyId String
+  weekday    Int // 0 = Sunday ... 6 = Saturday
+  opensAt    String // HH:mm
+  closesAt   String // HH:mm; <= opensAt means overnight
+  isDuty     Boolean @default(false)
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, weekday])
 }

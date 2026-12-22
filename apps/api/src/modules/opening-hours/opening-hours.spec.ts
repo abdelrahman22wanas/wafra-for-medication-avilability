@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { validatePeriods, Period } from './period-validator';
-import { isOpenAt, localParts } from './open-now-calculator';
+import { validatePeriods, Period } from './period-validator.js';
+import { isOpenAt, localParts } from './open-now-calculator.js';
 
 const p = (weekday: number, opensAt: string, closesAt: string, isDuty = false): Period =>
   ({ weekday, opensAt, closesAt, isDuty });

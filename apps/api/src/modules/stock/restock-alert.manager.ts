@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { StockRepository } from './stock.repository';
-import { PushClient } from './push-client';
-import { VerificationService } from '../verification/verification.service';
-import { ALERT_COOLDOWN_MS, haversineKm, isCoolingDown } from './stock.rules';
+import { StockRepository } from './stock.repository.js';
+import { PushClient } from './push-client.js';
+import { VerificationService } from '../verification/verification.service.js';
+import { ALERT_COOLDOWN_MS, haversineKm, isCoolingDown } from './stock.rules.js';
 
 @Injectable()
 export class RestockAlertManager {

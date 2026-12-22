@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { StockRepository } from './stock.repository';
-import { CatalogueService } from '../catalogue/catalogue.service';
+import { Inject, Injectable } from '@nestjs/common';
+import { StockRepository } from './stock.repository.js';
+import { STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
 
 @Injectable()
 export class ItemLookup {
   constructor(
     private readonly repo: StockRepository,
-    private readonly catalogue: CatalogueService,
+    @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
   ) {}
 
   /** GET /stock/items?q= : catalogue search joined with this pharmacy's current status. */

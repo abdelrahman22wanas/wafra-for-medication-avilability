@@ -58,6 +58,15 @@ export class VerificationService {
     return this.db.pharmacy.findUnique({ where: { ownerId: userId }, select: pharmacyFields });
   }
 
+  /** Name and map position, for restock alerts near a patient (M5). null if there is no such pharmacy. */
+  async getPharmacyLocation(pharmacyId: string): Promise<{ name: string; lat: number; lng: number } | null> {
+    const p = await this.db.pharmacy.findUnique({
+      where: { id: pharmacyId },
+      select: { name: true, latitude: true, longitude: true },
+    });
+    return p && { name: p.name, lat: p.latitude, lng: p.longitude };
+  }
+
   // ─── RegistrationManager ──────────────────────────────────────────────────
 
   /** UC12 step 1. A rejected pharmacy may fix its data and submit again. */

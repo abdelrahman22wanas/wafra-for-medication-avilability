@@ -175,5 +175,22 @@
   "placeholder": {
     "patientHome": "Search and medicine pages",
     "stock": "Stock tools"
+  },
+  "stock": {
+    "title": "Stock",
+    "searchPlaceholder": "Search a medicine to update",
+    "recent": "Recently confirmed",
+    "results": "Results",
+    "empty": "Nothing here yet",
+    "confirm": "Confirm",
+    "updated": "Status updated",
+    "undo": "Undo",
+    "synced": "Synced",
+    "pendingSync": "{count} updates waiting to sync",
+    "offlineBanner": "You are offline. Updates are saved and will sync later.",
+    "status_IN_STOCK": "In stock",
+    "status_LOW": "Low",
+    "status_OUT": "Out",
+    "status_NONE": "Not set"
   }
 }

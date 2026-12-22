@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
-import { OpeningHoursController } from './opening-hours.controller';
-import { HoursManager, HoursRepository } from './hours.manager';
-import { OpeningHoursService } from './opening-hours.service';
+import { VerificationModule } from '../verification/verification.module.js';
+import { OpeningHoursController } from './opening-hours.controller.js';
+import { HoursManager, HoursRepository } from './hours.manager.js';
+import { OpeningHoursService } from './opening-hours.service.js';
 
 @Module({
+  imports: [VerificationModule],
   controllers: [OpeningHoursController],
   providers: [HoursRepository, HoursManager, OpeningHoursService],
   exports: [OpeningHoursService],

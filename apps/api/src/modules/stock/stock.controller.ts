@@ -1,23 +1,22 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-// M1 deliverables (day 2). Adjust the import path to M1's actual file.
-import { CurrentUser, Roles, type SessionUser } from '../account/auth';
-import { StatusUpdater } from './status-updater';
-import { UndoManager } from './undo-manager';
-import { SyncProcessor } from './sync-processor';
-import { AuditLogger } from './audit-logger';
-import { ItemLookup } from './item-lookup';
-import { ConfirmationFeed } from './confirmation-feed';
-import { SetStatusSchema, SyncSchema, parseOrThrow } from './stock.schemas';
+import { type AuthUser, CurrentUser, Roles } from '../../common/auth.js';
+import { ApprovedPharmacyGuard, CurrentPharmacy } from '../verification/approved-pharmacy.guard.js';
+import { StatusUpdater } from './status-updater.js';
+import { UndoManager } from './undo-manager.js';
+import { SyncProcessor } from './sync-processor.js';
+import { AuditLogger } from './audit-logger.js';
+import { ItemLookup } from './item-lookup.js';
+import { ConfirmationFeed } from './confirmation-feed.js';
+import { SetStatusSchema, SyncSchema, parseOrThrow } from './stock.schemas.js';
 
-function pharmacyOf(user: SessionUser): string {
-  if (!user.pharmacyId) throw new BadRequestException('No pharmacy linked to this account');
-  return user.pharmacyId; // always from the session, never from the client (rule 14)
-}
+/** Set by ApprovedPharmacyGuard from the session, never from the client (rule 14). */
+type OwnPharmacy = { id: string; name: string };
 
 @ApiTags('stock')
 @Controller('stock')
 @Roles('PHARMACIST')
+@UseGuards(ApprovedPharmacyGuard)
 export class StockController {
   constructor(
     private readonly updater: StatusUpdater,
@@ -29,39 +28,39 @@ export class StockController {
   ) {}
 
   @Get('items')
-  items(@CurrentUser() u: SessionUser, @Query('q') q = '') {
-    return this.lookup.search(pharmacyOf(u), q);
+  items(@CurrentPharmacy() pharmacy: OwnPharmacy, @Query('q') q = '') {
+    return this.lookup.search(pharmacy.id, q);
   }
 
   @Get('recent')
-  recent(@CurrentUser() u: SessionUser) {
-    return this.feed.recent(pharmacyOf(u));
+  recent(@CurrentPharmacy() pharmacy: OwnPharmacy) {
+    return this.feed.recent(pharmacy.id);
   }
 
   @Get('audit')
-  auditLog(@CurrentUser() u: SessionUser) {
-    return this.audit.list(pharmacyOf(u));
+  auditLog(@CurrentPharmacy() pharmacy: OwnPharmacy) {
+    return this.audit.list(pharmacy.id);
   }
 
   @Put(':productId')
-  setStatus(@CurrentUser() u: SessionUser, @Param('productId') productId: string, @Body() body: unknown) {
+  setStatus(@CurrentPharmacy() pharmacy: OwnPharmacy, @CurrentUser() u: AuthUser, @Param('productId') productId: string, @Body() body: unknown) {
     const { status } = parseOrThrow(SetStatusSchema, body);
-    return this.updater.setStatus(pharmacyOf(u), u.id, productId, status);
+    return this.updater.setStatus(pharmacy.id, u.id, productId, status);
   }
 
   @Post(':productId/confirm')
-  confirm(@CurrentUser() u: SessionUser, @Param('productId') productId: string) {
-    return this.updater.confirm(pharmacyOf(u), u.id, productId);
+  confirm(@CurrentPharmacy() pharmacy: OwnPharmacy, @CurrentUser() u: AuthUser, @Param('productId') productId: string) {
+    return this.updater.confirm(pharmacy.id, u.id, productId);
   }
 
   @Post('undo/:updateId')
-  undo(@CurrentUser() u: SessionUser, @Param('updateId') updateId: string) {
-    return this.undoManager.undo(pharmacyOf(u), u.id, updateId);
+  undo(@CurrentPharmacy() pharmacy: OwnPharmacy, @CurrentUser() u: AuthUser, @Param('updateId') updateId: string) {
+    return this.undoManager.undo(pharmacy.id, u.id, updateId);
   }
 
   @Post('sync')
-  syncQueue(@CurrentUser() u: SessionUser, @Body() body: unknown) {
+  syncQueue(@CurrentPharmacy() pharmacy: OwnPharmacy, @CurrentUser() u: AuthUser, @Body() body: unknown) {
     const { updates } = parseOrThrow(SyncSchema, body);
-    return this.sync.sync(pharmacyOf(u), u.id, updates);
+    return this.sync.sync(pharmacy.id, u.id, updates);
   }
 }

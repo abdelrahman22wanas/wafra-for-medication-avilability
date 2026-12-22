@@ -1,21 +1,25 @@
-'use client';
-import { useCallback, useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api/client'; // typed API client (shared)
-import { clearQueue, enqueue, readQueue, type StockStatus } from './offline-queue';
+"use client";
 
-export function useOnline() {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    setOnline(navigator.onLine);
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
-  }, []);
-  return online;
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { api, isOffline } from "@/lib/api";
+import { enqueue, readQueue, removeSent, type StockStatus } from "./offline-queue";
+
+export interface StockRow {
+  product: { id: string; tradeName: string; tradeNameAr: string | null };
+  status: StockStatus | null;
+  confirmedAt: string | null;
 }
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
+const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 
 export function useStock(q: string) {
   const qc = useQueryClient();
@@ -24,47 +28,63 @@ export function useStock(q: string) {
   const [lastUpdateId, setLastUpdateId] = useState<string | null>(null);
 
   const items = useQuery({
-    queryKey: ['stock-items', q],
-    queryFn: () => api.get(`/stock/items?q=${encodeURIComponent(q)}`),
+    queryKey: ["stock", "items", q],
+    queryFn: () => api<StockRow[]>(`/stock/items?q=${encodeURIComponent(q)}`),
     enabled: q.length > 0,
   });
-  const recent = useQuery({ queryKey: ['stock-recent'], queryFn: () => api.get('/stock/recent') });
+  const recent = useQuery({ queryKey: ["stock", "recent"], queryFn: () => api<StockRow[]>("/stock/recent") });
 
-  const refresh = () => { qc.invalidateQueries({ queryKey: ['stock-items'] }); qc.invalidateQueries({ queryKey: ['stock-recent'] }); };
+  const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ["stock"] }), [qc]);
 
-  const flush = useCallback(async () => {
-    const queue = await readQueue();
-    if (queue.length === 0) return;
-    await api.post('/stock/sync', { updates: queue });
-    await clearQueue();
-    setPending(0);
-    refresh();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => { readQueue().then((q) => setPending(q.length)); }, []);
-  useEffect(() => { if (online) flush().catch(() => undefined); }, [online, flush]);
+  // Send what was saved offline, once at the start and again each time the connection is back.
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      let queue = await readQueue();
+      if (online && queue.length > 0) {
+        try {
+          await api("/stock/sync", { body: { updates: queue } });
+          queue = await removeSent(queue);
+          await refresh();
+        } catch {
+          // Still saved on the phone; the screen keeps showing how many are waiting.
+        }
+      }
+      if (active) setPending(queue.length);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [online, refresh]);
 
   const setStatus = useMutation({
+    networkMode: "always", // offline updates go to the queue instead of being paused
     mutationFn: async (v: { productId: string; status: StockStatus }) => {
-      if (!navigator.onLine) {
-        const q = await enqueue({ ...v, clientTimestamp: new Date().toISOString() });
-        setPending(q.length);
+      if (isOffline()) {
+        setPending((await enqueue({ ...v, clientTimestamp: new Date().toISOString() })).length);
         return null;
       }
-      return api.put(`/stock/${v.productId}`, { status: v.status }) as Promise<{ updateId: string }>;
+      return api<{ updateId: string }>(`/stock/${v.productId}`, { method: "PUT", body: { status: v.status } });
     },
-    onSuccess: (r) => { setLastUpdateId(r?.updateId ?? null); refresh(); },
+    onSuccess: (r) => {
+      setLastUpdateId(r?.updateId ?? null);
+      void refresh();
+    },
   });
 
   const confirm = useMutation({
-    mutationFn: (productId: string) => api.post(`/stock/${productId}/confirm`, {}),
+    mutationFn: (productId: string) => api(`/stock/${productId}/confirm`, { method: "POST" }),
     onSuccess: refresh,
   });
 
   const undo = useMutation({
-    mutationFn: (updateId: string) => api.post(`/stock/undo/${updateId}`, {}),
-    onSuccess: () => { setLastUpdateId(null); refresh(); },
+    mutationFn: (updateId: string) => api(`/stock/undo/${updateId}`, { method: "POST" }),
+    onSettled: () => {
+      setLastUpdateId(null);
+      void refresh();
+    },
   });
 
-  return { items, recent, setStatus, confirm, undo, online, pending, lastUpdateId, clearUndo: () => setLastUpdateId(null) };
+  const clearUndo = useCallback(() => setLastUpdateId(null), []);
+  return { items, recent, setStatus, confirm, undo, online, pending, lastUpdateId, clearUndo };
 }

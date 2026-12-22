@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { StockRepository } from './stock.repository';
+import { StockRepository } from './stock.repository.js';
 
 export interface StockSummary {
   productId: string;

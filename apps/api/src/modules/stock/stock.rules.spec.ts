@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canUndo, haversineKm, isCoolingDown, isStaleUpdate } from './stock.rules';
+import { canUndo, haversineKm, isCoolingDown, isStaleUpdate } from './stock.rules.js';
 
 const t = (s: number) => new Date(1_700_000_000_000 + s * 1000);
 
