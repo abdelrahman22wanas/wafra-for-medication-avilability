@@ -54,6 +54,15 @@ export class StockRepository {
     });
   }
 
+  /** How many approved pharmacies have each medicine in stock. */
+  countPharmacies(filter: { productIds?: string[]; pharmacyIds?: string[] }) {
+    return this.db.stockRecord.groupBy({
+      by: ['productId'],
+      where: { status: 'IN_STOCK', pharmacy: { status: 'APPROVED' }, productId: { in: filter.productIds }, pharmacyId: { in: filter.pharmacyIds } },
+      _count: { _all: true },
+    });
+  }
+
   listShortages(district?: string) {
     return this.db.stockRecord.findMany({
       where: { status: { in: ['LOW', 'OUT'] }, pharmacy: { status: 'APPROVED', district } },

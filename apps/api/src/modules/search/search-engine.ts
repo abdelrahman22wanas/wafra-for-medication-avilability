@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CATALOGUE_READER, STOCK_READER, type CatalogueReader, type StockReader, type SearchResultItem, normalizeQuery } from '@wafra/shared';
+import { CATALOGUE_READER, STOCK_READER, type CatalogueReader, type StockReader, type MedicineSummary, type SearchResultItem, normalizeQuery } from '@wafra/shared';
 import { ResultCache } from './result-cache.js';
 
 export interface SearchParams {
@@ -9,6 +9,11 @@ export interface SearchParams {
   lat?: number;
   lng?: number;
 }
+
+const LIMIT = 20;
+
+const withCounts = (products: MedicineSummary[], counts: Map<string, number>): SearchResultItem[] =>
+  products.map((m) => ({ ...m, availability: { inStockCount: counts.get(m.id) ?? 0 } }));
 
 @Injectable()
 export class SearchEngine {
@@ -27,22 +32,22 @@ export class SearchEngine {
     const cached = this.cache.get(key);
     if (cached) return cached;
 
-    const products = await this.catalogue.queryIndex(normalized, 20);
-    let items: SearchResultItem[] = await Promise.all(
-      products.map(async (m) => ({
-        ...m,
-        availability: await this.stock.getSummary(m.id, p.lat, p.lng),
-      })),
-    );
-
-    if (p.inStock) items = items.filter((i) => (i.availability?.inStockCount ?? 0) > 0);
-    if (p.openNow) {
-      const flags = await Promise.all(items.map((i) => this.stock.hasOpenPharmacyInStock(i.id, p.lat, p.lng)));
-      items = items.filter((_, idx) => flags[idx]);
-    }
-    items = items.slice(0, 20);
+    const items = p.inStock || p.openNow ? await this.available(normalized, p.openNow) : await this.all(normalized);
     this.cache.set(key, items);
     return items;
+  }
+
+  private async all(q: string) {
+    const products = await this.catalogue.queryIndex(q, LIMIT);
+    const counts = await this.stock.countPharmaciesInStock({ productIds: products.map((m) => m.id) });
+    return withCounts(products, counts);
+  }
+
+  /** Stock first, then names: filtering the best 20 names would miss medicines further down the list. */
+  private async available(q: string, openNow?: boolean) {
+    const counts = await this.stock.countPharmaciesInStock({ openNow });
+    if (!counts.size) return [];
+    return withCounts(await this.catalogue.queryIndex(q, LIMIT, [...counts.keys()]), counts);
   }
 
   private cacheKey(normalized: string, p: SearchParams): string {

@@ -86,7 +86,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
               </Notice>
             ) : results.data?.count === 0 ? (
               <Card>
-                <h2 className="font-semibold">{t("noResultsTitle")}</h2>
+                <h2 className="font-semibold">{t(openNow ? "noneOpen" : inStock ? "noneInStock" : "noResultsTitle")}</h2>
                 <ul className="mt-2 list-disc ps-5 text-sm text-text-2">
                   {(inStock || openNow) && <li>{t("tipFilters")}</li>}
                   <li>{t("tipSpelling")}</li>
@@ -97,7 +97,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
             ) : (
               results.data?.results.map((m) => (
                 <MedicineCard key={m.id} m={m}>
-                  {!!m.availability?.inStockCount && (
+                  {m.availability.inStockCount > 0 && (
                     <p className="mt-1 text-sm font-semibold text-in">{t("inStockAt", { count: m.availability.inStockCount })}</p>
                   )}
                 </MedicineCard>

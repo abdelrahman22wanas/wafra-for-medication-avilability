@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { StockReader } from '@wafra/shared';
 import type { StockStatus } from '../../generated/prisma/enums.js';
+import { OpeningHoursService } from '../opening-hours/opening-hours.service.js';
 import { productsById, STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
 import { StatusUpdater } from './status-updater.js';
 import { StockRepository } from './stock.repository.js';
@@ -15,10 +17,11 @@ export interface StockSummary {
 
 /** Exported interface of S8 for M2, M3, M4 and M6. Other modules never touch StockRepository. */
 @Injectable()
-export class StockService {
+export class StockService implements StockReader {
   constructor(
     private readonly repo: StockRepository,
     private readonly updater: StatusUpdater,
+    private readonly hours: OpeningHoursService,
     @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
   ) {}
 
@@ -34,6 +37,13 @@ export class StockService {
       total: rows.length,
       latestConfirmedAt: latest,
     };
+  }
+
+  /** Used by M2's search. A pharmacy without opening hours never counts as open. */
+  async countPharmaciesInStock({ productIds, openNow }: { productIds?: string[]; openNow?: boolean }) {
+    const pharmacyIds = openNow ? await this.hours.listOpenNow() : undefined;
+    const rows = await this.repo.countPharmacies({ productIds, pharmacyIds });
+    return new Map(rows.map((r) => [r.productId, r._count._all]));
   }
 
   // ─── Used by M6 (reports, saved items, insights) ───────────────────────────

@@ -8,7 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { SEARCH_DB, SearchRepository } from './search.repository.js';
 import { SuggestionEngine } from './suggestion-engine.js';
 
-// CATALOGUE_READER comes from CatalogueModule; STOCK_READER is still a stand-in, see stubs/.
+// CATALOGUE_READER comes from CatalogueModule and STOCK_READER from StockModule.
 @Module({
   controllers: [SearchController],
   providers: [SearchEngine, SuggestionEngine, BarcodeResolver, HistoryManager, SearchRepository, CatalogueCommon, { provide: SEARCH_DB, useExisting: PrismaService }],

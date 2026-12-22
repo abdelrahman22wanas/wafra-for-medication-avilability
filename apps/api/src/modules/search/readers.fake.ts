@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { CATALOGUE_READER, type CatalogueReader, type MedicineSummary } from '@wafra/shared';
+import { CATALOGUE_READER, STOCK_READER, type CatalogueReader, type MedicineSummary, type StockReader } from '@wafra/shared';
 
 /** One medicine, for tests that run without a database. */
 const panadol: MedicineSummary = {
@@ -13,6 +13,11 @@ const catalogue: CatalogueReader = {
   listCommon: async () => [panadol],
 };
 
+const stock: StockReader = { countPharmaciesInStock: async () => new Map([[panadol.id, 2]]) };
+
 @Global()
-@Module({ providers: [{ provide: CATALOGUE_READER, useValue: catalogue }], exports: [CATALOGUE_READER] })
-export class FakeCatalogueModule {}
+@Module({
+  providers: [{ provide: CATALOGUE_READER, useValue: catalogue }, { provide: STOCK_READER, useValue: stock }],
+  exports: [CATALOGUE_READER, STOCK_READER],
+})
+export class FakeReadersModule {}

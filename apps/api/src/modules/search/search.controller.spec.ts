@@ -2,11 +2,10 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { InformationModule } from '../information/information.module.js';
-import { FakeCatalogueModule } from './catalogue.fake.js';
+import { FakeReadersModule } from './readers.fake.js';
 import { createFakeSearchDb } from './search-db.fake.js';
 import { SearchModule } from './search.module.js';
 import { SEARCH_DB } from './search.repository.js';
-import { StubsModule } from './stubs/stubs.module.js';
 
 describe('Search and information endpoints', () => {
   let app: INestApplication;
@@ -14,7 +13,7 @@ describe('Search and information endpoints', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
-      imports: [FakeCatalogueModule, StubsModule, SearchModule, InformationModule],
+      imports: [FakeReadersModule, SearchModule, InformationModule],
     })
       .overrideProvider(SEARCH_DB)
       .useValue(createFakeSearchDb())
@@ -26,7 +25,7 @@ describe('Search and information endpoints', () => {
 
   it('GET /search finds Panadol by its Arabic name and records the search', async () => {
     const res = await request(app.getHttpServer()).get('/search').query({ q: 'بنادول' }).set(device).expect(200);
-    expect(res.body.results[0].nameEn).toBe('Panadol');
+    expect(res.body.results[0]).toMatchObject({ nameEn: 'Panadol', availability: { inStockCount: 2 } });
     const recent = await request(app.getHttpServer()).get('/search/recent').set(device).expect(200);
     expect(recent.body[0].query).toBe('بنادول');
   });

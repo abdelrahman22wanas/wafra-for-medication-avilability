@@ -37,7 +37,8 @@ export interface MedicineSummary {
 }
 
 export interface SearchResultItem extends MedicineSummary {
-  availability?: { inStockCount: number; needsCheckCount: number } | null;
+  /** Approved pharmacies that have it in stock. With the "open now" filter, only the open ones. */
+  availability: { inStockCount: number };
 }
 
 export interface MedicineDetails extends MedicineSummary {
@@ -49,14 +50,15 @@ export interface MedicineDetails extends MedicineSummary {
 
 /** Interfaces of other services (PM2). Code against these until they are merged. */
 export interface CatalogueReader {
-  queryIndex(normalized: string, limit: number): Promise<MedicineSummary[]>;
+  /** With `among`, only these product ids can match. */
+  queryIndex(normalized: string, limit: number, among?: string[]): Promise<MedicineSummary[]>;
   getProduct(id: string): Promise<(MedicineSummary & { barcode: string | null; priceAmountPiastres: number | null }) | null>;
   findByBarcode(code: string): Promise<MedicineSummary | null>;
   listCommon(limit: number): Promise<MedicineSummary[]>;
 }
 export interface StockReader {
-  getSummary(productId: string, lat?: number, lng?: number): Promise<{ inStockCount: number; needsCheckCount: number }>;
-  hasOpenPharmacyInStock(productId: string, lat?: number, lng?: number): Promise<boolean>;
+  /** How many approved pharmacies have each medicine in stock. Medicines that none has are left out. */
+  countPharmaciesInStock(filter: { productIds?: string[]; openNow?: boolean }): Promise<Map<string, number>>;
 }
 export const CATALOGUE_READER = 'CATALOGUE_READER';
 export const STOCK_READER = 'STOCK_READER';
