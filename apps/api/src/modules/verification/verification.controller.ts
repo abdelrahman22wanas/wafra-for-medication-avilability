@@ -17,7 +17,8 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import { type AuthUser, CurrentUser, Roles } from '../../common/auth.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
-import { type LicenseFile, VerificationService } from './verification.service.js';
+import { ApprovalManager } from './approval.manager.js';
+import { type LicenseFile, RegistrationManager } from './registration.manager.js';
 
 const LICENSE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_LICENSE_BYTES = 3 * 1024 * 1024;
@@ -50,7 +51,10 @@ const statusQuery = z.enum(['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED']).opt
 @ApiTags('verification')
 @Controller()
 export class VerificationController {
-  constructor(private readonly verification: VerificationService) {}
+  constructor(
+    private readonly registrations: RegistrationManager,
+    private readonly approvals: ApprovalManager,
+  ) {}
 
   @Roles('PHARMACIST')
   @Post('pharmacies/register')
@@ -66,25 +70,25 @@ export class VerificationController {
     @Body(new ZodPipe(registerBody)) body: z.infer<typeof registerBody>,
     @UploadedFile() file: LicenseFile | undefined,
   ) {
-    return this.verification.register(user.id, body, file);
+    return this.registrations.register(user.id, body, file);
   }
 
   @Roles('PHARMACIST')
   @Get('pharmacies/me/status')
   myStatus(@CurrentUser() user: AuthUser) {
-    return this.verification.statusForOwner(user.id);
+    return this.registrations.statusForOwner(user.id);
   }
 
   @Roles('ADMIN')
   @Get('admin/pharmacies')
   list(@Query('status', new ZodPipe(statusQuery)) status: z.infer<typeof statusQuery>) {
-    return this.verification.list(status);
+    return this.approvals.list(status);
   }
 
   @Roles('ADMIN')
   @Get('admin/pharmacies/:id/license')
   async license(@Param('id') id: string, @Res({ passthrough: true }) res: Response) {
-    const file = await this.verification.licenseFile(id);
+    const file = await this.approvals.licenseFile(id);
     res.set({
       'Content-Type': file.type,
       'Content-Disposition': `inline; filename="${encodeURIComponent(file.name)}"`,
@@ -96,7 +100,7 @@ export class VerificationController {
   @Post('admin/pharmacies/:id/approve')
   @HttpCode(200)
   approve(@Param('id') id: string, @CurrentUser() admin: AuthUser) {
-    return this.verification.approve(id, admin.id);
+    return this.approvals.approve(id, admin.id);
   }
 
   @Roles('ADMIN')
@@ -107,6 +111,6 @@ export class VerificationController {
     @CurrentUser() admin: AuthUser,
     @Body(new ZodPipe(rejectBody)) body: z.infer<typeof rejectBody>,
   ) {
-    return this.verification.reject(id, admin.id, body.reason);
+    return this.approvals.reject(id, admin.id, body.reason);
   }
 }

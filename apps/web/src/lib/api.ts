@@ -13,13 +13,39 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; body?: unknown; form?: FormData; signal?: AbortSignal };
+type Options = {
+  method?: string;
+  body?: unknown;
+  form?: FormData;
+  signal?: AbortSignal;
+  /** Send the anonymous device ID. Needed by search history, barcode links and reports (NFR4). */
+  device?: boolean;
+};
+
+let memoryDeviceId: string | undefined;
+
+/** Random ID kept on this phone. It is never tied to the phone number. */
+function deviceId(): string {
+  try {
+    const saved = localStorage.getItem("wafra-device-id");
+    if (saved) return saved;
+    const id = crypto.randomUUID();
+    localStorage.setItem("wafra-device-id", id);
+    return id;
+  } catch {
+    // Storage is blocked: keep one ID until the page is closed.
+    return (memoryDeviceId ??= crypto.randomUUID());
+  }
+}
 
 export async function api<T = unknown>(path: string, opts: Options = {}): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method: opts.method ?? (opts.body || opts.form ? "POST" : "GET"),
     credentials: "same-origin",
-    headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers: {
+      ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(opts.device ? { "x-device-id": deviceId() } : {}),
+    },
     body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
     signal: opts.signal,
   });
