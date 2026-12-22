@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { isActive, type Order, OrderCard, useOrderErrorText } from "./order-card";
 import { OrderLists } from "./order-lists";
 
-type PatientOrder = Order & { pharmacy: { name: string; district: string; address: string; phone: string } };
+export type PatientOrder = Order & { pharmacy: { id: string; name: string; district: string; address: string; phone: string; latitude: number; longitude: number } };
 
 /** The patient's reservations. */
 export function OrdersScreen() {
@@ -24,12 +24,18 @@ export function OrdersScreen() {
         </Card>
       }
     >
-      {(o) => <PatientOrderCard key={o.id} order={o} />}
+      {(o) => (
+        <PatientOrderCard key={o.id} order={o}>
+          <ButtonLink href={`/app/orders/${o.id}`} size="md" variant="ghost">
+            {t("details")}
+          </ButtonLink>
+        </PatientOrderCard>
+      )}
     </OrderLists>
   );
 }
 
-function PatientOrderCard({ order: o }: { order: PatientOrder }) {
+export function PatientOrderCard({ order: o, children }: { order: PatientOrder; children?: React.ReactNode }) {
   const t = useTranslations("orders");
   const errorText = useOrderErrorText();
   const qc = useQueryClient();
@@ -74,6 +80,7 @@ function PatientOrderCard({ order: o }: { order: PatientOrder }) {
           )}
         </>
       )}
+      {children}
     </OrderCard>
   );
 }

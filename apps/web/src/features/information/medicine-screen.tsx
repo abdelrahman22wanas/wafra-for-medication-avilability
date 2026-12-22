@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { MedicineDetails } from "@wafra/shared";
 import { ButtonLink, Card, Notice, Spinner, TopBar } from "@/components/ui";
+import { Alternatives } from "@/features/catalogue/alternatives";
 import { MedicinePharmacies } from "@/features/reports/medicine-pharmacies";
 import { SaveButton } from "@/features/saved-items/save-button";
 import { api } from "@/lib/api";
@@ -32,7 +33,7 @@ export function MedicineScreen({ id }: { id: string }) {
         [t("form"), m.form && t(`forms.${m.form}`)],
         [t("packSize"), m.packSize],
         [t("ingredients"), m.activeIngredients.join(", ")],
-        [t("prescription"), m.prescriptionRequired === null && t("askPharmacist")],
+        [t("prescription"), m.prescriptionRequired === null ? t("askPharmacist") : !m.prescriptionRequired && t("notNeeded")],
         [t("barcode"), m.barcode],
         [
           t("referencePrice"),
@@ -90,6 +91,9 @@ export function MedicineScreen({ id }: { id: string }) {
               </ButtonLink>
             </div>
             <MedicinePharmacies productId={m.id} />
+            <div className="lg:col-span-2">
+              <Alternatives productId={m.id} />
+            </div>
           </div>
         )}
       </div>
