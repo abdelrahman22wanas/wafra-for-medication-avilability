@@ -14,4 +14,10 @@ export class VerificationService {
   findForOwner(userId: string) {
     return this.pharmacies.findByOwner(userId);
   }
+
+  /** Name and map position, for restock alerts near a patient (M5). null if there is no such pharmacy. */
+  async getPharmacyLocation(pharmacyId: string): Promise<{ name: string; lat: number; lng: number } | null> {
+    const p = await this.pharmacies.findLocation(pharmacyId);
+    return p && { name: p.name, lat: p.latitude, lng: p.longitude };
+  }
 }
