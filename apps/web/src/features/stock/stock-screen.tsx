@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Card, type ChipTone, Input, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
 import { ApiError, isOffline } from "@/lib/api";
@@ -49,7 +50,12 @@ export function StockScreen() {
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} type="search" />
         {failed && <Notice type="error">{message(failed)}</Notice>}
 
-        <h2 className="font-semibold">{debounced ? t("results") : t("recent")}</h2>
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          <h2 className="font-semibold">{debounced ? t("results") : t("recent")}</h2>
+          <Link href="/pharmacy/audit" className="text-sm font-semibold text-primary">
+            {t("auditTitle")}
+          </Link>
+        </div>
         {list.isError ? (
           <Notice type="error">
             {message(list.error)}{" "}

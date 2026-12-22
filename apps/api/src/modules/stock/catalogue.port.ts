@@ -19,6 +19,13 @@ export interface StockCatalogue {
 
 export const STOCK_CATALOGUE = Symbol('STOCK_CATALOGUE');
 
+/** The medicines of these rows, each asked for once. */
+export async function productsById(catalogue: StockCatalogue, rows: { productId: string }[]) {
+  const ids = [...new Set(rows.map((r) => r.productId))];
+  const found = await Promise.all(ids.map((id) => catalogue.getProduct(id)));
+  return new Map(ids.map((id, i) => [id, found[i]]));
+}
+
 const SAMPLES: CatalogueProduct[] = [
   { id: 'p1', tradeName: 'Panadol', tradeNameAr: 'بنادول' },
   { id: 'p2', tradeName: 'Panadol Extra', tradeNameAr: 'بنادول اكسترا' },

@@ -15,6 +15,12 @@ export class AlertsController {
     return this.alerts.create(u.id, parseOrThrow(CreateAlertSchema, body));
   }
 
+  /** The medicine a patient is about to follow. */
+  @Get('alerts/medicine/:productId')
+  medicine(@Param('productId') productId: string) {
+    return this.alerts.product(productId);
+  }
+
   @Get('alerts')
   list(@CurrentUser() u: AuthUser) {
     return this.alerts.list(u.id);
