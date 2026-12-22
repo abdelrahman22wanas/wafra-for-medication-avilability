@@ -110,9 +110,9 @@ function HoursEditor({ initial }: { initial: Period[] }) {
             {periods.map((r) => (
               <div key={r.key} className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
-                  <Input type="time" required value={r.opensAt} aria-label={t("opensOn", { day })} onChange={(e) => edit(r.key, { opensAt: e.target.value })} />
+                  <Input type="time" required className="min-w-0 !px-2 [&::-webkit-calendar-picker-indicator]:ms-0" value={r.opensAt} aria-label={t("opensOn", { day })} onChange={(e) => edit(r.key, { opensAt: e.target.value })} />
                   <span className="text-sm text-text-2">{t("to")}</span>
-                  <Input type="time" required value={r.closesAt} aria-label={t("closesOn", { day })} onChange={(e) => edit(r.key, { closesAt: e.target.value })} />
+                  <Input type="time" required className="min-w-0 !px-2 [&::-webkit-calendar-picker-indicator]:ms-0" value={r.closesAt} aria-label={t("closesOn", { day })} onChange={(e) => edit(r.key, { closesAt: e.target.value })} />
                   <button
                     type="button"
                     aria-label={t("removeFrom", { day })}
