@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
+/* Wafra design tokens. Same names and values as the Figma "Design System" page. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #0b5d52;
+  --primary-hover: #094c43;
+  --primary-bright: #12806f;
+  --primary-soft: #cfe5e0;
+  --primary-tint: #e8f2ef;
+  --primary-strong: #063d36;
+  --accent: #e07a3f; /* never for text */
+  --on-primary: #ffffff;
+
+  --bg: #f7f3ea;
+  --surface: #ffffff;
+  --sunken: #efe9dd;
+  --border: #e7e0d1;
+  --text: #1a1d1c;
+  --text-2: #4b5250;
+  --muted: #6b716f;
+
+  --in: #15803d;
+  --in-bg: #dcfce7;
+  --low: #b45309;
+  --low-bg: #fef3c7;
+  --out: #b91c1c;
+  --out-bg: #fee2e2;
+  --unc: #57534e;
+  --unc-bg: #eeebe5;
+  --nc: #1d4ed8;
+  --nc-bg: #dbeafe;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+[data-theme="dark"] {
+  --primary: #3fb5a1;
+  --primary-hover: #5cc6b4;
+  --primary-bright: #5cc6b4;
+  --primary-soft: #1f3f3a;
+  --primary-tint: #16302c;
+  --primary-strong: #a7e3d8;
+  --on-primary: #06231f;
+  --bg: #0f1513;
+  --surface: #161e1b;
+  --sunken: #1c2622;
+  --border: #2a3632;
+  --text: #ecefed;
+  --text-2: #b7c0bc;
+  --muted: #8b9692;
+  --in: #4ade80;
+  --in-bg: #12301f;
+  --low: #fbbf24;
+  --low-bg: #33270b;
+  --out: #f87171;
+  --out-bg: #3a1616;
+  --unc: #c7c2bb;
+  --unc-bg: #2a2724;
+  --nc: #93b4ff;
+  --nc-bg: #172447;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  [data-theme="system"] {
+    --primary: #3fb5a1;
+    --primary-hover: #5cc6b4;
+    --primary-bright: #5cc6b4;
+    --primary-soft: #1f3f3a;
+    --primary-tint: #16302c;
+    --primary-strong: #a7e3d8;
+    --on-primary: #06231f;
+    --bg: #0f1513;
+    --surface: #161e1b;
+    --sunken: #1c2622;
+    --border: #2a3632;
+    --text: #ecefed;
+    --text-2: #b7c0bc;
+    --muted: #8b9692;
+    --in: #4ade80;
+    --in-bg: #12301f;
+    --low: #fbbf24;
+    --low-bg: #33270b;
+    --out: #f87171;
+    --out-bg: #3a1616;
+    --unc: #c7c2bb;
+    --unc-bg: #2a2724;
+    --nc: #93b4ff;
+    --nc-bg: #172447;
   }
 }
 
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-strong: var(--primary-strong);
+  --color-accent: var(--accent);
+  --color-on-primary: var(--on-primary);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-in: var(--in);
+  --color-in-bg: var(--in-bg);
+  --color-low: var(--low);
+  --color-low-bg: var(--low-bg);
+  --color-out: var(--out);
+  --color-out-bg: var(--out-bg);
+  --color-unc: var(--unc);
+  --color-unc-bg: var(--unc-bg);
+  --color-nc: var(--nc);
+  --color-nc-bg: var(--nc-bg);
+
+  --font-sans: var(--font-plex-arabic), var(--font-plex), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgb(26 29 28 / 0.06), 0 1px 3px rgb(26 29 28 / 0.04);
+  --shadow-sheet: 0 -8px 32px rgb(26 29 28 / 0.16);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-bright);
+  outline-offset: 2px;
 }

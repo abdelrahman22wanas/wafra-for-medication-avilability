@@ -1,0 +1,16 @@
+# Local database for development: `docker compose up -d`
+# Then set DATABASE_URL=postgresql://wafra:wafra@localhost:5432/wafra in .env
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: wafra
+      POSTGRES_PASSWORD: wafra
+      POSTGRES_DB: wafra
+    ports:
+      - '5432:5432'
+    volumes:
+      - wafra-db:/var/lib/postgresql/data
+
+volumes:
+  wafra-db:
