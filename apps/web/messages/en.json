@@ -175,5 +175,51 @@
   "placeholder": {
     "patientHome": "Search and medicine pages",
     "stock": "Stock tools"
+  },
+  "search": {
+    "homeTitle": "Find your medicine",
+    "placeholder": "Search by medicine name",
+    "scan": "Scan barcode",
+    "recent": "Recent searches",
+    "noRecent": "Your searches will appear here.",
+    "clear": "Clear all",
+    "common": "Common medicines",
+    "filters": "Filters",
+    "inStock": "In stock",
+    "openNow": "Open now",
+    "noResultsTitle": "No medicine found",
+    "tipSpelling": "Check the spelling or try the Arabic or English name.",
+    "tipIngredient": "Try the active ingredient, for example paracetamol.",
+    "tipBarcode": "Scan the barcode on the box.",
+    "inStockAt": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}}",
+    "title": "Search",
+    "suggestions": "Suggestions",
+    "typeToSearch": "Type a medicine name to search.",
+    "noCommon": "No medicines to show yet.",
+    "removeNamed": "Remove {query}",
+    "tipFilters": "Turn off the filters."
+  },
+  "scan": {
+    "title": "Scan barcode",
+    "camera": "Camera view",
+    "manual": "Or type the barcode number",
+    "find": "Find",
+    "invalid": "A barcode has 8 to 14 digits.",
+    "noCamera": "The camera is not available. Type the barcode number instead.",
+    "unknownTitle": "We do not know this barcode yet",
+    "unknownBody": "Barcode {code} is not linked to a medicine. Search for the medicine and link it.",
+    "searchToLink": "Search for the medicine"
+  },
+  "medicine": {
+    "strength": "Strength",
+    "form": "Form",
+    "packSize": "Pack size",
+    "ingredients": "Active ingredients",
+    "barcode": "Barcode",
+    "referencePrice": "Reference price",
+    "priceNotice": "This price is a reference only. The pharmacy sets the final price.",
+    "prescriptionRequired": "This medicine needs a prescription.",
+    "follow": "Alert me when it is in stock",
+    "title": "Medicine"
   }
 }

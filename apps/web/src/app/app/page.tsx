@@ -1,6 +1,5 @@
-import { OwnerPlaceholder } from "@/components/shell/placeholder";
+import { PatientHome } from "@/features/search/patient-home";
 
-// M2 replaces this file with the patient home and search (S5).
-export default function PatientHome() {
-  return <OwnerPlaceholder path="/app" />;
+export default function PatientHomePage() {
+  return <PatientHome />;
 }
