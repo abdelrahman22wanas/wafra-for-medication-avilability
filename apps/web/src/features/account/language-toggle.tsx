@@ -25,7 +25,7 @@ export function LanguageToggle({ saveToAccount = false }: { saveToAccount?: bool
       }
       className="inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold hover:bg-primary-tint disabled:opacity-60"
     >
-      <Icon name="globe" size={16} />
+      <Icon name="globe" size={16} className="max-[24rem]:hidden" />
       {t("switchLanguage")}
     </button>
   );

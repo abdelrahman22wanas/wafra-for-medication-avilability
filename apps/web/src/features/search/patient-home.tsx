@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Icon, Notice, Spinner } from "@/components/ui";
+import { ThemeToggle } from "@/features/account/theme-toggle";
 import { useErrorText } from "@/lib/use-error-text";
 import { MedicineCard } from "./medicine-card";
 import { SearchBar } from "./search-bar";
@@ -25,7 +26,10 @@ export function PatientHome() {
   return (
     <main className="flex flex-col gap-6 p-4 md:gap-10 md:p-0">
       <section className="flex flex-col gap-5 md:gap-7 md:rounded-2xl md:bg-primary-tint md:px-12 md:py-14">
-        <h1 className="max-w-3xl type-hero max-md:type-title">{t("homeTitle")}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="max-w-3xl type-hero max-md:type-title">{t("homeTitle")}</h1>
+          <ThemeToggle saveToAccount className="md:hidden" />
+        </div>
         <SearchBar value={q} onChange={setQ} onSubmit={() => go(q)} />
         {remove.isError && <Notice type="error">{errorText(remove.error)}</Notice>}
         {recent.isError && <Notice type="error">{errorText(recent.error)}</Notice>}

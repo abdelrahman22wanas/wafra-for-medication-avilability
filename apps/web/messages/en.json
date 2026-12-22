@@ -106,6 +106,8 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Same as device",
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode",
     "about": "About your data",
     "privacy": "Privacy policy",
     "location": "Why we ask for location",

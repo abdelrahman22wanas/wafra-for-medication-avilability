@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/icon";
 import { Wordmark } from "@/components/site/wordmark";
 import { LanguageToggle } from "@/features/account/language-toggle";
+import { ThemeToggle } from "@/features/account/theme-toggle";
 import { api } from "@/lib/api";
 import { ADMIN_NAV } from "./nav-config";
 
@@ -44,8 +45,9 @@ export function AdminSidebar({ name }: { name: string }) {
       </nav>
       <div className="flex items-center gap-4 px-2 text-sm max-lg:mt-2 lg:mt-auto lg:flex-col lg:items-start lg:gap-3">
         <p className="truncate opacity-80 max-lg:hidden">{name}</p>
-        <div className="lg:-ms-3 [&_button]:hover:bg-white/10">
+        <div className="flex items-center lg:-ms-3 [&_button]:hover:bg-white/10">
           <LanguageToggle />
+          <ThemeToggle />
         </div>
         <button
           type="button"

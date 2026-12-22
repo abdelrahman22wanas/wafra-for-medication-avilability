@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { NavItem } from "@/components/shell/nav-config";
 import { Icon } from "@/components/ui/icon";
 import { LanguageToggle } from "@/features/account/language-toggle";
+import { ThemeToggle } from "@/features/account/theme-toggle";
 import { Wordmark } from "./wordmark";
 
 /** Header of the signed-in areas on tablets and desktops. Phones use BottomNav instead. */
@@ -58,6 +59,7 @@ export function AppHeader({ items, home, search = false }: { items: NavItem[]; h
               />
             </form>
           )}
+          <ThemeToggle saveToAccount />
           <LanguageToggle saveToAccount />
           {settings && (
             <Link
@@ -80,8 +82,8 @@ export function PublicHeader({ links = false }: { links?: boolean }) {
   const t = useTranslations("site");
   return (
     <header className="bg-surface">
-      <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 md:gap-6 md:px-8">
-        <span className="text-primary">
+      <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 max-[24rem]:px-3 md:gap-6 md:px-8">
+        <span className="text-primary max-[24rem]:[&_svg]:hidden">
           <Wordmark />
         </span>
         {links && (
@@ -94,10 +96,11 @@ export function PublicHeader({ links = false }: { links?: boolean }) {
             </a>
           </nav>
         )}
-        <div className="ms-auto flex items-center gap-2 md:gap-3">
+        <div className="ms-auto flex items-center md:gap-3">
+          <ThemeToggle />
           <LanguageToggle />
           {links && (
-            <Link href="/login" className="inline-flex h-11 items-center rounded-3xl bg-primary px-5 text-sm font-semibold whitespace-nowrap text-on-primary hover:bg-primary-hover">
+            <Link href="/login" className="inline-flex h-11 items-center rounded-3xl bg-primary px-5 max-[24rem]:px-4 text-sm font-semibold whitespace-nowrap text-on-primary hover:bg-primary-hover">
               {t("signIn")}
             </Link>
           )}
