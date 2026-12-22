@@ -17,9 +17,9 @@ export function MedicineInfo({ m, children }: { m: MedicineSummary; children?: R
         <p className="text-sm text-text-2">
           <bdi>{ar ? m.nameEn : m.nameAr}</bdi>
         </p>
-        <p className="text-xs text-muted">
+        <p className="flex flex-wrap gap-x-3 text-xs text-muted">
           {[m.strength, m.form && t(`forms.${m.form}`), m.packSize].filter(Boolean).map((fact, i) => (
-            <bdi key={i} className="me-3">
+            <bdi key={i}>
               {fact}
             </bdi>
           ))}
