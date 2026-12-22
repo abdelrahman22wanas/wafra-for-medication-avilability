@@ -187,7 +187,10 @@ export function Notice({ type = "info", children }: { type?: keyof typeof notice
 
 // ─── Top bar ─────────────────────────────────────────────────────────────────
 
-export function TopBar({ title, back, backLabel }: { title: string; back?: string; backLabel: string }) {
+/** `backLabel` is needed only with `back`: it is the translated name of the back link. */
+type TopBarProps = { title: string } & ({ back: string; backLabel: string } | { back?: undefined; backLabel?: undefined });
+
+export function TopBar({ title, back, backLabel }: TopBarProps) {
   return (
     <header className="flex h-14 items-center gap-1 px-2">
       {back && (

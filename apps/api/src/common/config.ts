@@ -11,9 +11,12 @@ export const config = {
     }
     return 'dev-only-secret-change-me-dev-only-secret';
   },
-  /** "dev" logs the code and returns it in the response; anything else would call a real SMS gateway. */
+  /**
+   * "dev" logs the code and returns it in the response; anything else would call a real SMS gateway.
+   * In production "dev" must be asked for by name: it lets anyone sign in with any phone number.
+   */
   get smsMode() {
-    return process.env.SMS_MODE ?? 'dev';
+    return process.env.SMS_MODE || (this.isProduction ? 'unset' : 'dev');
   },
   /** Lets other members call protected routes before signing in, with an `x-dev-user` header. Never in production. */
   get devAuth() {
