@@ -136,3 +136,25 @@ model VerificationDecision {
 
   @@index([pharmacyId])
 }
+
+// ─── D4 SearchDB · owner M2 ─────────────────────────────────────────────────
+
+model RecentSearch {
+  id        String   @id @default(cuid())
+  deviceId  String // anonymous device ID, never a phone number (NFR4)
+  query     String
+  createdAt DateTime @default(now())
+
+  @@unique([deviceId, query])
+  @@index([deviceId, createdAt])
+}
+
+model BarcodeLink {
+  id        String   @id @default(cuid())
+  barcode   String   @unique
+  productId String // Product.id (M3); no foreign key until M3's table is merged
+  deviceId  String
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}

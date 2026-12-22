@@ -25,3 +25,6 @@ export enum ReportReason {
   WRONG_ITEM = 'WRONG_ITEM',
   CLOSED = 'CLOSED',
 }
+
+export * from './query-normalizer.js';
+export * from './search.schemas.js';
