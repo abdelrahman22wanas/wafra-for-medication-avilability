@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { VerificationModule } from '../verification/verification.module.js';
-import { catalogueStandIn, STOCK_CATALOGUE } from './catalogue.port.js';
+import { CATALOGUE_READER } from '@wafra/shared';
+import { STOCK_CATALOGUE, stockCatalogue } from './catalogue.port.js';
 import { StockController } from './stock.controller.js';
 import { AlertsController } from './alerts.controller.js';
 import { StockRepository } from './stock.repository.js';
@@ -21,7 +22,7 @@ import { PushClient } from './push-client.js';
   providers: [
     StockRepository, StockService, StatusUpdater, UndoManager, SyncProcessor,
     AuditLogger, ItemLookup, ConfirmationFeed, RestockAlertManager, PushClient,
-    { provide: STOCK_CATALOGUE, useFactory: catalogueStandIn },
+    { provide: STOCK_CATALOGUE, useFactory: stockCatalogue, inject: [CATALOGUE_READER] },
   ],
   exports: [StockService],
 })

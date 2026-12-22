@@ -202,6 +202,66 @@ model SavedPharmacy {
   @@index([userId, createdAt])
 }
 
+// ─── D3 CatalogueDB · owner M3 ──────────────────────────────────────────────
+
+enum MedicineForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  SUSPENSION
+  INJECTION
+  CREAM
+  OINTMENT
+  DROPS
+  GEL
+  SPRAY
+  SACHET
+  SUPPOSITORY
+  INHALER
+  OTHER
+}
+
+/// Filled by prisma/import-medicines.ts.
+model Product {
+  id                   String       @id @default(cuid())
+  tradeName            String
+  tradeNameAr          String?
+  normalizedName       String // searchKey(tradeName)
+  normalizedNameAr     String?
+  searchText           String // both names and the ingredients, as searchKey writes them
+  strength             String?
+  form                 MedicineForm @default(OTHER)
+  packSize             Int?
+  price                Decimal?     @db.Decimal(12, 2) // EGP, for reference only
+  requiresPrescription Boolean? // null = not known; never treat it as "no"
+  barcode              String?      @unique
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @default(now()) @updatedAt
+
+  ingredients ProductIngredient[]
+
+  @@index([form, strength])
+}
+
+model ActiveIngredient {
+  id             String @id @default(cuid())
+  name           String
+  normalizedName String @unique
+
+  products ProductIngredient[]
+}
+
+model ProductIngredient {
+  productId          String
+  activeIngredientId String
+
+  product          Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  activeIngredient ActiveIngredient @relation(fields: [activeIngredientId], references: [id], onDelete: Cascade)
+
+  @@id([productId, activeIngredientId])
+  @@index([activeIngredientId])
+}
+
 // ─── D4 SearchDB · owner M2 ─────────────────────────────────────────────────
 
 model RecentSearch {
@@ -217,7 +277,7 @@ model RecentSearch {
 model BarcodeLink {
   id        String   @id @default(cuid())
   barcode   String   @unique
-  productId String // Product.id (M3); no foreign key until M3's table is merged
+  productId String // Product.id (D3), no foreign key
   deviceId  String
   createdAt DateTime @default(now())
 
@@ -242,7 +302,7 @@ enum StockAction {
 model StockRecord {
   id          String      @id @default(cuid())
   pharmacyId  String
-  productId   String // Product.id (M3); no foreign key until M3's table is merged
+  productId   String // Product.id (D3), no foreign key
   status      StockStatus
   confirmedAt DateTime    @default(now())
   updatedById String

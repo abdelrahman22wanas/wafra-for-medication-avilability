@@ -20,6 +20,20 @@ export function SiteFooter({ className = "" }: { className?: string }) {
             <Wordmark />
           </span>
           <p className="mt-1 text-sm leading-relaxed text-text-2">{t("advice")}</p>
+          <p className="mt-3 text-xs leading-relaxed text-text-2">
+            {t.rich("data", {
+              link: (text) => (
+                <a className="underline" href="https://github.com/mahmoudfalous/eg-drugs">
+                  {text}
+                </a>
+              ),
+              license: (text) => (
+                <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">
+                  <bdi>{text}</bdi>
+                </a>
+              ),
+            })}
+          </p>
         </div>
         <ul className="grid content-start gap-x-10 text-sm sm:grid-cols-2">
           {links.map(([href, label]) => (

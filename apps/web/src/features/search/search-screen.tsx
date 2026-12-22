@@ -46,7 +46,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
                 <Link href={`/app/medicine/${m.id}`} className="flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-primary-tint">
                   <span>{locale === "ar" ? m.nameAr : m.nameEn}</span>
                   <span className="text-xs text-muted">
-                    <bdi dir="ltr">{[m.strength, m.form].filter(Boolean).join(", ")}</bdi>
+                    <bdi>{m.strength}</bdi>
                   </span>
                 </Link>
               </li>

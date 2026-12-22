@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AccountModule } from './modules/account/account.module.js';
+import { CatalogueModule } from './modules/catalogue/catalogue.module.js';
 import { InformationModule } from './modules/information/information.module.js';
 import { SearchModule } from './modules/search/search.module.js';
 import { StubsModule } from './modules/search/stubs/stubs.module.js';
@@ -20,7 +21,8 @@ import { PrismaModule } from './prisma/prisma.service.js';
     ReportsModule, // S9 · M6
     SavedItemsModule, // S10 · M6
     InsightsModule, // S12 · M6
-    StubsModule, // stands in for M3 (catalogue) and M5 (stock) until they are merged
+    CatalogueModule, // S4 · M3
+    StubsModule, // stands in for M5's stock in search
     SearchModule, // S5 · M2; before InformationModule: 'medicines/common' must match before 'medicines/:id'
     InformationModule, // S6 · M2
     StockModule, // S8 · M5

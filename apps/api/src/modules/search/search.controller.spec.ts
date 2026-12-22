@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { InformationModule } from '../information/information.module.js';
+import { FakeCatalogueModule } from './catalogue.fake.js';
 import { createFakeSearchDb } from './search-db.fake.js';
 import { SearchModule } from './search.module.js';
 import { SEARCH_DB } from './search.repository.js';
@@ -13,7 +14,7 @@ describe('Search and information endpoints', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({
-      imports: [StubsModule, SearchModule, InformationModule],
+      imports: [FakeCatalogueModule, StubsModule, SearchModule, InformationModule],
     })
       .overrideProvider(SEARCH_DB)
       .useValue(createFakeSearchDb())

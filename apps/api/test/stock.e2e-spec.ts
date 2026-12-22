@@ -30,28 +30,28 @@ run('S8 + S11 flow (e2e)', () => {
   });
 
   it('updates stock, tells the follower, writes the audit log and undoes once', async () => {
-    await http().put('/api/stock/p1').set(PHARMACIST).send({ status: 'OUT' }).expect(200);
-    const alert = await http().post('/api/alerts').set(PATIENT).send({ productId: 'p1', radiusKm: 50, lat: 30.85, lng: 28.96 }).expect(201);
+    await http().put('/api/stock/egd-24475').set(PHARMACIST).send({ status: 'OUT' }).expect(200);
+    const alert = await http().post('/api/alerts').set(PATIENT).send({ productId: 'egd-24475', radiusKm: 50, lat: 30.85, lng: 28.96 }).expect(201);
 
-    const saved = await http().put('/api/stock/p1').set(PHARMACIST).send({ status: 'IN_STOCK' }).expect(200);
+    const saved = await http().put('/api/stock/egd-24475').set(PHARMACIST).send({ status: 'IN_STOCK' }).expect(200);
     const news = await http().get('/api/notifications').set(PATIENT).expect(200);
-    expect(news.body[0]).toMatchObject({ product: { tradeName: 'Panadol' }, pharmacyName: 'Mediterranean Pharmacy' });
+    expect(news.body[0]).toMatchObject({ product: { tradeName: 'Panadol Advance 500 mg 48 Tablets' }, pharmacyName: 'Mediterranean Pharmacy' });
 
     await http().post(`/api/stock/undo/${saved.body.updateId}`).set(PHARMACIST).expect(201);
     await http().post(`/api/stock/undo/${saved.body.updateId}`).set(PHARMACIST).expect(409);
     const audit = await http().get('/api/stock/audit').set(PHARMACIST).expect(200);
-    expect(audit.body[0]).toMatchObject({ action: 'UNDO', newStatus: 'OUT', product: { id: 'p1' } });
+    expect(audit.body[0]).toMatchObject({ action: 'UNDO', newStatus: 'OUT', product: { id: 'egd-24475' } });
 
     const list = await http().get('/api/alerts').set(PATIENT).expect(200);
-    expect(list.body.find((a: { id: string }) => a.id === alert.body.id).product.tradeName).toBe('Panadol');
+    expect(list.body.find((a: { id: string }) => a.id === alert.body.id).product.tradeName).toBe('Panadol Advance 500 mg 48 Tablets');
     await http().delete(`/api/alerts/${alert.body.id}`).set(as('seed-patient-2')).expect(404);
     await http().delete(`/api/alerts/${alert.body.id}`).set(PATIENT).expect(204);
   });
 
   it('refuses patients, pharmacies that are not approved, and unknown medicines', async () => {
-    await http().put('/api/stock/p1').expect(401);
-    await http().put('/api/stock/p1').set(PATIENT).send({ status: 'LOW' }).expect(403);
-    await http().put('/api/stock/p1').set(as('seed-pharmacist-07')).send({ status: 'LOW' }).expect(403);
+    await http().put('/api/stock/egd-24475').expect(401);
+    await http().put('/api/stock/egd-24475').set(PATIENT).send({ status: 'LOW' }).expect(403);
+    await http().put('/api/stock/egd-24475').set(as('seed-pharmacist-07')).send({ status: 'LOW' }).expect(403);
     await http().put('/api/stock/nope').set(PHARMACIST).send({ status: 'LOW' }).expect(404);
     await http().post('/api/alerts').set(PATIENT).send({ productId: 'nope', radiusKm: 5, lat: 30, lng: 29 }).expect(404);
   });
