@@ -6,6 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Card, Icon, Notice, Spinner, TopBar } from "@/components/ui";
 import { useErrorText } from "@/lib/use-error-text";
+import { ToTop } from "@/components/ui/to-top";
 import { MedicineCard } from "./medicine-card";
 import { SearchBar } from "./search-bar";
 import { useDebounced, useSearch, useSuggest } from "./use-search";
@@ -54,14 +55,14 @@ export function SearchScreen({ submitted }: { submitted: string }) {
           </ul>
         )}
 
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-10">
-          <div className="flex gap-2 lg:flex-col lg:items-start" role="group" aria-label={t("filters")}>
+        <div className="flex flex-col gap-4 lg:gap-6">
+          <div className="flex gap-2" role="group" aria-label={t("filters")}>
             {filters.map(([key, on, set]) => (
               <button
                 key={key}
                 aria-pressed={on}
                 onClick={() => set(!on)}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold ${on ? "border-primary bg-primary-tint text-primary" : "border-border bg-surface text-text-2"}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold ${on ? "border-primary bg-primary-tint text-primary" : "border-field bg-surface text-text"}`}
               >
                 {on && <Icon name="check" size={16} />}
                 {t(key)}
@@ -95,17 +96,20 @@ export function SearchScreen({ submitted }: { submitted: string }) {
                 </ul>
               </Card>
             ) : (
-              results.data?.results.map((m) => (
+              <div className="grid gap-3 lg:grid-cols-2">
+              {results.data?.results.map((m) => (
                 <MedicineCard key={m.id} m={m}>
                   {m.availability.inStockCount > 0 && (
                     <p className="mt-1 text-sm font-semibold text-in">{t("inStockAt", { count: m.availability.inStockCount })}</p>
                   )}
                 </MedicineCard>
-              ))
+              ))}
+              </div>
             )}
           </div>
         </div>
       </div>
+      <ToTop />
     </main>
   );
 }

@@ -24,4 +24,5 @@ const docs = new DocumentBuilder()
   .build();
 SwaggerModule.setup('api/docs', app, () => SwaggerModule.createDocument(app, docs));
 
-await app.listen(process.env.PORT ?? 4000);
+// Not awaited: Vercel opens the port only after this file has finished loading.
+void app.listen(process.env.PORT ?? 4000);

@@ -22,3 +22,4 @@ apps/api/src/generated/
 
 # written by `next dev`
 apps/web/AGENTS.md
+.vercel

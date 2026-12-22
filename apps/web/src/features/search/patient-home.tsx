@@ -27,43 +27,33 @@ export function PatientHome() {
       <section className="flex flex-col gap-5 md:gap-7 md:rounded-2xl md:bg-primary-tint md:px-12 md:py-14">
         <h1 className="max-w-3xl type-hero max-md:type-title">{t("homeTitle")}</h1>
         <SearchBar value={q} onChange={setQ} onSubmit={() => go(q)} />
-      </section>
-
-      <section aria-labelledby="recent" className="flex flex-col gap-2">
-        <div className="flex min-h-11 items-center justify-between">
-          <h2 id="recent" className="type-section">
-            {t("recent")}
-          </h2>
-          {!!recent.data?.length && (
+        {remove.isError && <Notice type="error">{errorText(remove.error)}</Notice>}
+        {recent.isError && <Notice type="error">{errorText(recent.error)}</Notice>}
+        {!!recent.data?.length && (
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="recent" className="me-1 text-sm font-semibold text-text-2">
+              {t("recent")}
+            </h2>
+            <ul aria-labelledby="recent" className="contents">
+              {recent.data.map((r) => (
+                <li key={r.id} className="flex max-w-full items-center rounded-full bg-surface text-sm">
+                  <button className="min-h-11 min-w-0 truncate ps-4 pe-1" onClick={() => go(r.query)}>
+                    {r.query}
+                  </button>
+                  <button
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-2"
+                    aria-label={t("removeNamed", { query: r.query })}
+                    onClick={() => remove.mutate(r.id)}
+                  >
+                    <Icon name="x" size={16} />
+                  </button>
+                </li>
+              ))}
+            </ul>
             <Button size="md" variant="ghost" loading={remove.isPending} onClick={() => remove.mutate(undefined)}>
               {t("clear")}
             </Button>
-          )}
-        </div>
-        {remove.isError && <Notice type="error">{errorText(remove.error)}</Notice>}
-        {recent.isLoading ? (
-          <Spinner className="text-muted" />
-        ) : recent.isError ? (
-          <Notice type="error">{errorText(recent.error)}</Notice>
-        ) : recent.data?.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {recent.data.map((r) => (
-              <li key={r.id} className="flex items-center rounded-full bg-primary-tint text-sm">
-                <button className="min-h-11 ps-4 pe-1" onClick={() => go(r.query)}>
-                  {r.query}
-                </button>
-                <button
-                  className="inline-flex size-11 items-center justify-center text-text-2"
-                  aria-label={t("removeNamed", { query: r.query })}
-                  onClick={() => remove.mutate(r.id)}
-                >
-                  <Icon name="x" size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-text-2">{t("noRecent")}</p>
+          </div>
         )}
       </section>
 

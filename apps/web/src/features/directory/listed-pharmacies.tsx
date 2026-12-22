@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Icon, Input } from "@/components/ui";
+import { ToTop } from "@/components/ui/to-top";
 import { LoadState } from "@/components/ui/load-state";
 import { useDebounced } from "@/features/search/use-search";
 import { api } from "@/lib/api";
@@ -78,7 +79,7 @@ export function ListedPharmacies() {
           )}
           <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {data.pharmacies.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="scroll-reveal">
                 <Card className="flex h-full flex-col gap-2">
                   <h3 className="font-semibold">
                     <bdi>{t("named", { name: p.name })}</bdi>
@@ -104,6 +105,7 @@ export function ListedPharmacies() {
             ))}
           </ul>
           {data.pages > 1 && <Pager page={page} pages={data.pages} onChange={setPage} />}
+          <ToTop />
         </>
       )}
     </div>

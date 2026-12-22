@@ -28,6 +28,14 @@ Everything below lives in `src/app/globals.css` and `src/components/ui`. Use tho
 - Cards 24 px (`rounded-2xl`), buttons and menu items are pills, inputs 12 px (`rounded-xl`).
 - Steps of 4 px. Card padding 16 to 20 px. Page width 1200 px. Buttons at least 44 px high.
 
+## Motion
+
+- Motion explains something or answers the reader. The landing page has the scroll story; working screens stay quiet.
+- `scroll-reveal` (CSS only) lets a card settle as it scrolls into view. Use it on lists of cards, not on tables, forms or anything urgent.
+- `useScrollMotion` loads GSAP after the page is on screen, for work CSS cannot do. Today that is `CoastMap travel` and `StockStory`.
+- Everything must be readable with no animation at all. Animate `transform`, `opacity` or `clip-path`, never size or position.
+- Respect `prefers-reduced-motion`: `motion-safe:` in classes, `gsap.matchMedia()` in scripts.
+
 ## Before a pull request
 
 Check 390 px and desktop, Arabic and English, light and dark. Text needs 4.5:1 contrast, or 3:1 from 24 px.

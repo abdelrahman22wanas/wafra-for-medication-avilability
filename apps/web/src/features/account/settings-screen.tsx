@@ -65,10 +65,12 @@ export function SettingsScreen({
   }
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-6 md:max-w-3xl md:gap-8 md:px-0 md:pt-0">
+    <div className="flex flex-col gap-5 px-4 pt-6 md:gap-8 md:px-0 md:pt-0">
       <h1 className="type-title">{t("title")}</h1>
       {error && <Notice type="error">{error}</Notice>}
 
+      <div className="grid items-start gap-5 md:gap-8 lg:grid-cols-[3fr_2fr]">
+        <div className="flex flex-col gap-5 md:gap-8">
       <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
         <IconTile name="user" />
         <div>
@@ -105,6 +107,8 @@ export function SettingsScreen({
         </Row>
       </Group>
 
+        </div>
+        <div className="flex flex-col gap-5 md:gap-8">
       <Group title={t("about")}>
         <LinkRow icon="file" label={t("privacy")} href="/policies/privacy" />
         <LinkRow icon="map-pin" label={t("location")} href="/policies/location" />
@@ -129,6 +133,8 @@ export function SettingsScreen({
           <span className="block text-sm text-text-2">{t("deleteBody")}</span>
         </span>
       </button>
+        </div>
+      </div>
 
       <dialog
         ref={dialog}
