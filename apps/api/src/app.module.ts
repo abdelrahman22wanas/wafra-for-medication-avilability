@@ -10,6 +10,7 @@ import { VerificationModule } from './modules/verification/verification.module.j
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SavedItemsModule } from './modules/saved-items/saved-items.module.js';
 import { InsightsModule } from './modules/insights/insights.module.js';
+import { PaymentModule } from './modules/payment/payment.module.js';
 import { PrismaModule } from './prisma/prisma.service.js';
 
 @Module({
@@ -25,6 +26,7 @@ import { PrismaModule } from './prisma/prisma.service.js';
     InformationModule, // S6 · M2
     StockModule, // S8 · M5
     OpeningHoursModule, // S11 · M5
+    PaymentModule, // S13 · M4
     // Add your module here in your own PR, one line each.
   ],
   controllers: [AppController],

@@ -48,6 +48,7 @@ model User {
   notifications   Notification[]
   savedMedicines  SavedMedicine[]
   savedPharmacies SavedPharmacy[]
+  orders          Order[]
 }
 
 /// One-time sign-in code. Only a hash of the code is stored (FR1, 1.1 to 1.5).
@@ -128,6 +129,7 @@ model Pharmacy {
   stockRecords StockRecord[]
   stockAudits  StockAudit[]
   openingHours OpeningHours[]
+  orders       Order[]
 
   @@index([status])
 }
@@ -372,4 +374,43 @@ model OpeningHours {
   pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
 
   @@index([pharmacyId, weekday])
+}
+
+// ─── D8 OrderDB · owner M4 ──────────────────────────────────────────────────
+
+/// Reservations are paid at the pharmacy. Paymob (D9) will add PENDING_PAYMENT and PAID.
+enum OrderStatus {
+  RESERVED // the pharmacy has not prepared it yet
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  code        String      @unique // the patient shows it at the pharmacy, so it never needs their phone number
+  patientId   String
+  pharmacyId  String
+  status      OrderStatus @default(RESERVED)
+  cancelledBy Role? // PATIENT or PHARMACIST, only when CANCELLED
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  patient  User        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  pharmacy Pharmacy    @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  items    OrderItem[]
+
+  @@index([patientId, createdAt])
+  @@index([pharmacyId, status, createdAt])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String // Product.id (D3), no foreign key
+  quantity  Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

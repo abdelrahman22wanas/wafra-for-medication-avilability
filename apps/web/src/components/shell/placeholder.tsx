@@ -15,9 +15,8 @@ export async function OwnerPlaceholder({ path }: { path: string }) {
       <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-sunken text-muted">
         <Icon name={item?.icon ?? "package"} size={26} />
       </span>
-      <h1 className="text-lg font-semibold">{item ? tn(item.label) : path}</h1>
-      <p className="max-w-xs text-sm text-text-2">{t("comingSoon", { owner: item?.owner ?? "the team" })}</p>
-      <code className="rounded bg-sunken px-2 py-1 font-mono text-xs text-muted">{path}</code>
+      <h1 className="text-lg font-semibold">{item ? tn(item.label) : t("notFound")}</h1>
+      <p className="max-w-xs text-sm text-text-2">{t("comingSoon")}</p>
     </div>
   );
 }

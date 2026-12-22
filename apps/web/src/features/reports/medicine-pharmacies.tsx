@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, type ChipTone, Icon, Notice, Spinner, StatusChip } from "@/components/ui";
+import { ReserveSheet } from "@/features/payment/reserve-sheet";
 import { SaveButton } from "@/features/saved-items/save-button";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/use-error-text";
@@ -24,11 +25,13 @@ type StockRecord = {
 /** Where this medicine is, with save and report. M4's ranked pharmacy list can take over and reuse ReportSheet. */
 export function MedicinePharmacies({ productId }: { productId: string }) {
   const t = useTranslations("reports");
+  const to = useTranslations("orders");
   const ts = useTranslations("stock");
   const tc = useTranslations("common");
   const format = useFormatter();
   const errorText = useErrorText();
   const [reporting, setReporting] = useState<StockRecord | null>(null);
+  const [reserving, setReserving] = useState<StockRecord | null>(null);
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["stock-records", productId],
     queryFn: () => api<StockRecord[]>(`/reports/records?productId=${encodeURIComponent(productId)}`),
@@ -61,7 +64,7 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
       {!!data?.length && (
         <ul className="divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
           {data.map((r) => (
-            <li key={r.stockRecordId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:grid-cols-[1fr_14rem_auto_auto] md:px-5">
+            <li key={r.stockRecordId} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:grid-cols-[1fr_12.25rem_6rem_auto_auto] md:gap-x-3 md:px-5">
               <div className="min-w-0">
                 <h3 className="font-semibold">
                   <bdi>{r.pharmacyName}</bdi>
@@ -79,6 +82,14 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
                   {t("confirmedAt", { time: format.dateTime(new Date(r.confirmedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })}
                 </p>
               </div>
+              {/* The empty cell keeps the columns in line when a pharmacy has run out. */}
+              <div className={r.status === "OUT" ? "max-md:hidden" : "max-md:order-last max-md:col-span-2"}>
+                {r.status !== "OUT" && (
+                  <Button size="md" full aria-label={to("reserveAt", { name: r.pharmacyName })} onClick={() => setReserving(r)}>
+                    {to("reserve")}
+                  </Button>
+                )}
+              </div>
               <div className="flex items-center justify-end max-md:col-start-2 md:contents">
                 <Button size="md" variant="ghost" className="max-md:!px-3" aria-label={t("reportFor", { name: r.pharmacyName })} onClick={() => setReporting(r)}>
                   <Icon name="flag" size={18} />
@@ -90,6 +101,7 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
           ))}
         </ul>
       )}
+      {reserving && <ReserveSheet stockRecordId={reserving.stockRecordId} pharmacyName={reserving.pharmacyName} onClose={() => setReserving(null)} />}
       {reporting && <ReportSheet stockRecordId={reporting.stockRecordId} pharmacyName={reporting.pharmacyName} onClose={() => setReporting(null)} />}
     </section>
   );
