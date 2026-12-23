@@ -32,18 +32,16 @@ export class RegistrationManager {
     if (existing && existing.status !== 'REJECTED') {
       throw new ConflictException({ code: 'ALREADY_REGISTERED', message: 'Your pharmacy is already registered.' });
     }
-    const sameLicense = await this.pharmacies.findOwnerOfLicense(input.licenseNumber);
-    if (sameLicense && sameLicense.ownerId !== ownerId) {
-      throw new ConflictException({ code: 'LICENSE_TAKEN', message: 'Another pharmacy uses this license number.' });
-    }
 
-    return this.pharmacies.saveForOwner(ownerId, {
+    const saved = await this.pharmacies.saveForOwner(ownerId, {
       ...input,
       licenseFile: new Uint8Array(file.buffer),
       licenseFileName: file.originalname,
       licenseFileType: file.mimetype,
       status: 'PENDING' as const,
     });
+    if (!saved) throw new ConflictException({ code: 'LICENSE_TAKEN', message: 'Another pharmacy uses this license number.' });
+    return saved;
   }
 
   /** What the pharmacist sees on /pharmacy/pending. */

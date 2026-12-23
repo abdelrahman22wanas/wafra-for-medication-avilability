@@ -11,6 +11,7 @@ if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 process.env.SMS_MODE = 'dev';
 
 const run = process.env.DATABASE_URL ? describe : describe.skip;
+const adminLogin = { email: 'admin@wafra.local', password: process.env.ADMIN_SEED_PASSWORD || 'wafra-admin-dev' };
 const phone = () => `+2010${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
 
 run('S1 + S2 flow (e2e)', () => {
@@ -79,7 +80,7 @@ run('S1 + S2 flow (e2e)', () => {
     const admin = request.agent(app.getHttpServer());
     await admin
       .post('/api/admin/auth/login')
-      .send({ email: 'admin@wafra.local', password: process.env.ADMIN_SEED_PASSWORD || 'wafra-admin-dev' })
+      .send(adminLogin)
       .expect(200);
     const queue = await admin.get('/api/admin/pharmacies?status=PENDING').expect(200);
     const mine = queue.body.find((p: { licenseNumber: string }) => p.licenseNumber === license);
@@ -92,5 +93,62 @@ run('S1 + S2 flow (e2e)', () => {
     // Clean up: deleting the account removes the pharmacy too.
     await pharmacist.delete('/api/me').expect(200);
     await pharmacist.get('/api/me').expect(401);
+  });
+
+  describe('license numbers', () => {
+    const agents: ReturnType<typeof request.agent>[] = [];
+    const register = (agent: ReturnType<typeof request.agent>, license: string) =>
+      agent
+        .post('/api/pharmacies/register')
+        .field({ name: 'E2E License Pharmacy', licenseNumber: license, phone: '01012345678', address: '1 Test Street', district: 'North Coast' })
+        .field({ latitude: '30.83', longitude: '28.95' })
+        .attach('license', Buffer.from('%PDF-1.4 test'), { filename: 'license.pdf', contentType: 'application/pdf' });
+    async function pharmacist() {
+      const agent = request.agent(app.getHttpServer());
+      agents.push(agent);
+      await signIn(agent, phone());
+      await agent.post('/api/auth/role').send({ role: 'PHARMACIST' }).expect(200);
+      return agent;
+    }
+    async function queue() {
+      const admin = request.agent(app.getHttpServer());
+      await admin
+        .post('/api/admin/auth/login')
+        .send(adminLogin)
+        .expect(200);
+      return (await admin.get('/api/admin/pharmacies').expect(200)).body as {
+        licenseNumber: string;
+        officialMatches: { name: string; address: string }[];
+      }[];
+    }
+    afterEach(async () => {
+      for (const agent of agents.splice(0)) await agent.delete('/api/me').expect(200);
+    });
+
+    it('accepts a short official number and shows the admin who has it', async () => {
+      await register(await pharmacist(), '٥٨٩').expect(201);
+      const rows = await queue();
+      const mine = rows.find((p) => p.licenseNumber === '589');
+      expect(mine?.officialMatches).toHaveLength(1);
+      expect(mine?.officialMatches[0].address).toBeTruthy();
+      expect(rows.find((p) => p.licenseNumber.startsWith('PH-ALM-'))?.officialMatches).toEqual([]);
+
+      const taken = await register(await pharmacist(), '0589').expect(409);
+      expect(taken.body.code).toBe('LICENSE_TAKEN');
+    });
+
+    it('lets two pharmacies share a number only when the official list does', async () => {
+      await register(await pharmacist(), '103').expect(201);
+      await register(await pharmacist(), '103').expect(201);
+      await register(await pharmacist(), '103').expect(409);
+      expect((await queue()).filter((p) => p.licenseNumber === '103').map((p) => p.officialMatches.length)).toEqual([2, 2]);
+    });
+
+    it('accepts only one of two requests sent at the same time', async () => {
+      const [a, b] = [await pharmacist(), await pharmacist()];
+      const license = `E2E-${Date.now()}`;
+      const sent = await Promise.all([register(a, license), register(b, license)]);
+      expect(sent.map((r) => r.status).sort()).toEqual([201, 409]);
+    });
   });
 });

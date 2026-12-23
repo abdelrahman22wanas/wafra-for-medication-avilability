@@ -112,7 +112,7 @@ model Pharmacy {
   id              String         @id @default(cuid())
   ownerId         String         @unique
   name            String
-  licenseNumber   String         @unique
+  licenseNumber   String // not unique: the official list gives a few numbers to two pharmacies
   phone           String
   address         String
   district        String
@@ -136,6 +136,7 @@ model Pharmacy {
   orders       Order[]
 
   @@index([status])
+  @@index([licenseNumber])
 }
 
 /// The official list of licensed pharmacies in Matrouh, filled by prisma/import-pharmacies.ts.

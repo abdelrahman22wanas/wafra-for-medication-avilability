@@ -19,17 +19,14 @@ import { type AuthUser, CurrentUser, Roles } from '../../common/auth.js';
 import { pharmacyFields } from '../../common/pharmacy-fields.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { ApprovalManager } from './approval.manager.js';
+import { licenseNumberField } from './license-number.js';
 import { type LicenseFile, RegistrationManager } from './registration.manager.js';
 
 const LICENSE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 const MAX_LICENSE_BYTES = 3 * 1024 * 1024;
 
 const registerBody = pharmacyFields.extend({
-  licenseNumber: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9-]{4,30}$/, 'Letters, digits and dashes, 4 to 30 characters.'),
+  licenseNumber: licenseNumberField,
 });
 
 const rejectBody = z.object({

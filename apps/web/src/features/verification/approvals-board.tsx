@@ -21,6 +21,7 @@ interface AdminPharmacy {
   updatedAt: string;
   owner: { phone: string };
   decisions: { decision: string; reason: string | null; createdAt: string; admin: { name: string } }[];
+  officialMatches: { id: string; name: string; address: string }[];
 }
 
 const TONE: Record<PharmacyStatus, ChipTone> = { PENDING: "nc", APPROVED: "in", REJECTED: "out", SUSPENDED: "low" };
@@ -166,6 +167,11 @@ export function ApprovalsBoard() {
                 ))}
               </dl>
 
+              <LicenseCheck
+                matches={selected.officialMatches}
+                sharedWith={rows.filter((r) => r.id !== selected.id && r.licenseNumber === selected.licenseNumber).map((r) => r.name)}
+              />
+
               {selected.licenseFileName && (
                 <a
                   href={`/api/admin/pharmacies/${selected.id}/license`}
@@ -228,5 +234,25 @@ export function ApprovalsBoard() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** Compares the license number with the official Matrouh list. It informs the admin and never decides. */
+function LicenseCheck({ matches, sharedWith }: { matches: AdminPharmacy["officialMatches"]; sharedWith: string[] }) {
+  const t = useTranslations("approvals");
+  return (
+    <>
+      <Notice type={matches.length ? "info" : "medical"}>
+        <p className="font-semibold">{matches.length ? t("listed") : t("notListed")}</p>
+        {matches.map((m) => (
+          <p key={m.id} className="mt-2">
+            <bdi className="block font-semibold">{m.name}</bdi>
+            <bdi className="block font-normal">{m.address}</bdi>
+          </p>
+        ))}
+        <p className="mt-2 font-normal">{matches.length ? t("listedHint") : t("notListedHint")}</p>
+      </Notice>
+      {sharedWith.length > 0 && <Notice type="medical">{t("sharedLicense", { names: sharedWith.join(", ") })}</Notice>}
+    </>
   );
 }

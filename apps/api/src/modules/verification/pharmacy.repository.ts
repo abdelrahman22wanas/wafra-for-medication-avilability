@@ -62,16 +62,25 @@ export class PharmacyRepository {
     });
   }
 
-  findOwnerOfLicense(licenseNumber: string) {
-    return this.db.pharmacy.findUnique({ where: { licenseNumber }, select: { ownerId: true } });
-  }
-
+  /**
+   * Saves the request, or returns null when the license number is taken. A number belongs to one
+   * pharmacy, except the few that the official list gives to more: those may be used that many times.
+   */
   saveForOwner(ownerId: string, data: Omit<Prisma.PharmacyUncheckedCreateInput, 'ownerId'>) {
-    return this.db.pharmacy.upsert({ where: { ownerId }, create: { ownerId, ...data }, update: data, select: pharmacyFields });
+    const { licenseNumber } = data;
+    return this.db.$transaction(async (tx) => {
+      // Two requests with the same number wait for each other, so both cannot pass the check.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${licenseNumber}))`;
+      const used = await tx.pharmacy.count({ where: { licenseNumber, ownerId: { not: ownerId } } });
+      const listed = await tx.listedPharmacy.count({ where: { licenseNumber } });
+      if (used >= Math.max(1, listed)) return null;
+      return tx.pharmacy.upsert({ where: { ownerId }, create: { ownerId, ...data }, update: data, select: pharmacyFields });
+    });
   }
 
-  list(status?: PharmacyStatus) {
-    return this.db.pharmacy.findMany({
+  /** Every request, each with the pharmacies that the official list has under its license number. */
+  async list(status?: PharmacyStatus) {
+    const rows = await this.db.pharmacy.findMany({
       where: status ? { status } : {},
       orderBy: { createdAt: 'asc' },
       select: {
@@ -84,6 +93,12 @@ export class PharmacyRepository {
         },
       },
     });
+    const listed = await this.db.listedPharmacy.findMany({
+      where: { licenseNumber: { in: rows.map((r) => r.licenseNumber) } },
+      orderBy: { id: 'asc' },
+      select: { id: true, name: true, address: true, licenseNumber: true },
+    });
+    return rows.map((r) => ({ ...r, officialMatches: listed.filter((l) => l.licenseNumber === r.licenseNumber) }));
   }
 
   findLicenseFile(id: string) {
