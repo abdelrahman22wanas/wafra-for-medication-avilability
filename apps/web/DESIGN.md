@@ -33,6 +33,7 @@ Everything below lives in `src/app/globals.css` and `src/components/ui`. Use tho
 - Motion explains something or answers the reader. The landing page has the scroll story; working screens stay quiet.
 - `scroll-reveal` (CSS only) lets a card settle as it scrolls into view. Use it on lists of cards, not on tables, forms or anything urgent.
 - `useScrollMotion` loads GSAP after the page is on screen, for work CSS cannot do. Today that is `CoastMap travel` and `StockStory`.
+- `smoothWheel` makes the mouse wheel glide on the landing page only. Working screens keep the browser's own scrolling.
 - Everything must be readable with no animation at all. Animate `transform`, `opacity` or `clip-path`, never size or position.
 - Respect `prefers-reduced-motion`: `motion-safe:` in classes, `gsap.matchMedia()` in scripts.
 

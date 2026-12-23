@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { StatusChip } from "@/components/ui";
+import { smoothWheel } from "./smooth-wheel";
 import { useScrollMotion } from "./use-scroll-motion";
 
 const STEPS = ["confirmed", "ranked", "corrected"] as const;
@@ -33,6 +34,7 @@ export function StockStory() {
         { scaleY: 0 },
         { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-steps]", start: "top 62%", end: "bottom 62%", scrub: 0.4 } },
       );
+      return smoothWheel(gsap);
     });
   });
 
@@ -50,7 +52,7 @@ export function StockStory() {
               <li
                 key={r.key}
                 data-row={r.key}
-                className={`absolute inset-x-0 top-0 flex h-19 items-center justify-between gap-3 rounded-xl bg-surface px-4 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.2,0,0,1)] ${r.place[step] === 0 ? "z-10" : ""}`}
+                className={`absolute inset-x-0 top-0 flex h-19 items-center justify-between gap-3 rounded-xl bg-surface px-4 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.2,0,0,1)] ${r.place[step] === 0 ? "z-10" : ""}`}
                 style={{ transform: `translateY(${r.place[step] * 5.5}rem)` }}
               >
                 <span className="min-w-0">
