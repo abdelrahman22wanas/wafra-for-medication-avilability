@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AccountController } from './account.controller.js';
 import { AccountManager } from './account.manager.js';
+import { AdminLoginLimiter } from './admin-login.limiter.js';
 import { AuthGuard } from './auth.guard.js';
 import { OtpManager } from './otp.manager.js';
 import { PolicyProvider } from './policy.provider.js';
@@ -22,6 +23,7 @@ import { UserRepository } from './user.repository.js';
     AccountManager,
     PreferenceManager,
     UserRepository,
+    AdminLoginLimiter,
     PolicyProvider,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

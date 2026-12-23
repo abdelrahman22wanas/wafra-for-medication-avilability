@@ -22,8 +22,9 @@ export const config = {
   get devAuth() {
     return !this.isProduction && process.env.DEV_AUTH === 'true';
   },
+  /** Another origin allowed to call the API from a browser. Once deployed, the web app is on the same origin and needs none. */
   get webOrigin() {
-    return process.env.WEB_ORIGIN ?? 'http://localhost:3000';
+    return process.env.WEB_ORIGIN || (this.isProduction ? false : 'http://localhost:3000');
   },
 };
 

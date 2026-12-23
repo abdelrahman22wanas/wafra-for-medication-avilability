@@ -7,6 +7,9 @@ const scryptAsync = promisify(scrypt) as (
   keylen: number,
 ) => Promise<Buffer>;
 
+/** Matches no password. Checked when the email is unknown, so both cases take the same time. */
+export const NO_PASSWORD = `scrypt$${'0'.repeat(32)}$${'0'.repeat(128)}`;
+
 /** Format: scrypt$<salt hex>$<hash hex> */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
