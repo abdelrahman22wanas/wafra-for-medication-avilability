@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
-import { api, ApiError, isOffline } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
 
 export function AdminLoginForm() {
   const t = useTranslations("adminLogin");
-  const tc = useTranslations("common");
+  const errorText = useErrorText();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export function AdminLoginForm() {
       router.replace("/admin/approvals");
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
+      setError(errorText(err));
       setLoading(false);
     }
   }

@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common';
 import { AppController } from './app.controller.js';
+import { responseHeaders } from './common/response-headers.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { CatalogueModule } from './modules/catalogue/catalogue.module.js';
 import { DirectoryModule } from './modules/directory/directory.module.js';
@@ -35,4 +36,8 @@ import { PrismaModule } from './prisma/prisma.service.js';
   ],
   controllers: [AppController],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(responseHeaders).forRoutes('{*path}');
+  }
+}

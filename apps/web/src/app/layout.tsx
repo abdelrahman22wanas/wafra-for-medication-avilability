@@ -20,7 +20,12 @@ const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: { default: t("title"), template: `%s · ${t("short")}` }, description: t("description") };
+  const [title, description] = [t("title"), t("description")];
+  return {
+    title: { default: title, template: `%s · ${t("short")}` },
+    description,
+    openGraph: { type: "website", siteName: t("short"), title, description },
+  };
 }
 
 export const viewport: Viewport = { themeColor: "#0B5D52", width: "device-width", initialScale: 1 };

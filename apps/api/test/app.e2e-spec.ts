@@ -51,6 +51,26 @@ run('S1 + S2 flow (e2e)', () => {
     expect(res.status).toBe(423);
   });
 
+  it('locks an admin email after 5 tries, even when they arrive together', async () => {
+    const login = (body: object) => request(app.getHttpServer()).post('/api/admin/auth/login').send(body);
+    const email = `e2e-${Date.now()}@wafra.local`;
+    const tries = await Promise.all(Array.from({ length: 8 }, () => login({ email, password: 'wrong' })));
+    expect(tries.map((r) => r.status).toSorted((a, b) => a - b)).toEqual([401, 401, 401, 401, 401, 429, 429, 429]);
+    // Another email is not affected, and the right password clears earlier mistakes.
+    for (let round = 0; round < 2; round++) {
+      for (let i = 0; i < 4; i++) await login({ ...adminLogin, password: 'wrong' }).expect(401);
+      await login(adminLogin).expect(200);
+    }
+  });
+
+  it('sends the security headers on every answer', async () => {
+    for (const path of ['/api/health', '/api/me', '/api/nothing-here']) {
+      const { headers } = await request(app.getHttpServer()).get(path);
+      expect(headers).toMatchObject({ 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cache-control': 'no-store' });
+      expect(headers).not.toHaveProperty('x-powered-by');
+    }
+  });
+
   it('pharmacist registers, waits, and is approved by the admin', async () => {
     const pharmacist = request.agent(app.getHttpServer());
     const signedIn = await signIn(pharmacist, phone());
@@ -148,7 +168,7 @@ run('S1 + S2 flow (e2e)', () => {
       const [a, b] = [await pharmacist(), await pharmacist()];
       const license = `E2E-${Date.now()}`;
       const sent = await Promise.all([register(a, license), register(b, license)]);
-      expect(sent.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(sent.map((r) => r.status).toSorted((a, b) => a - b)).toEqual([201, 409]);
     });
   });
 });

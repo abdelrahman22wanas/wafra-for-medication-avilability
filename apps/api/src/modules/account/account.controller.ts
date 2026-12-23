@@ -5,8 +5,6 @@ import {
   Delete,
   Get,
   HttpCode,
-  HttpException,
-  HttpStatus,
   Param,
   Post,
   Put,
@@ -20,8 +18,9 @@ import { z } from 'zod';
 import { type AuthUser, CurrentUser, Public } from '../../common/auth.js';
 import { ZodPipe } from '../../common/zod.pipe.js';
 import { AccountManager } from './account.manager.js';
+import { AdminLoginLimiter } from './admin-login.limiter.js';
 import { OtpManager } from './otp.manager.js';
-import { verifyPassword } from './password.js';
+import { NO_PASSWORD, verifyPassword } from './password.js';
 import { normalizeEgyptPhone } from './phone.js';
 import { PolicyProvider } from './policy.provider.js';
 import { PreferenceManager } from './preference.manager.js';
@@ -40,13 +39,10 @@ const phoneField = z.string().transform((v, ctx) => {
 const otpRequest = z.object({ phone: phoneField });
 const otpVerify = z.object({ phone: phoneField, code: z.string().regex(/^\d{6}$/, 'The code has 6 digits.') });
 const roleBody = z.object({ role: z.enum(['PATIENT', 'PHARMACIST']) });
-const adminLogin = z.object({ email: z.email().toLowerCase(), password: z.string().min(1) });
+const adminLogin = z.object({ email: z.email().toLowerCase(), password: z.string().min(1).max(200) });
 const preferencesBody = z
   .object({ language: z.enum(['ar', 'en']), theme: z.enum(['light', 'dark', 'system']) })
   .partial();
-
-// Simple brute-force brake for the admin form: 5 failures lock that email for 15 minutes.
-const adminFailures = new Map<string, { count: number; until: number }>();
 
 /** AccountController from PM2 S1 (UC1, UC2). */
 @ApiTags('account')
@@ -59,6 +55,7 @@ export class AccountController {
     private readonly policies: PolicyProvider,
     private readonly preferenceManager: PreferenceManager,
     private readonly users: UserRepository,
+    private readonly adminLimiter: AdminLoginLimiter,
   ) {}
 
   @Public()
@@ -112,18 +109,14 @@ export class AccountController {
     @Body(new ZodPipe(adminLogin)) body: z.infer<typeof adminLogin>,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const lock = adminFailures.get(body.email);
-    if (lock && lock.until > Date.now()) {
-      throw new HttpException({ code: 'TOO_MANY_TRIES', message: 'Too many tries. Wait 15 minutes.' }, HttpStatus.TOO_MANY_REQUESTS);
-    }
+    await this.adminLimiter.claim(body.email);
     const admin = await this.users.findAdminByEmail(body.email);
-    const ok = admin ? await verifyPassword(body.password, admin.passwordHash) : false;
+    // An unknown email costs the same work, so the response time does not reveal which emails exist.
+    const ok = await verifyPassword(body.password, admin?.passwordHash ?? NO_PASSWORD);
     if (!admin || !ok) {
-      const count = (lock?.count ?? 0) + 1;
-      adminFailures.set(body.email, { count, until: count >= 5 ? Date.now() + 15 * 60 * 1000 : 0 });
       throw new UnauthorizedException({ code: 'BAD_CREDENTIALS', message: 'Email or password is not right.' });
     }
-    adminFailures.delete(body.email);
+    await this.adminLimiter.clear(body.email);
     await this.sessions.startForAdmin(res, admin.id);
     return { admin: { id: admin.id, name: admin.name, email: admin.email } };
   }

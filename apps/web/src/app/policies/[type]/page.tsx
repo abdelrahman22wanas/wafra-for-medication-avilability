@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -7,10 +8,18 @@ import { serverApi } from "@/lib/server";
 
 type Policy = { title: string; updated: string; sections: { heading: string; body: string }[] };
 
+/** Read once for the title and the page. */
+const getPolicy = cache(async (type: string) =>
+  serverApi<Policy>(`/policies/${encodeURIComponent(type)}?lang=${await getLocale()}`),
+);
+
+export async function generateMetadata({ params }: PageProps<"/policies/[type]">) {
+  return { title: (await getPolicy((await params).type))?.title };
+}
+
 export default async function PolicyPage({ params }: PageProps<"/policies/[type]">) {
   const { type } = await params;
-  const locale = await getLocale();
-  const policy = await serverApi<Policy>(`/policies/${encodeURIComponent(type)}?lang=${locale}`);
+  const policy = await getPolicy(type);
   if (!policy) notFound();
   const t = await getTranslations("policy");
   const tc = await getTranslations("common");

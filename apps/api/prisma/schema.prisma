@@ -93,6 +93,13 @@ model Admin {
   importRuns           ImportRun[]
 }
 
+/// Tries on the admin sign-in form, by email. Cleared by the right password or after 15 minutes.
+model AdminLoginTry {
+  email     String   @id
+  tries     Int
+  expiresAt DateTime
+}
+
 // ─── D2 PharmacyDB · owner M1 (create, approve), M3 (directory edits) ──────
 
 enum PharmacyStatus {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Card, type ChipTone, Input, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
 import { ThemeToggle } from "@/features/account/theme-toggle";
-import { ApiError, isOffline } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
 import type { StockStatus } from "./offline-queue";
 import { useStock } from "./use-stock";
 
@@ -16,6 +16,7 @@ const TONE: Record<StockStatus, ChipTone> = { IN_STOCK: "in", LOW: "low", OUT: "
 export function StockScreen() {
   const t = useTranslations("stock");
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const locale = useLocale();
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -37,7 +38,6 @@ export function StockScreen() {
 
   const list = debounced ? s.items : s.recent;
   const rows = list.data ?? [];
-  const message = (e: Error | null) => (e instanceof ApiError ? e.message : isOffline() ? tc("offline") : tc("error"));
   const failed = s.setStatus.error ?? s.confirm.error ?? s.undo.error;
 
   return (
@@ -59,7 +59,7 @@ export function StockScreen() {
           type="search"
           className="md:max-w-xl"
         />
-        {failed && <Notice type="error">{message(failed)}</Notice>}
+        {failed && <Notice type="error">{errorText(failed)}</Notice>}
 
         <div className="flex min-h-11 items-center justify-between gap-2">
           <h2 className="type-section">{debounced ? t("results") : t("recent")}</h2>
@@ -69,7 +69,7 @@ export function StockScreen() {
         </div>
         {list.isError ? (
           <Notice type="error">
-            {message(list.error)}{" "}
+            {errorText(list.error)}{" "}
             <button className="underline" onClick={() => list.refetch()}>
               {tc("retry")}
             </button>
