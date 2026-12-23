@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { CatalogueReader } from '@wafra/shared';
+import { type CatalogueReader, isMedicineUse } from '@wafra/shared';
 import { COMMON_MEDICINES } from './common-medicines.js';
 import { summary } from './product-summary.js';
 import { type Gap, ProductRepository } from './product.repository.js';
@@ -17,7 +17,7 @@ export class CatalogueService implements CatalogueReader {
   async getProduct(id: string) {
     const p = await this.products.find(id);
     if (!p) return null;
-    return { ...summary(p), barcode: p.barcode, manufacturer: p.manufacturer, priceAmountPiastres: p.price === null ? null : Math.round(Number(p.price) * 100) };
+    return { ...summary(p), barcode: p.barcode, manufacturer: p.manufacturer, uses: p.uses.filter(isMedicineUse), priceAmountPiastres: p.price === null ? null : Math.round(Number(p.price) * 100) };
   }
 
   async findByBarcode(code: string) {

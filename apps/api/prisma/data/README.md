@@ -13,6 +13,18 @@ What `build-medicines.ts` leaves empty instead of guessing:
 - **Barcode** when it is invalid or several products share it.
 - **Price** when the source says 0. Prices are for reference and get old.
 - **Manufacturer** when the source has none, or only a word such as "company". When the source names a maker and its agent in Egypt, both are kept: "Maker / Agent".
+- **Uses** when nothing in the source says what the product is for. 27,057 of the 27,617 products (98%) have one, and 560 do not. The page then shows no "Used for".
+
+## Where the uses come from
+
+The source has no "used for" text. It gives most products a class, such as "proton pump inhibitor". `medicine-uses.ts` turns it into a short code, and `messages/en.json` and `ar.json` hold the words. In order:
+
+1. Corrections by ingredient, dose or form (`medicine-uses.ingredients.ts`): aspirin 75 mg prevents clots, Eylea is for the eye.
+2. The class.
+3. Products with the same ingredients, when at least two have a use and 80% of them agree.
+4. Plain words in the name, such as "mouth wash", then the main ingredient.
+
+This is general information made by rules. No doctor or pharmacist has checked it. It is not the approved leaflet, it lists the main use and not every use, and it never gives a dose.
 
 The source does not say which medicines need a prescription. `requiresPrescription` stays `null`, and the site says "Ask the pharmacist".
 

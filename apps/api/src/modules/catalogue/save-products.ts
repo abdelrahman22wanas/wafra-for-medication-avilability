@@ -15,6 +15,8 @@ export interface ProductToSave {
   barcode: string | null;
   manufacturer: string | null;
   ingredients: string[];
+  /** Missing leaves the saved ones alone. */
+  uses?: string[];
   /** null leaves the saved value alone, because a person sets it. */
   requiresPrescription?: boolean | null;
 }
@@ -57,6 +59,10 @@ export async function saveProducts(tx: Prisma.TransactionClient, rows: ProductTo
         "form" = EXCLUDED."form", "packSize" = EXCLUDED."packSize", "price" = EXCLUDED."price", "barcode" = EXCLUDED."barcode",
         "manufacturer" = EXCLUDED."manufacturer",
         "requiresPrescription" = COALESCE(EXCLUDED."requiresPrescription", "Product"."requiresPrescription"), "updatedAt" = now()`;
+    await tx.$executeRaw`
+      UPDATE "Product" p SET "uses" = r."uses"
+      FROM jsonb_to_recordset(${batch}::jsonb) AS r("id" text, "uses" text[])
+      WHERE p."id" = r."id" AND r."uses" IS NOT NULL AND p."uses" IS DISTINCT FROM r."uses"`;
     await tx.$executeRaw`
       INSERT INTO "ProductIngredient" ("productId", "activeIngredientId")
       SELECT r."id", l FROM jsonb_to_recordset(${batch}::jsonb) AS r("id" text, "links" jsonb), jsonb_array_elements_text(r."links") AS l

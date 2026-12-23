@@ -44,7 +44,7 @@ run('S4 catalogue (e2e)', () => {
     expect(await catalogue.queryIndex('zzqqxx', 5)).toEqual([]);
   });
 
-  it('imports the manufacturer, keeps it when a later file has none, and lists medicines without a price', async () => {
+  it('imports the manufacturer, keeps it and the uses when a later file has none, and lists medicines without a price', async () => {
     const { IndexBuilder } = await import('../src/modules/catalogue/index-builder.js');
     const { DatasetImporter } = await import('../src/modules/catalogue/dataset-importer.js');
     const { QualityReporter } = await import('../src/modules/catalogue/quality-reporter.js');
@@ -61,12 +61,13 @@ run('S4 catalogue (e2e)', () => {
       expect(first).toMatchObject({ totalRows: 1, created: 1 });
       expect(await find()).toMatchObject([{ nameEn: name, manufacturer: 'Maker One', price: null }]);
       expect((await app.get(QualityReporter).report()).price).toBe(before.price + 1);
+      await db.product.updateMany({ where: { tradeName: name }, data: { uses: ['COUGH'] } });
       const second = await load(`name,price\n${name},12`);
       runs.push(second.id);
       expect(second.updated).toBe(1);
       expect(await find()).toEqual([]); // it has a price now
       const [saved] = await catalogue.queryIndex(name, 1);
-      expect(await catalogue.getProduct(saved.id)).toMatchObject({ manufacturer: 'Maker One', priceAmountPiastres: 1200 });
+      expect(await catalogue.getProduct(saved.id)).toMatchObject({ manufacturer: 'Maker One', priceAmountPiastres: 1200, uses: ['COUGH'] });
     } finally {
       await db.product.deleteMany({ where: { tradeName: name } });
       await db.importRun.deleteMany({ where: { id: { in: runs } } });
@@ -75,7 +76,7 @@ run('S4 catalogue (e2e)', () => {
 
   it('gives the facts, and does not claim to know about prescriptions', async () => {
     expect(await catalogue.getProduct('egd-24480')).toMatchObject({
-      nameEn: 'Panadol Extra 24 F.C. Tab', form: 'TABLET', packSize: '24', priceAmountPiastres: 5800, manufacturer: 'Alexandria / Glaxo Smithkline', prescriptionRequired: null,
+      nameEn: 'Panadol Extra 24 F.C. Tab', form: 'TABLET', packSize: '24', priceAmountPiastres: 5800, manufacturer: 'Alexandria / Glaxo Smithkline', prescriptionRequired: null, uses: ['PAIN_FEVER'],
     });
     expect(await catalogue.getProduct('egd-0')).toBeNull();
     expect((await catalogue.findByBarcode('6222010610640'))?.id).toBe('egd-24480');
