@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, type ChipTone, Field, Icon, Input, Notice, Spinner, StatusChip } from "@/components/ui";
-import { api, ApiError, isOffline, type PharmacyStatus } from "@/lib/api";
+import { api, type PharmacyStatus } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
 
 interface AdminPharmacy {
   id: string;
@@ -31,13 +32,14 @@ const LABEL = { PENDING: "waiting", APPROVED: "approved", REJECTED: "rejected", 
 export function ApprovalsBoard() {
   const t = useTranslations("approvals");
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const format = useFormatter();
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<{ type: "info" | "error"; text: string } | null>(null);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "pharmacies"],
     queryFn: () => api<AdminPharmacy[]>("/admin/pharmacies"),
   });
@@ -56,7 +58,7 @@ export function ApprovalsBoard() {
       setMessage({ type: "info", text: t("done") });
       return qc.invalidateQueries({ queryKey: ["admin", "pharmacies"] });
     },
-    onError: (err) => setMessage({ type: "error", text: err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error") }),
+    onError: (err) => setMessage({ type: "error", text: errorText(err) }),
   });
 
   const count = (s: PharmacyStatus) => rows.filter((r) => r.status === s).length;
@@ -72,7 +74,7 @@ export function ApprovalsBoard() {
   if (isError) {
     return (
       <Notice type="error">
-        {isOffline() ? tc("offline") : tc("error")}{" "}
+        {errorText(error)}{" "}
         <button className="font-semibold underline" onClick={() => refetch()}>
           {tc("retry")}
         </button>

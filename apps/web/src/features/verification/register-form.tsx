@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button, Field, Icon, Input, Notice } from "@/components/ui";
-import { api, ApiError, isOffline } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
 import type { LatLng } from "./location-map";
 
 const LocationMap = dynamic(() => import("./location-map"), {
@@ -28,7 +29,7 @@ export interface RegisterDefaults {
 
 export function RegisterForm({ defaults, rejectedReason }: { defaults?: RegisterDefaults; rejectedReason?: string }) {
   const t = useTranslations("register");
-  const tc = useTranslations("common");
+  const errorText = useErrorText();
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pos, setPos] = useState<LatLng>(
@@ -73,10 +74,10 @@ export function RegisterForm({ defaults, rejectedReason }: { defaults?: Register
     } catch (err) {
       if (err instanceof ApiError && Array.isArray(err.data.fields)) {
         const fields: Record<string, string> = {};
-        for (const f of err.data.fields as { path: string; message: string }[]) fields[f.path] = f.message;
+        for (const f of err.data.fields as { path: string }[]) fields[f.path] = f.path === "phone" ? t("phoneInvalid") : t("fieldInvalid");
         setErrors(fields);
       } else {
-        setFormError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
+        setFormError(errorText(err));
       }
       setLoading(false);
     }

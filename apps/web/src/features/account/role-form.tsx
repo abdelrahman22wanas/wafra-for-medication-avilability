@@ -4,13 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Icon, type IconName, Notice } from "@/components/ui";
-import { api, ApiError, homeFor, isOffline } from "@/lib/api";
+import { api, homeFor } from "@/lib/api";
+import { useErrorText } from "@/lib/use-error-text";
 
 type Choice = "PATIENT" | "PHARMACIST";
 
 export function RoleForm() {
   const t = useTranslations("role");
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const router = useRouter();
   const params = useSearchParams();
   const [role, setRole] = useState<Choice>(params.get("as") === "pharmacist" ? "PHARMACIST" : "PATIENT");
@@ -31,7 +33,7 @@ export function RoleForm() {
       router.replace(homeFor(role));
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : isOffline() ? tc("offline") : tc("error"));
+      setError(errorText(err));
       setLoading(false);
     }
   }
