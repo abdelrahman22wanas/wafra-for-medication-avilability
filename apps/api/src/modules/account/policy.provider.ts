@@ -16,8 +16,8 @@ const POLICIES: Record<PolicyType, Record<Lang, Policy>> = {
       title: 'Privacy policy',
       updated: '2026-12-23',
       sections: [
-        { heading: 'What we keep', body: 'Your mobile number, your account type, your language and theme, and what you save, follow or reserve. Pharmacies also give their name, license number, address and location.' },
-        { heading: 'What we never share', body: 'Pharmacies never see your phone number. When you reserve a medicine, they see only a pickup code. Reports you send are anonymous. The insights our team reads only show totals, never a person.' },
+        { heading: 'What we keep', body: 'Your name and username, your mobile number, your account type, your language and theme, and what you save, follow or reserve. Pharmacies also give their name, license number, address and location.' },
+        { heading: 'What we never share', body: 'Pharmacies never see your name, username or phone number. When you reserve a medicine, they see only a pickup code. Reports you send are anonymous. The insights our team reads only show totals, never a person.' },
         { heading: 'Deleting your account', body: 'Settings → Delete my account removes your account and your personal data at once. This cannot be undone.' },
       ],
     },
@@ -25,8 +25,8 @@ const POLICIES: Record<PolicyType, Record<Lang, Policy>> = {
       title: 'سياسة الخصوصية',
       updated: '2026-12-23',
       sections: [
-        { heading: 'ما الذي نحتفظ به', body: 'رقم هاتفك ونوع حسابك ولغتك ومظهر التطبيق وما تحفظه أو تتابعه أو تحجزه. وتقدم الصيدليات اسمها ورقم الترخيص والعنوان والموقع.' },
-        { heading: 'ما لا نشاركه أبدًا', body: 'لا ترى الصيدليات رقم هاتفك أبدًا. وعندما تحجز دواءً ترى رمز الاستلام فقط. البلاغات التي ترسلها مجهولة الهوية. ولا تعرض المؤشرات التي يراها فريقنا إلا أرقامًا إجمالية.' },
+        { heading: 'ما الذي نحتفظ به', body: 'اسمك واسم المستخدم ورقم هاتفك ونوع حسابك ولغتك ومظهر التطبيق وما تحفظه أو تتابعه أو تحجزه. وتقدم الصيدليات اسمها ورقم الترخيص والعنوان والموقع.' },
+        { heading: 'ما لا نشاركه أبدًا', body: 'لا ترى الصيدليات اسمك ولا اسم المستخدم ولا رقم هاتفك أبدًا. وعندما تحجز دواءً ترى رمز الاستلام فقط. البلاغات التي ترسلها مجهولة الهوية. ولا تعرض المؤشرات التي يراها فريقنا إلا أرقامًا إجمالية.' },
         { heading: 'حذف حسابك', body: 'الإعدادات ← حذف حسابي يحذف حسابك وبياناتك الشخصية فورًا، ولا يمكن التراجع عن ذلك.' },
       ],
     },

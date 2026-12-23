@@ -83,11 +83,17 @@ export type Me =
       kind: "user";
       id: string;
       phone: string;
+      /** Both are null until the person fills them in after the first sign-in. */
+      name: string | null;
+      username: string | null;
       role: Exclude<Role, "ADMIN"> | null;
       preferences: { language: "ar" | "en"; theme: "light" | "dark" | "system" };
       pharmacy: { id: string; name: string; status: PharmacyStatus } | null;
     }
   | { kind: "admin"; id: string; role: "ADMIN"; email: string; name: string };
+
+/** A path on this site, or null. Never follow a link out of it after signing in. */
+export const insidePath = (path: string | null) => (path && /^\/(?![/\\])/.test(path) ? path : null);
 
 /** Where each role lands after signing in. */
 export function homeFor(role: Role | null): string {

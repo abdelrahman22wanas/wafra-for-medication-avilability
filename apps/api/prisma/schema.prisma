@@ -36,6 +36,8 @@ enum OtpStatus {
 model User {
   id          String    @id @default(cuid())
   phone       String    @unique // E.164, e.g. +201012345678
+  name        String? // null until the person fills it in after the first sign-in
+  username    String?   @unique // lowercase
   role        Role? // null until the user picks a role after the first sign-in
   language    String    @default("ar") // "ar" | "en"
   theme       Theme     @default(SYSTEM)

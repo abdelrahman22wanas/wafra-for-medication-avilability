@@ -8,13 +8,18 @@ import { Button, Icon, type IconName, IconTile, Notice } from "@/components/ui";
 import type { Locale, ThemePref } from "@/i18n/locales";
 import { api, isOffline } from "@/lib/api";
 import { applyPreferences } from "@/lib/preferences";
+import { ProfileForm } from "./profile-form";
 
-/** Settings for patients and pharmacists (UC2): language, theme, policies, logout, delete account. */
+/** Settings for patients and pharmacists (UC2): name, language, theme, policies, logout, delete account. */
 export function SettingsScreen({
+  name,
+  username,
   phone,
   accountLabel,
   theme,
 }: {
+  name: string | null;
+  username: string | null;
   phone: string;
   accountLabel: string;
   theme: ThemePref;
@@ -24,6 +29,7 @@ export function SettingsScreen({
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,15 +77,36 @@ export function SettingsScreen({
 
       <div className="grid items-start gap-5 md:gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-5 md:gap-8">
-      <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
-        <IconTile name="user" />
-        <div>
-          <bdi dir="ltr" className="block font-semibold">
-            {phone}
-          </bdi>
-          <span className="text-sm text-text-2">{accountLabel}</span>
+      {editing ? (
+        <div className="rounded-2xl bg-surface p-4">
+          <ProfileForm
+            name={name ?? ""}
+            username={username ?? ""}
+            submitLabel={tc("save")}
+            onCancel={() => setEditing(false)}
+            onSaved={() => {
+              setEditing(false);
+              router.refresh();
+            }}
+          />
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center gap-3 rounded-2xl bg-surface p-4">
+          <IconTile name="user" />
+          <div className="min-w-0 flex-1">
+            <bdi className="block font-semibold wrap-anywhere">{name}</bdi>
+            <span className="block text-sm text-text-2">
+              <bdi dir="ltr">@{username}</bdi>
+            </span>
+            <span className="block text-sm text-text-2">
+              {accountLabel}, <bdi dir="ltr">{phone}</bdi>
+            </span>
+          </div>
+          <Button variant="secondary" size="md" onClick={() => setEditing(true)}>
+            {t("editProfile")}
+          </Button>
+        </div>
+      )}
 
       <Group title={t("appearance")}>
         <Row icon="globe" label={t("language")}>
