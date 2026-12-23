@@ -25,6 +25,11 @@ export class FlagManager {
       }),
     );
   }
+
+  /** When each reported record was last reported. The caller compares it with the record's confirmation, see isOpen. */
+  async lastReports(productIds?: string[]) {
+    return new Map((await this.reports.latestActive(productIds)).map((r) => [r.stockRecordId, r._max.createdAt!]));
+  }
 }
 
 /** True while the pharmacy has not confirmed or changed the record since the report. */

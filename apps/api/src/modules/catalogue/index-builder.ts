@@ -121,6 +121,7 @@ export class IndexBuilder {
       packSize: saved?.packSize ?? parsed?.packSize ?? null,
       price: row.price ?? saved?.price ?? null,
       barcode: row.barcode ?? saved?.barcode ?? null,
+      manufacturer: row.manufacturer ?? saved?.manufacturer ?? null,
       ingredients: row.activeIngredients.length ? row.activeIngredients : (saved?.ingredients ?? []),
       requiresPrescription: row.requiresPrescription ?? saved?.requiresPrescription ?? null,
     };
@@ -136,6 +137,7 @@ export class IndexBuilder {
       packSize: p.packSize,
       price: p.price === null ? null : Number(p.price),
       barcode: p.barcode,
+      manufacturer: p.manufacturer,
       ingredients: p.ingredients.map((i) => i.activeIngredient.name),
       requiresPrescription: p.requiresPrescription,
     };

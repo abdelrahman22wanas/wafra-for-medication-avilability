@@ -259,6 +259,7 @@ model Product {
   strength             String?
   form                 MedicineForm @default(OTHER)
   packSize             Int?
+  manufacturer         String?
   price                Decimal?     @db.Decimal(12, 2) // EGP, for reference only
   requiresPrescription Boolean? // null = not known; never treat it as "no"
   barcode              String?      @unique

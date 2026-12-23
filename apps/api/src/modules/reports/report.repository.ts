@@ -27,6 +27,14 @@ export class ReportRepository {
       select: { stockRecordId: true, createdAt: true },
     });
   }
+  /** The newest active report of each record that has one, among these medicines or all of them. */
+  latestActive(productIds?: string[]) {
+    return this.db.report.groupBy({
+      by: ['stockRecordId'],
+      where: { productId: { in: productIds }, active: true, createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } },
+      _max: { createdAt: true },
+    });
+  }
   expire(cutoff: Date) {
     return this.db.report.updateMany({ where: { active: true, createdAt: { lt: cutoff } }, data: { active: false, needsCheck: false } });
   }

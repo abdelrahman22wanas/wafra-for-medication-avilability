@@ -9,9 +9,10 @@ export type ProductWithIngredients = Prisma.ProductGetPayload<{ include: typeof 
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&');
 
-export type Gap = 'strength' | 'form' | 'ingredients' | 'prescription';
+export type Gap = 'price' | 'strength' | 'form' | 'ingredients' | 'prescription';
 const NO_INGREDIENT = Prisma.sql`NOT EXISTS (SELECT 1 FROM "ProductIngredient" i WHERE i."productId" = p."id")`;
 const GAPS: Record<Gap, Prisma.Sql> = {
+  price: Prisma.sql`p."price" IS NULL`,
   strength: Prisma.sql`p."strength" IS NULL`,
   form: Prisma.sql`p."form" = 'OTHER'`,
   ingredients: NO_INGREDIENT,
@@ -79,6 +80,7 @@ export class ProductRepository {
     const [row] = await this.db.$queryRaw<(Record<Gap, number> & { total: number; complete: number })[]>`
       SELECT count(*)::int AS "total",
         count(*) FILTER (WHERE p."strength" IS NOT NULL AND p."form" <> 'OTHER' AND NOT ${NO_INGREDIENT})::int AS "complete",
+        count(*) FILTER (WHERE ${GAPS.price})::int AS "price",
         count(*) FILTER (WHERE ${GAPS.strength})::int AS "strength",
         count(*) FILTER (WHERE ${GAPS.form})::int AS "form",
         count(*) FILTER (WHERE ${GAPS.ingredients})::int AS "ingredients",

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { api, isOffline } from "@/lib/api";
-import { enqueue, readQueue, removeSent, type StockStatus } from "./offline-queue";
+import { enqueue, type QueuedUpdate, readQueue, removeSent, type StockStatus } from "./offline-queue";
 
 export interface StockRow {
   product: { id: string; tradeName: string; tradeNameAr: string | null };
@@ -24,7 +24,7 @@ const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, 
 export function useStock(q: string) {
   const qc = useQueryClient();
   const online = useOnline();
-  const [pending, setPending] = useState(0);
+  const [queue, setQueue] = useState<QueuedUpdate[]>([]);
   const [lastUpdateId, setLastUpdateId] = useState<string | null>(null);
 
   const items = useQuery({
@@ -40,17 +40,17 @@ export function useStock(q: string) {
   useEffect(() => {
     let active = true;
     void (async () => {
-      let queue = await readQueue();
-      if (online && queue.length > 0) {
+      let waiting = await readQueue();
+      if (online && waiting.length > 0) {
         try {
-          await api("/stock/sync", { body: { updates: queue } });
-          queue = await removeSent(queue);
+          await api("/stock/sync", { body: { updates: waiting } });
+          waiting = await removeSent(waiting);
           await refresh();
         } catch {
           // Still saved on the phone; the screen keeps showing how many are waiting.
         }
       }
-      if (active) setPending(queue.length);
+      if (active) setQueue(waiting);
     })();
     return () => {
       active = false;
@@ -61,7 +61,7 @@ export function useStock(q: string) {
     networkMode: "always", // offline updates go to the queue instead of being paused
     mutationFn: async (v: { productId: string; status: StockStatus }) => {
       if (isOffline()) {
-        setPending((await enqueue({ ...v, clientTimestamp: new Date().toISOString() })).length);
+        setQueue(await enqueue({ ...v, clientTimestamp: new Date().toISOString() }));
         return null;
       }
       return api<{ updateId: string }>(`/stock/${v.productId}`, { method: "PUT", body: { status: v.status } });
@@ -86,5 +86,5 @@ export function useStock(q: string) {
   });
 
   const clearUndo = useCallback(() => setLastUpdateId(null), []);
-  return { items, recent, setStatus, confirm, undo, online, pending, lastUpdateId, clearUndo };
+  return { items, recent, setStatus, confirm, undo, online, queue, lastUpdateId, clearUndo };
 }

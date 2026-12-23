@@ -12,7 +12,7 @@ export type ReportReason = (typeof REASONS)[number];
 const NOTE_MAX = 200;
 
 /** Sheet at the bottom on phones, dialog in the middle on wide screens, for reporting one stock record (21.1, 21.2). Render it only while it is open. */
-export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRecordId: string; pharmacyName: string; onClose: () => void }) {
+export function ReportSheet({ stockRecordId, about, onClose }: { stockRecordId: string; about: string; onClose: () => void }) {
   const t = useTranslations("reports");
   const tc = useTranslations("common");
   const errorText = useErrorText();
@@ -22,7 +22,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
   const [note, setNote] = useState("");
   const send = useMutation({
     mutationFn: () => api("/reports", { body: { stockRecordId, reason, note: note.trim() || undefined }, device: true }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["stock-records"] }),
+    onSuccess: () => Promise.all(["stock-records", "pharmacy"].map((key) => qc.invalidateQueries({ queryKey: [key] }))),
   });
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function ReportSheet({ stockRecordId, pharmacyName, onClose }: { stockRec
           <h2 id="report-title" className="type-section">
             {send.isSuccess ? t("thanksTitle") : t("sheetTitle")}
           </h2>
-          <p className="text-sm text-text-2">{pharmacyName}</p>
+          <p className="text-sm text-text-2"><bdi>{about}</bdi></p>
         </div>
         {send.isSuccess ? (
           <>

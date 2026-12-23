@@ -67,10 +67,26 @@ export class StockRepository {
     });
   }
 
+  /** Which of these records count as in stock for patients. */
+  listInStock(ids: string[], pharmacyIds?: string[]) {
+    return this.db.stockRecord.findMany({
+      where: { id: { in: ids }, status: 'IN_STOCK', pharmacy: { status: 'APPROVED' }, pharmacyId: { in: pharmacyIds } },
+      select: { id: true, productId: true, confirmedAt: true },
+    });
+  }
+
+  /** Medicines that someone follows: who has them, and where. */
+  listApprovedForProducts(productIds: string[]) {
+    return this.db.stockRecord.findMany({
+      where: { productId: { in: productIds }, status: { in: ['IN_STOCK', 'LOW'] }, pharmacy: { status: 'APPROVED' } },
+      select: { id: true, productId: true, status: true, confirmedAt: true, pharmacy: { select: { latitude: true, longitude: true } } },
+    });
+  }
+
   listShortages(district?: string) {
     return this.db.stockRecord.findMany({
       where: { status: { in: ['LOW', 'OUT'] }, pharmacy: { status: 'APPROVED', district } },
-      select: { status: true, pharmacy: { select: { district: true } } },
+      select: { productId: true, status: true, pharmacy: { select: { district: true } } },
     });
   }
 

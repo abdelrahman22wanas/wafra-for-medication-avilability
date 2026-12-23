@@ -12,6 +12,7 @@ What `build-medicines.ts` leaves empty instead of guessing:
 - **Pack size** when the number is millilitres or grams.
 - **Barcode** when it is invalid or several products share it.
 - **Price** when the source says 0. Prices are for reference and get old.
+- **Manufacturer** when the source has none, or only a word such as "company". When the source names a maker and its agent in Egypt, both are kept: "Maker / Agent".
 
 The source does not say which medicines need a prescription. `requiresPrescription` stays `null`, and the site says "Ask the pharmacist".
 

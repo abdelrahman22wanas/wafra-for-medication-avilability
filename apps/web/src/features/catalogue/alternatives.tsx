@@ -5,7 +5,7 @@ import type { SearchResultItem } from "@wafra/shared";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Notice } from "@/components/ui";
-import { MedicineCard } from "@/features/search/medicine-card";
+import { MedicineCard, StockLine } from "@/features/search/medicine-card";
 import { api } from "@/lib/api";
 
 const SHOWN = 6;
@@ -29,9 +29,8 @@ export function Alternatives({ productId }: { productId: string }) {
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {data.alternatives.slice(0, all ? undefined : SHOWN).map((m) => (
           <MedicineCard key={m.id} m={m}>
-            <p className={`mt-1 text-sm ${m.availability.inStockCount ? "font-semibold text-in" : "text-text-2"}`}>
-              {m.availability.inStockCount ? ts("inStockAt", { count: m.availability.inStockCount }) : ts("noneInStock")}
-            </p>
+            <StockLine availability={m.availability} />
+            {!m.availability.inStockCount && <p className="mt-1 text-sm text-text-2">{ts("noneInStock")}</p>}
           </MedicineCard>
         ))}
       </div>

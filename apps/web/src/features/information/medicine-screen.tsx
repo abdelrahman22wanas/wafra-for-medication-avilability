@@ -33,6 +33,7 @@ export function MedicineScreen({ id }: { id: string }) {
         [t("form"), m.form && t(`forms.${m.form}`)],
         [t("packSize"), m.packSize],
         [t("ingredients"), m.activeIngredients.join(", ")],
+        [t("manufacturer"), m.manufacturer],
         [t("prescription"), m.prescriptionRequired === null ? t("askPharmacist") : !m.prescriptionRequired && t("notNeeded")],
         [t("barcode"), m.barcode],
         [

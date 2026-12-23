@@ -21,7 +21,7 @@ export class SavedItemManager {
     ]);
     const inStock = new Map(counts.map((c) => [c.pharmacyId, c._count._all]));
     return {
-      medicines: medicines.map((m, i) => ({ ...m, product: products.get(m.productId) ?? null, inStock: summaries[i].inStock, low: summaries[i].low })),
+      medicines: medicines.map((m, i) => ({ ...m, product: products.get(m.productId) ?? null, inStock: summaries[i].inStock, needsCheck: summaries[i].needsCheck, low: summaries[i].low })),
       pharmacies: pharmacies.map((p) => ({ ...p, inStock: inStock.get(p.pharmacyId) ?? 0 })),
     };
   }

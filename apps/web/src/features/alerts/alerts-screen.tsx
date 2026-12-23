@@ -2,8 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { Button, Card, Notice, Spinner, TopBar } from "@/components/ui";
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { Button, Card, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { UndoBar } from "@/components/ui/undo-bar";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/use-error-text";
 
@@ -16,7 +18,11 @@ interface Alert {
   id: string;
   productId: string;
   radiusKm: number;
+  lat: number;
+  lng: number;
   product: Product | null;
+  /** At pharmacies inside the radius. */
+  availability: { inStock: number; needsCheck: number; low: number };
 }
 interface News {
   id: string;
@@ -26,7 +32,7 @@ interface News {
   pharmacyName: string | null;
 }
 
-const RADII = [2, 5, 10, 20, 50];
+const RADII = [1, 3, 5, 10, 20, 50];
 // Used when the phone does not share its position: the middle of El Alamein.
 const TOWN = { lat: 30.8231, lng: 28.9536 };
 
@@ -61,9 +67,26 @@ export function AlertsScreen({ follow }: { follow?: string }) {
     mutationFn: ({ id, radiusKm }: { id: string; radiusKm: number }) => api(`/alerts/${id}`, { method: "PATCH", body: { radiusKm } }),
     onSuccess,
   });
-  const remove = useMutation({ mutationFn: (id: string) => api(`/alerts/${id}`, { method: "DELETE" }), onSuccess });
-  const failed = edit.error ?? remove.error;
-  const following = alerts.data?.some((a) => a.productId === follow);
+  const [removed, setRemoved] = useState<Alert | null>(null);
+  const clearRemoved = useCallback(() => setRemoved(null), []);
+  const remove = useMutation({
+    mutationFn: (a: Alert) => api(`/alerts/${a.id}`, { method: "DELETE" }),
+    onSuccess: (_, a) => {
+      setRemoved(a);
+      return onSuccess();
+    },
+  });
+  /** Follows it again with the same radius and place. */
+  const restore = useMutation({
+    mutationFn: ({ productId, radiusKm, lat, lng }: Alert) => api("/alerts", { body: { productId, radiusKm, lat, lng } }),
+    onSuccess: () => {
+      clearRemoved();
+      return onSuccess();
+    },
+  });
+  const failed = edit.error ?? remove.error ?? restore.error;
+  // Someone who just stopped following it gets Undo, not the question again.
+  const following = [removed, ...(alerts.data ?? [])].some((a) => a?.productId === follow);
 
   return (
     <main className="flex flex-col gap-4 pb-4">
@@ -87,13 +110,16 @@ export function AlertsScreen({ follow }: { follow?: string }) {
             ) : alerts.data?.length ? (
               alerts.data.map((a) => (
                 <Card key={a.id} className="flex flex-col gap-2">
-                  <p className="font-semibold">{nameOf(a.product, a.productId)}</p>
+                  <Link href={`/app/medicine/${encodeURIComponent(a.productId)}`} className="font-semibold text-primary underline-offset-2 hover:underline">
+                    <bdi>{nameOf(a.product, a.productId)}</bdi>
+                  </Link>
+                  <Nearby alert={a} />
                   <div className="flex items-center justify-between gap-2">
                     <RadiusSelect
                       value={edit.isPending && edit.variables.id === a.id ? edit.variables.radiusKm : a.radiusKm}
                       onChange={(radiusKm) => edit.mutate({ id: a.id, radiusKm })}
                     />
-                    <Button size="md" variant="ghost" loading={remove.isPending && remove.variables === a.id} onClick={() => remove.mutate(a.id)}>
+                    <Button size="md" variant="ghost" loading={remove.isPending && remove.variables.id === a.id} onClick={() => remove.mutate(a)}>
                       {t("unfollow")}
                     </Button>
                   </div>
@@ -131,7 +157,33 @@ export function AlertsScreen({ follow }: { follow?: string }) {
           </section>
         </div>
       </div>
+      {removed && (
+        <UndoBar
+          key={removed.id}
+          text={t("removed", { medicine: nameOf(removed.product, removed.productId) })}
+          action={t("undo")}
+          loading={restore.isPending}
+          onUndo={() => restore.mutate(removed)}
+          onDone={clearRemoved}
+        />
+      )}
     </main>
+  );
+}
+
+/** Whether pharmacies inside the alert's radius have it now. */
+function Nearby({ alert: { availability: a, radiusKm: km } }: { alert: Alert }) {
+  const t = useTranslations("alerts");
+  return (
+    <div>
+      {a.inStock ? (
+        <StatusChip tone="in" wrap>{t("inStockNear", { count: a.inStock, needsCheck: a.needsCheck, km })}</StatusChip>
+      ) : a.low ? (
+        <StatusChip tone="low" wrap>{t("lowNear", { count: a.low, km })}</StatusChip>
+      ) : (
+        <StatusChip tone="out" wrap>{t("noneNear", { km })}</StatusChip>
+      )}
+    </div>
   );
 }
 

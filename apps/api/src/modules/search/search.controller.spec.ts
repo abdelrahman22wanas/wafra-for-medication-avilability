@@ -25,7 +25,7 @@ describe('Search and information endpoints', () => {
 
   it('GET /search finds Panadol by its Arabic name and records the search', async () => {
     const res = await request(app.getHttpServer()).get('/search').query({ q: 'بنادول' }).set(device).expect(200);
-    expect(res.body.results[0]).toMatchObject({ nameEn: 'Panadol', availability: { inStockCount: 2 } });
+    expect(res.body.results[0]).toMatchObject({ nameEn: 'Panadol', availability: { inStockCount: 2, needsCheckCount: 1 } });
     const recent = await request(app.getHttpServer()).get('/search/recent').set(device).expect(200);
     expect(recent.body[0].query).toBe('بنادول');
   });

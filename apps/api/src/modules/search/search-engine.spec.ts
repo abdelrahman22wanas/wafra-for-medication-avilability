@@ -11,7 +11,7 @@ function make() {
   const catalogue: any = { queryIndex: vi.fn(async (_q: string, _limit: number, among?: string[]) => [med('1', 'Panadol'), med('2', 'Cataflam')].filter((m) => !among || among.includes(m.id))) };
   const stock: any = {
     // Two pharmacies have medicine 1; one of them is open.
-    countPharmaciesInStock: vi.fn(async (f: { openNow?: boolean }) => new Map([['1', f.openNow ? 1 : 2]])),
+    countPharmaciesInStock: vi.fn(async (f: { openNow?: boolean }) => new Map([['1', { inStockCount: f.openNow ? 1 : 2, needsCheckCount: 0 }]])),
   };
   return { engine: new SearchEngine(catalogue, stock), catalogue, stock };
 }

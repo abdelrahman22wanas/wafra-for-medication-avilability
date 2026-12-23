@@ -147,6 +147,7 @@ function Details({ m }: { m: AdminMedicine }) {
           [
             [tm("ingredients"), m.activeIngredients.join(", ")],
             [tm("packSize"), m.packSize],
+            [tm("manufacturer"), m.manufacturer],
             [tm("barcode"), m.barcode],
             [tm("referencePrice"), m.price !== null && format.number(m.price, { style: "currency", currency: "EGP" })],
           ] as const

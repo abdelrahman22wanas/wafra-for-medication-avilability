@@ -17,7 +17,7 @@ export class CatalogueService implements CatalogueReader {
   async getProduct(id: string) {
     const p = await this.products.find(id);
     if (!p) return null;
-    return { ...summary(p), barcode: p.barcode, priceAmountPiastres: p.price === null ? null : Math.round(Number(p.price) * 100) };
+    return { ...summary(p), barcode: p.barcode, manufacturer: p.manufacturer, priceAmountPiastres: p.price === null ? null : Math.round(Number(p.price) * 100) };
   }
 
   async findByBarcode(code: string) {
@@ -33,7 +33,7 @@ export class CatalogueService implements CatalogueReader {
 
   async listForAdmin(filter: { q?: string; missing?: Gap; page: number }) {
     const { products, ...rest } = await this.products.page(filter);
-    return { ...rest, medicines: products.map((p) => ({ ...summary(p), barcode: p.barcode, price: p.price === null ? null : Number(p.price) })) };
+    return { ...rest, medicines: products.map((p) => ({ ...summary(p), barcode: p.barcode, manufacturer: p.manufacturer, price: p.price === null ? null : Number(p.price) })) };
   }
 
   listChanges(id: string) {

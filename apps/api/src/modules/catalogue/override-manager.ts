@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { STOCK_READER, type StockReader } from '@wafra/shared';
+import { NOT_IN_STOCK, STOCK_READER, type StockReader } from '@wafra/shared';
 import type { EquivalenceOverrideAction } from '../../generated/prisma/enums.js';
 import { EquivalenceEngine, type MedicineRecord } from './equivalence-engine.js';
 import { ProductRepository, type ProductWithIngredients } from './product.repository.js';
@@ -27,7 +27,7 @@ export class OverrideManager {
     const compared = (await this.compare(productId)).others.filter((o) => (o.decision ? o.decision.action === 'CONFIRM' : o.difference === null));
     const inStock = await this.stock.countPharmaciesInStock({ productIds: compared.map((o) => o.product.id) });
     const all = compared
-      .map((o) => ({ ...summary(o.product), availability: { inStockCount: inStock.get(o.product.id) ?? 0 } }))
+      .map((o) => ({ ...summary(o.product), availability: inStock.get(o.product.id) ?? NOT_IN_STOCK }))
       .sort((a, b) => b.availability.inStockCount - a.availability.inStockCount || a.nameEn.localeCompare(b.nameEn));
     return { total: all.length, alternatives: all.slice(0, SHOWN) };
   }

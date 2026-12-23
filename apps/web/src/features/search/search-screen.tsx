@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Card, Icon, Notice, Spinner, TopBar } from "@/components/ui";
 import { useErrorText } from "@/lib/use-error-text";
 import { ToTop } from "@/components/ui/to-top";
-import { MedicineCard } from "./medicine-card";
+import { MedicineCard, MedicineFacts, StockLine } from "./medicine-card";
 import { SearchBar } from "./search-bar";
 import { useDebounced, useSearch, useSuggest } from "./use-search";
 
@@ -46,9 +46,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
               <li key={m.id}>
                 <Link href={`/app/medicine/${m.id}`} className="flex min-h-11 flex-col justify-center px-4 py-2 hover:bg-primary-tint">
                   <span>{locale === "ar" ? m.nameAr : m.nameEn}</span>
-                  <span className="text-xs text-muted">
-                    <bdi>{m.strength}</bdi>
-                  </span>
+                  <MedicineFacts m={m} />
                 </Link>
               </li>
             ))}
@@ -99,9 +97,7 @@ export function SearchScreen({ submitted }: { submitted: string }) {
               <div className="grid gap-3 lg:grid-cols-2">
               {results.data?.results.map((m) => (
                 <MedicineCard key={m.id} m={m}>
-                  {m.availability.inStockCount > 0 && (
-                    <p className="mt-1 text-sm font-semibold text-in">{t("inStockAt", { count: m.availability.inStockCount })}</p>
-                  )}
+                  <StockLine availability={m.availability} />
                 </MedicineCard>
               ))}
               </div>

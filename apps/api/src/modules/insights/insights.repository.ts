@@ -9,7 +9,7 @@ export class InsightsRepository {
   reports(from: Date, to: Date, district?: string) {
     return this.db.report.findMany({
       where: { createdAt: { gte: from, lte: to }, pharmacy: { district } },
-      select: { reason: true, createdAt: true, pharmacy: { select: { district: true } } },
+      select: { productId: true, reason: true, createdAt: true, pharmacy: { select: { district: true } } },
     });
   }
 

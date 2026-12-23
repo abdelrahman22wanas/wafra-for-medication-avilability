@@ -7,6 +7,7 @@ export interface CatalogueImportRow {
   activeIngredients: string[];
   price: number | null;
   barcode: string | null;
+  manufacturer: string | null;
   requiresPrescription: boolean | null;
   parsedData: ParsedMedicineName | null;
   status: 'PARSED' | 'FLAGGED';
@@ -26,6 +27,7 @@ const COLUMNS = {
   ingredients: ['active_ingredient', 'active_ingredients', 'ingredient', 'ingredients', 'generic_name'],
   price: ['price', 'unit_price'],
   barcode: ['barcode', 'gtin', 'ean'],
+  manufacturer: ['manufacturer', 'company', 'producer'],
   prescription: ['requires_prescription', 'prescription_required', 'rx_required'],
 };
 
@@ -53,6 +55,7 @@ export class DatasetImporter {
         activeIngredients: name ? cell('ingredients').split(/[;|+]/).map((item) => item.trim().toLowerCase()).filter(Boolean) : [],
         price: this.parseOptionalNumber(cell('price')),
         barcode: cell('barcode') || null,
+        manufacturer: cell('manufacturer') || null,
         requiresPrescription: this.parseOptionalBoolean(cell('prescription')),
         parsedData,
         status: parsedData?.parsed ? 'PARSED' : 'FLAGGED',

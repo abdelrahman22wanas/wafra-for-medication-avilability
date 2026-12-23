@@ -10,6 +10,7 @@ import type { MedicineRow } from './medicine-row.js';
 interface Source {
   id: string; name_en: string; name_ar: string | null; strength: string | null; form: string | null; pack_size: number | null;
   price_egp: number | null; barcode: string | null; barcode_valid: number; ingredients: string;
+  manufacturer: string | null;
 }
 
 const db = new DatabaseSync(process.argv[2], { readOnly: true });
@@ -43,6 +44,14 @@ function form(r: Source) {
   return r.form?.toUpperCase() ?? 'OTHER';
 }
 
+const NO_COMPANY = new Set(['company', 'egypt', 'imported']);
+/** "maker > agent in Egypt" becomes "Maker / Agent". Short names such as "gsk", and words such as "t3a", are written in capitals. */
+function manufacturer(r: Source) {
+  const names = (r.manufacturer ?? '').split('>').map((n) => n.trim()).filter((n) => n && !NO_COMPANY.has(n.toLowerCase()));
+  const written = names.map((n) => (/^[a-z]{1,3}$/i.test(n) ? n.toUpperCase() : title(n).replace(/\b(?=\w*\d)(?=\w*[a-z])\w{2,3}\b/gi, (w) => w.toUpperCase())));
+  return [...new Set(written)].join(' / ') || null;
+}
+
 // A barcode that several products share cannot tell which one was scanned.
 const barcode = (r: Source) => (r.barcode_valid && r.barcode && /^\d{8,14}$/.test(r.barcode) ? r.barcode : null);
 const uses = new Map<string, number>();
@@ -59,9 +68,10 @@ const rows: MedicineRow[] = source.map((r) => [
   r.price_egp && r.price_egp > 0 ? r.price_egp : null,
   barcode(r) && uses.get(barcode(r)!) === 1 ? barcode(r) : null,
   [...new Set((JSON.parse(r.ingredients) as { name: string }[]).map((i) => i.name.trim().toLowerCase()).filter(Boolean))],
+  manufacturer(r),
 ]);
 
 const out = gzipSync(`[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`, { level: 9 });
 writeFileSync(new URL('./medicines.json.gz', import.meta.url), out);
 const count = (i: number) => rows.filter((r) => r[i] !== null && r[i] !== 'OTHER' && String(r[i]) !== '').length;
-console.log(`${rows.length} medicines, ${Math.round(out.length / 1024)} KB. Arabic ${count(2)}, strength ${count(3)}, form ${count(4)}, pack ${count(5)}, price ${count(6)}, barcode ${count(7)}, ingredients ${count(8)}`);
+console.log(`${rows.length} medicines, ${Math.round(out.length / 1024)} KB. Arabic ${count(2)}, strength ${count(3)}, form ${count(4)}, pack ${count(5)}, price ${count(6)}, barcode ${count(7)}, ingredients ${count(8)}, manufacturer ${count(9)}`);

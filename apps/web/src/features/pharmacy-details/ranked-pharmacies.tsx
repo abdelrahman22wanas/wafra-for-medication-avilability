@@ -6,13 +6,13 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, Icon, Notice, TopBar } from "@/components/ui";
 import { LoadState } from "@/components/ui/load-state";
-import { PharmacyRows, useStockRecords } from "@/features/reports/medicine-pharmacies";
+import { PharmacyRows, StockCount, type StockRecord, useStockRecords } from "@/features/reports/medicine-pharmacies";
 import { api } from "@/lib/api";
 import { distanceKm, type Position } from "@/lib/map-links";
 import { LazyPharmaciesMap } from "./lazy-map";
 
-/** Pharmacies that have the medicine come before those that do not, however near. */
-const hasNone = (r: { status: string }) => Number(r.status === "OUT");
+/** The same groups as the API: fresh stock, then unconfirmed stock, then out of stock. Distance only sorts inside a group. */
+const group = (r: StockRecord) => (r.status === "OUT" ? 2 : r.freshness === "UNCONFIRMED" ? 1 : 0);
 
 /** Every pharmacy with one medicine (UC7), as a list or on a map. The API ranks them; "Nearest first" sorts in the browser. */
 export function RankedPharmacies({ medicineId }: { medicineId: string }) {
@@ -44,7 +44,7 @@ export function RankedPharmacies({ medicineId }: { medicineId: string }) {
   };
 
   const rows = (query.data ?? []).filter((r) => !openOnly || r.isOpenNow).map((r) => ({ ...r, km: here ? distanceKm(here, r) : null }));
-  if (here) rows.sort((a, b) => hasNone(a) - hasNone(b) || a.km! - b.km!);
+  if (here) rows.sort((a, b) => group(a) - group(b) || a.km! - b.km!);
   const m = medicine.data;
   const filter = (on: boolean) =>
     `inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold ${on ? "border-primary bg-primary-tint text-primary" : "border-border bg-surface text-text-2"}`;
@@ -80,6 +80,7 @@ export function RankedPharmacies({ medicineId }: { medicineId: string }) {
             <p className="py-5 text-center text-sm text-text-2">{query.data.length ? t("noneOpen") : tr("noPharmacies")}</p>
           </Card>
         )}
+        {rows.length > 0 && <StockCount records={rows} />}
         {rows.length > 0 &&
           (map ? (
             <LazyPharmaciesMap key={String(openOnly)} places={rows.map((r) => ({ id: r.pharmacyId, name: r.pharmacyName, detail: ts(`status_${r.status}`), latitude: r.latitude, longitude: r.longitude }))} />

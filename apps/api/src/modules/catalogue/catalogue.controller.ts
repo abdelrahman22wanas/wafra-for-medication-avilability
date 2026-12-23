@@ -16,7 +16,7 @@ const MAX_ROWS = 10_000;
 
 const listQuery = z.object({
   q: z.string().trim().max(80).optional(),
-  missing: z.enum(['strength', 'form', 'ingredients', 'prescription']).optional(),
+  missing: z.enum(['price', 'strength', 'form', 'ingredients', 'prescription']).optional(),
   page: z.coerce.number().int().min(1).max(5000).default(1),
 });
 const prescriptionBody = z.object({ requiresPrescription: z.boolean().nullable() });

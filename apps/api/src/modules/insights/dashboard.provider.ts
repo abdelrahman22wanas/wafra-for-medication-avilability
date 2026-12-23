@@ -4,6 +4,9 @@ import { Aggregator } from './aggregator.js';
 import { toCsv } from './csv.js';
 import { InsightsRepository } from './insights.repository.js';
 
+/** The dashboard names this many medicines; the total says how many there are. */
+const MEDICINES_SHOWN = 10;
+
 /** DashboardProvider from PM2 S12 (24.1, 24.2). */
 @Injectable()
 export class DashboardProvider {
@@ -16,7 +19,17 @@ export class DashboardProvider {
       this.data.reports(from, to, district),
       this.data.districts(),
     ]);
-    return { from: from.toISOString(), to: to.toISOString(), districts, ...Aggregator.aggregate({ shortages, changes, reports }, from, to) };
+    const { byMedicine, ...counts } = Aggregator.aggregate({ shortages, changes, reports }, from, to);
+    const top = byMedicine.slice(0, MEDICINES_SHOWN);
+    const products = await this.stock.getProducts(top);
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      districts,
+      ...counts,
+      medicinesShort: byMedicine.length,
+      byMedicine: top.map((m) => ({ ...m, product: products.get(m.productId) ?? null })),
+    };
   }
 }
 

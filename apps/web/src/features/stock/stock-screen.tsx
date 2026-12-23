@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, Card, type ChipTone, Input, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { Button, Card, type ChipTone, Icon, Input, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { UndoBar } from "@/components/ui/undo-bar";
 import { ThemeToggle } from "@/features/account/theme-toggle";
 import { useErrorText } from "@/lib/use-error-text";
 import type { StockStatus } from "./offline-queue";
@@ -29,13 +30,6 @@ export function StockScreen() {
     return () => clearTimeout(id);
   }, [q]);
 
-  // Undo is offered for 4 seconds (17.2).
-  useEffect(() => {
-    if (!lastUpdateId) return;
-    const id = setTimeout(clearUndo, 4000);
-    return () => clearTimeout(id);
-  }, [lastUpdateId, clearUndo]);
-
   const list = debounced ? s.items : s.recent;
   const rows = list.data ?? [];
   const failed = s.setStatus.error ?? s.confirm.error ?? s.undo.error;
@@ -49,7 +43,7 @@ export function StockScreen() {
       <div className="flex flex-col gap-4 px-4 md:px-0">
         {!s.online && <Notice type="offline">{t("offlineBanner")}</Notice>}
         <p role="status" className="text-sm text-text-2">
-          {s.pending > 0 ? t("pendingSync", { count: s.pending }) : t("synced")}
+          {s.queue.length > 0 ? t("pendingSync", { count: s.queue.length }) : t("synced")}
         </p>
         <Input
           value={q}
@@ -85,13 +79,20 @@ export function StockScreen() {
           </Card>
         ) : (
           <ul className="flex flex-col gap-3">
-            {rows.map(({ product, status }) => {
+            {rows.map(({ product, status: saved }) => {
+              const waiting = s.queue.find((u) => u.productId === product.id);
+              const status = waiting?.status ?? saved;
               const open = openId === product.id;
               const name = locale === "ar" ? (product.tradeNameAr ?? product.tradeName) : product.tradeName;
-              const chip = status ? (
-                <StatusChip tone={TONE[status]}>{t(`status_${status}`)}</StatusChip>
-              ) : (
-                <span className="text-xs text-muted">{t("status_NONE")}</span>
+              const chip = (
+                <span className="flex items-center gap-2">
+                  {status ? <StatusChip tone={TONE[status]}>{t(`status_${status}`)}</StatusChip> : <span className="text-xs text-muted">{t("status_NONE")}</span>}
+                  {waiting && (
+                    <span title={t("waitingToSync")} className="text-text-2">
+                      <Icon name="refresh" size={18} label={t("waitingToSync")} />
+                    </span>
+                  )}
+                </span>
               );
               return (
                 <li key={product.id}>
@@ -105,7 +106,7 @@ export function StockScreen() {
                       {chip}
                     </button>
                     <p className="flex-1 font-semibold max-md:hidden">{name}</p>
-                    <p className="w-32 max-md:hidden">{chip}</p>
+                    <div className="w-40 max-md:hidden">{chip}</div>
                     <div className={`mt-3 flex-wrap gap-2 md:mt-0 md:flex ${open ? "flex" : "hidden"}`}>
                       {STATUSES.map((value) => (
                         <Button
@@ -136,17 +137,8 @@ export function StockScreen() {
         )}
       </div>
 
-      {lastUpdateId && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-24 z-30 md:bottom-8 mx-auto flex max-w-md items-center justify-between rounded-xl border border-border bg-surface px-4 py-2 shadow-lg"
-        >
-          <span>{t("updated")}</span>
-          <Button size="md" variant="ghost" onClick={() => s.undo.mutate(lastUpdateId)}>
-            {t("undo")}
-          </Button>
-        </div>
-      )}
+      {/* Undo is offered for 4 seconds (17.2). */}
+      {lastUpdateId && <UndoBar key={lastUpdateId} text={t("updated")} action={t("undo")} seconds={4} onUndo={() => s.undo.mutate(lastUpdateId)} onDone={clearUndo} />}
     </main>
   );
 }

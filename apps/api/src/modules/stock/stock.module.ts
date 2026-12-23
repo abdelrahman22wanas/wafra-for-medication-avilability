@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { OpeningHoursModule } from '../opening-hours/opening-hours.module.js';
+import { FlagModule } from '../reports/flag.module.js';
 import { VerificationModule } from '../verification/verification.module.js';
 import { CATALOGUE_READER, STOCK_READER } from '@wafra/shared';
 import { STOCK_CATALOGUE, stockCatalogue } from './catalogue.port.js';
@@ -19,7 +20,7 @@ import { PushClient } from './push-client.js';
 // M4 adds AvailabilityAggregator, ConfidenceEvaluator and PharmacyRanker as separate files here.
 @Global()
 @Module({
-  imports: [VerificationModule, OpeningHoursModule],
+  imports: [VerificationModule, OpeningHoursModule, FlagModule],
   controllers: [StockController, AlertsController],
   providers: [
     StockRepository, StockService, StatusUpdater, UndoManager, SyncProcessor,
