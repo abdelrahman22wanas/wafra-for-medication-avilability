@@ -24,6 +24,7 @@ import { NO_PASSWORD, verifyPassword } from './password.js';
 import { normalizeEgyptPhone } from './phone.js';
 import { PolicyProvider } from './policy.provider.js';
 import { PreferenceManager } from './preference.manager.js';
+import { type Profile, profileBody } from './profile.js';
 import { SessionManager } from './session.manager.js';
 import { UserRepository } from './user.repository.js';
 
@@ -124,6 +125,12 @@ export class AccountController {
   @Get('me')
   me(@CurrentUser() auth: AuthUser) {
     return this.accounts.me(auth);
+  }
+
+  @Put('me/profile')
+  setProfile(@CurrentUser() auth: AuthUser, @Body(new ZodPipe(profileBody)) body: Profile) {
+    this.requireUser(auth);
+    return this.accounts.setProfile(auth.id, body);
   }
 
   @Get('me/preferences')

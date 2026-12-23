@@ -85,7 +85,7 @@ export class PharmacyRepository {
       orderBy: { createdAt: 'asc' },
       select: {
         ...pharmacyFields,
-        owner: { select: { phone: true } },
+        owner: { select: { name: true, phone: true } },
         decisions: {
           orderBy: { createdAt: 'desc' },
           take: 1,

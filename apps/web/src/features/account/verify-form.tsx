@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
-import { api, ApiError, homeFor, isOffline, type Me, type Role } from "@/lib/api";
+import { api, ApiError, homeFor, insidePath, isOffline, type Me, type Role } from "@/lib/api";
 import { applyPreferences } from "@/lib/preferences";
 import { forgetCode, readCode, rememberCode, type StoredOtp } from "./otp-storage";
 import { accountTypeOf } from "./role-choice";
@@ -37,7 +37,7 @@ export function VerifyForm() {
   const phone = params.get("phone") ?? "";
   const next = params.get("next");
   const as = params.get("as");
-  const inside = next && /^\/(?![/\\])/.test(next) ? next : null; // never leave this site
+  const inside = insidePath(next);
   const loginHref = `/login?${new URLSearchParams({ ...(as && { as }), ...(next && { next }) })}`;
   const now = useNow();
 
@@ -121,7 +121,10 @@ export function VerifyForm() {
     // Applying the language refreshes the page, and /verify sends signed-in people on. So this comes last.
     const me = await api<Me>("/me").catch(() => null);
     if (me?.kind === "user") await applyPreferences(me.preferences).catch(() => null);
-    router.replace(role ? (inside ?? homeFor(role)) : `/role${as ? `?as=${as}` : ""}`);
+    const to = inside ?? homeFor(role);
+    if (!role) router.replace(`/role${as ? `?as=${as}` : ""}`);
+    else if (me?.kind === "user" && !me.username) router.replace(`/profile?next=${encodeURIComponent(to)}`);
+    else router.replace(to);
     router.refresh();
   }
 

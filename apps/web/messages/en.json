@@ -18,7 +18,8 @@
     "toTop": "Back to top",
     "pageError": "This page did not load",
     "pageErrorHint": "Try again. If it keeps happening, come back in a few minutes.",
-    "errorCode": "Error code"
+    "errorCode": "Error code",
+    "save": "Save"
   },
   "errors": {
     "NOT_SIGNED_IN": "Sign in to continue.",
@@ -141,6 +142,15 @@
     "continue_pharmacist": "Continue as a pharmacist",
     "otherNumber": "Use another number"
   },
+  "profile": {
+    "title": "What should we call you?",
+    "body": "Add your name and pick a username. You can change them later in Settings.",
+    "name": "Full name",
+    "nameInvalid": "Enter your name using letters only.",
+    "username": "Username",
+    "usernameHint": "3 to 20 English letters, numbers, dots or underscores. Start with a letter.",
+    "usernameTaken": "Someone else uses this username. Try another one."
+  },
   "settings": {
     "title": "Settings",
     "patientAccount": "Patient account",
@@ -162,7 +172,8 @@
     "deleteBody": "Removes your account and personal data for good.",
     "deleteConfirmTitle": "Delete your account?",
     "deleteConfirmBody": "Your account, saved items, alerts and, for pharmacists, your pharmacy listing are deleted now. This cannot be undone.",
-    "deleteConfirm": "Delete for good"
+    "deleteConfirm": "Delete for good",
+    "editProfile": "Edit"
   },
   "policy": {
     "updated": "Updated {date}"

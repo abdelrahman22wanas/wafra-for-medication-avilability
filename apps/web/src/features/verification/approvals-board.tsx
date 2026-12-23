@@ -20,7 +20,7 @@ interface AdminPharmacy {
   licenseFileName: string | null;
   createdAt: string;
   updatedAt: string;
-  owner: { phone: string };
+  owner: { name: string | null; phone: string };
   decisions: { decision: string; reason: string | null; createdAt: string; admin: { name: string } }[];
   officialMatches: { id: string; name: string; address: string }[];
 }
@@ -147,7 +147,7 @@ export function ApprovalsBoard() {
                 {[
                   [t("license"), <span key="l" dir="ltr" className="font-mono">{selected.licenseNumber}</span>],
                   [t("phone"), <bdi key="p" dir="ltr">{selected.phone}</bdi>],
-                  [t("owner"), <bdi key="o" dir="ltr">{selected.owner.phone}</bdi>],
+                  [t("owner"), <span key="o">{selected.owner.name && <bdi className="block">{selected.owner.name}</bdi>}<bdi dir="ltr">{selected.owner.phone}</bdi></span>],
                   [t("address"), `${selected.address}, ${selected.district}`],
                   [
                     t("location"),

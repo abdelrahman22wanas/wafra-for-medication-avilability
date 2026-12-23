@@ -124,7 +124,7 @@ On the web, call the API with `api()` from `src/lib/api.ts` (browser) or `server
 - Settings: Arabic/English (whole app flips right-to-left), light/dark/system theme, policies, logout, delete account and personal data.
 - Pharmacy registration with map pin and license upload; pending, rejected (with reason, fix and resubmit) and suspended states; only approved pharmacies reach the pharmacy tools.
 - Admin approvals queue: license number checked against the official Matrouh list, license file, map link, approve or reject with reason. Every decision is stored in `VerificationDecision`.
-- Endpoints: `POST /auth/otp/request`, `/auth/otp/verify`, `/auth/role`, `/auth/logout`, `/admin/auth/login`, `GET /me`, `GET|PUT /me/preferences`, `DELETE /me`, `GET /policies/:type`, `POST /pharmacies/register`, `GET /pharmacies/me/status`, `GET /admin/pharmacies`, `GET /admin/pharmacies/:id/license`, `POST /admin/pharmacies/:id/approve|reject`.
+- Endpoints: `POST /auth/otp/request`, `/auth/otp/verify`, `/auth/role`, `/auth/logout`, `/admin/auth/login`, `GET /me`, `PUT /me/profile`, `GET|PUT /me/preferences`, `DELETE /me`, `GET /policies/:type`, `POST /pharmacies/register`, `GET /pharmacies/me/status`, `GET /admin/pharmacies`, `GET /admin/pharmacies/:id/license`, `POST /admin/pharmacies/:id/approve|reject`.
 
 
 ## Contributing

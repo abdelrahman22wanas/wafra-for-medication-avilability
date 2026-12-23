@@ -63,6 +63,27 @@ run('S1 + S2 flow (e2e)', () => {
     }
   });
 
+  it('keeps a name and a unique username', async () => {
+    const [first, second] = [request.agent(app.getHttpServer()), request.agent(app.getHttpServer())];
+    await request(app.getHttpServer()).put('/api/me/profile').send({ name: 'Mona Adel', username: 'mona' }).expect(401);
+    await signIn(first, phone());
+    await signIn(second, phone());
+    expect((await first.get('/api/me').expect(200)).body).toMatchObject({ name: null, username: null });
+
+    const username = `e2e${Date.now()}`;
+    await first.put('/api/me/profile').send({ name: ' منى  عادل ', username: username.toUpperCase() }).expect(200);
+    expect((await first.get('/api/me').expect(200)).body).toMatchObject({ name: 'منى عادل', username });
+
+    const taken = await second.put('/api/me/profile').send({ name: 'Omar Hassan', username }).expect(409);
+    expect(taken.body.code).toBe('USERNAME_TAKEN');
+    await second.put('/api/me/profile').send({ name: '', username: 'x' }).expect(400);
+    // Saving your own username again is fine, and deleting the account frees it.
+    await first.put('/api/me/profile').send({ name: 'Mona Adel', username }).expect(200);
+    await first.delete('/api/me').expect(200);
+    await second.put('/api/me/profile').send({ name: 'Omar Hassan', username }).expect(200);
+    await second.delete('/api/me').expect(200);
+  });
+
   it('sends the security headers on every answer', async () => {
     for (const path of ['/api/health', '/api/me', '/api/nothing-here']) {
       const { headers } = await request(app.getHttpServer()).get(path);

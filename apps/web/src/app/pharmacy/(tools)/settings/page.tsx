@@ -15,5 +15,5 @@ export default async function PharmacistSettings() {
   if (me?.kind !== "user") redirect("/login");
   const t = await getTranslations("settings");
   const theme = (await cookies()).get(THEME_COOKIE)?.value;
-  return <SettingsScreen phone={me.phone} accountLabel={t("pharmacistAccount")} theme={isTheme(theme) ? theme : me.preferences.theme} />;
+  return <SettingsScreen name={me.name} username={me.username} phone={me.phone} accountLabel={t("pharmacistAccount")} theme={isTheme(theme) ? theme : me.preferences.theme} />;
 }

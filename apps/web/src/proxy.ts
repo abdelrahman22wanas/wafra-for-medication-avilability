@@ -31,6 +31,11 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/profile") {
+    if (!claims) return go("/login");
+    if (claims.role === null) return go("/role");
+    if (claims.role === "ADMIN") return go(homeFor("ADMIN"));
+  }
   if (pathname === "/role") {
     if (!claims) return go("/login");
     if (claims.role) return go(homeFor(claims.role));
@@ -42,5 +47,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/pharmacy/:path*", "/admin/:path*", "/role", "/login", "/verify"],
+  matcher: ["/app/:path*", "/pharmacy/:path*", "/admin/:path*", "/role", "/profile", "/login", "/verify"],
 };

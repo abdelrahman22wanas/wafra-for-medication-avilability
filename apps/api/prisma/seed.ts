@@ -73,7 +73,7 @@ async function main() {
   for (let i = 1; i <= 3; i++) {
     await db.user.upsert({
       where: { id: `seed-patient-${i}` },
-      create: { id: `seed-patient-${i}`, phone: `+20100000000${i}`, role: 'PATIENT', language: i === 2 ? 'en' : 'ar' },
+      create: { id: `seed-patient-${i}`, phone: `+20100000000${i}`, name: ['Mona Adel', 'Omar Hassan', 'Salma Nabil'][i - 1], username: `patient${i}`, role: 'PATIENT', language: i === 2 ? 'en' : 'ar' },
       update: {},
     });
   }
@@ -84,7 +84,7 @@ async function main() {
     const licenseNumber = `PH-ALM-00${n}`;
     await db.user.upsert({
       where: { id: ownerId },
-      create: { id: ownerId, phone: `+2011000000${n}`, role: 'PHARMACIST' },
+      create: { id: ownerId, phone: `+2011000000${n}`, name: `${name} owner`, username: `pharmacist${n}`, role: 'PHARMACIST' },
       update: {},
     });
     await db.pharmacy.upsert({

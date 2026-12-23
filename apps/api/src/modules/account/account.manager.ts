@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { AuthUser } from '../../common/auth.js';
 import type { Role } from '../../generated/prisma/enums.js';
 import { toPreferences } from './preference.manager.js';
+import type { Profile } from './profile.js';
 import { UserRepository } from './user.repository.js';
 
 /** AccountManager from PM2 S1: sign-in, role and account deletion. */
@@ -27,6 +28,19 @@ export class AccountManager {
     return this.users.update(userId, { role });
   }
 
+  async setProfile(userId: string, profile: Profile) {
+    try {
+      const { name, username } = await this.users.update(userId, profile);
+      return { name, username };
+    } catch (e) {
+      // P2002: the database keeps usernames unique, also when two people pick one at the same moment.
+      if ((e as { code?: string }).code === 'P2002') {
+        throw new ConflictException({ code: 'USERNAME_TAKEN', message: 'Someone else uses this username.' });
+      }
+      throw e;
+    }
+  }
+
   async me(auth: AuthUser) {
     if (auth.kind === 'admin') {
       const admin = await this.users.findAdminById(auth.id);
@@ -39,6 +53,8 @@ export class AccountManager {
       kind: 'user' as const,
       id: user.id,
       phone: user.phone,
+      name: user.name,
+      username: user.username,
       role: user.role,
       preferences: toPreferences(user.language, user.theme),
       pharmacy: user.pharmacy,
