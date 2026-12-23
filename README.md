@@ -17,9 +17,11 @@ CSE251 Software Engineering project by **Ctrl+Alt+Elite**.
 
 ## Links
 
-- Live site: _coming soon_
-- UI prototype (Figma): _coming soon_
+- Live demo: https://wafra-demo.vercel.app (sample stock data, not real pharmacy stock)
+- Clickable UI (Figma): https://www.figma.com/design/IqUAannW8en3ZYKL64X7lo
 - Demo video: _coming soon_
+
+![Medicine page: price, active ingredients and the pharmacies that have it](docs/screenshots/web-redesign/medicine-desktop-en.png)
 
 ## Tech stack
 
@@ -34,6 +36,28 @@ packages/shared   enums, schemas and types shared by web and api
 docs/             team plan, diagrams
 ```
 
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|"pages"| W[Next.js web app]
+  B -->|"/api"| A[NestJS API]
+  W -->|"/api, with the session cookie"| A
+  A --> P[(PostgreSQL)]
+```
+
+- **One origin.** The browser only talks to the site itself, so the session cookie is first-party and `httpOnly`.
+- **One module per service.** `apps/api/src/modules/<service>` holds its controller, managers and repository, named as in the PM2 diagrams. A module uses another one only through its exported service.
+- **The API decides.** `apps/web/src/proxy.ts` sends people to the right screen; every permission is checked again in the API.
+
+## Security
+
+- Sign-in codes are stored hashed, expire, and stop after 5 wrong tries. Admin sign-in allows 5 tries, then waits 15 minutes. Both limits live in the database and hold under parallel requests.
+- Admin passwords are hashed with scrypt. Sessions can be ended on the server.
+- Request data is checked before it is used, and the role and pharmacy always come from the session.
+- Pages send a Content Security Policy, and pages and API answers cannot be framed by other sites. The rules are in `apps/web/next.config.ts` and `apps/api/src/common/response-headers.ts`.
+- Reports and insights store a random device ID, never a phone number.
+
 ## How to run
 
 Requirements: Node.js 24+, pnpm 10+, a PostgreSQL database (Docker works: `docker compose up -d`).
@@ -46,6 +70,17 @@ pnpm db:seed             # 27,617 medicines, 1 admin, 3 patients, 15 pharmacies 
 pnpm dev:api             # http://localhost:4000/api, Swagger at /api/docs
 pnpm dev:web             # http://localhost:3000 (forwards /api to the API)
 ```
+
+### Checks
+
+```bash
+pnpm lint                        # web and API
+pnpm test                        # unit tests
+pnpm --filter api test:e2e       # full flows, against a migrated and seeded DATABASE_URL
+pnpm build
+```
+
+CI runs the same checks on every pull request, plus the migrations on an empty database.
 
 ### Test accounts (from the seed)
 
@@ -72,9 +107,12 @@ On the web, call the API with `api()` from `src/lib/api.ts` (browser) or `server
 
 ## Features
 
-### M4 · Ahmed Hesham Gebreil
+### S7 Pharmacy details and S13 Orders (M4)
 
-Availability/ranking primitives for S8: stock records older than 24 hours are labeled `UNCONFIRMED` and remain visible; confidence accounts for reliability and `needsCheck`; ranking prioritizes stock status, freshness, open-now status, reliability, and distance, without using payment or order data. The summary reports in-stock and needs-check counts. S13 includes a Paymob transaction callback HMAC verifier using SHA-512 and constant-time comparison. Unit tests cover these business rules. These are domain-level building blocks; database persistence, HTTP controllers, Paymob intent creation, and M4 UI pages are not yet implemented.
+- Pharmacies that have a medicine are ranked by stock status, freshness, open now, reliability and distance. Payment never changes the order.
+- Stock older than 24 hours is shown as unconfirmed.
+- A patient can reserve a medicine and pay at the pharmacy. The pharmacist sees a pickup code and nothing about the patient.
+- Card payment is not built yet; only the check of Paymob's signed callback is. See [the payment module](apps/api/src/modules/payment/README.md).
 
 ### S1 Account and S2 Verification (M1)
 

@@ -4,3 +4,7 @@ packages:
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+# Prisma's command-line tool pins older versions with known security problems. Remove once Prisma updates them.
+overrides:
+  "effect@<3.22.1": ^3.22.1
+  "mysql2@<3.25.0": ^3.25.0
