@@ -83,7 +83,7 @@ Availability/ranking primitives for S8: stock records older than 24 hours are la
 - Session: JWT in an httpOnly cookie plus a `Session` row, so logout really ends it.
 - Settings: Arabic/English (whole app flips right-to-left), light/dark/system theme, policies, logout, delete account and personal data.
 - Pharmacy registration with map pin and license upload; pending, rejected (with reason, fix and resubmit) and suspended states; only approved pharmacies reach the pharmacy tools.
-- Admin approvals queue: license file, map link, approve or reject with reason. Every decision is stored in `VerificationDecision`.
+- Admin approvals queue: license number checked against the official Matrouh list, license file, map link, approve or reject with reason. Every decision is stored in `VerificationDecision`.
 - Endpoints: `POST /auth/otp/request`, `/auth/otp/verify`, `/auth/role`, `/auth/logout`, `/admin/auth/login`, `GET /me`, `GET|PUT /me/preferences`, `DELETE /me`, `GET /policies/:type`, `POST /pharmacies/register`, `GET /pharmacies/me/status`, `GET /admin/pharmacies`, `GET /admin/pharmacies/:id/license`, `POST /admin/pharmacies/:id/approve|reject`.
 
 
