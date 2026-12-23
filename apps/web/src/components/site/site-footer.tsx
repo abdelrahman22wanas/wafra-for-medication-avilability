@@ -5,12 +5,10 @@ import { Wordmark } from "./wordmark";
 export function SiteFooter({ className = "" }: { className?: string }) {
   const t = useTranslations("site");
   const ts = useTranslations("settings");
-  const tn = useTranslations("nav");
   const links = [
     ["/policies/privacy", ts("privacy")],
     ["/policies/location", ts("location")],
     ["/policies/terms", ts("terms")],
-    ["/admin/login", tn("portal")],
   ];
   return (
     <footer className={`bg-band text-on-band ${className}`}>
@@ -42,7 +40,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
             </p>
           ))}
         </div>
-        <ul className="grid content-start gap-x-10 text-sm sm:grid-cols-2">
+        <ul className="grid content-start gap-x-10 text-sm ">
           {links.map(([href, label]) => (
             <li key={href}>
               <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap hover:text-band-accent hover:underline">

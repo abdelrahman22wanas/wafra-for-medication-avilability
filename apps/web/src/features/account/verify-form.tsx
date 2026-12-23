@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, Notice } from "@/components/ui";
 import { api, ApiError, homeFor, isOffline, type Me, type Role } from "@/lib/api";
 import { applyPreferences } from "@/lib/preferences";
 import { forgetCode, readCode, rememberCode, type StoredOtp } from "./otp-storage";
+import { accountTypeOf } from "./role-choice";
 
 const LENGTH = 6;
 const DEAD_ENDS = ["CODE_EXPIRED", "CODE_BLOCKED", "NO_ACTIVE_CODE"];
@@ -28,16 +29,24 @@ const mmss = (ms: number) => {
 
 export function VerifyForm() {
   const t = useTranslations("verify");
+  const tr = useTranslations("role");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
   const phone = params.get("phone") ?? "";
+  const next = params.get("next");
+  const as = params.get("as");
+  const inside = next && /^\/(?![/\\])/.test(next) ? next : null; // never leave this site
+  const loginHref = `/login?${new URLSearchParams({ ...(as && { as }), ...(next && { next }) })}`;
   const now = useNow();
 
   const [otp, setOtp] = useState<StoredOtp | null>(null);
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(""));
   const [error, setError] = useState<{ code: string; attemptsLeft?: number } | null>(null);
   const [loading, setLoading] = useState(false);
+  /** The account type this number already has, when the person chose the other one. */
+  const [other, setOther] = useState<Role | null>(null);
   const [resending, setResending] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -86,13 +95,19 @@ export function VerifyForm() {
         body: { phone, code: value },
       });
       forgetCode();
-      const me = await api<Me>("/me").catch(() => null);
-      if (me?.kind === "user") await applyPreferences(me.preferences);
-      const as = params.get("as");
-      const next = params.get("next");
-      const inside = next && /^\/(?![/\\])/.test(next) ? next : null; // never leave this site
-      router.replace(res.needsRole ? `/role${as ? `?as=${as}` : ""}` : (inside ?? homeFor(res.user.role)));
-      router.refresh();
+      // A new account keeps the language the person signed up in.
+      if (res.needsRole) await api("/me/preferences", { method: "PUT", body: { language: locale } }).catch(() => null);
+      const chosen = accountTypeOf(as);
+      let role = res.user.role;
+      if (res.needsRole && chosen) {
+        const saved = await api<{ user: { role: Role } }>("/auth/role", { body: { role: chosen } }).catch(() => null);
+        role = saved?.user.role ?? null; // not saved: /role asks again
+      } else if (chosen && role !== chosen) {
+        setOther(role);
+        setLoading(false);
+        return;
+      }
+      await enter(role);
     } catch (err) {
       const e = err instanceof ApiError ? err : null;
       setError({ code: e?.code ?? (isOffline() ? "OFFLINE" : "ERROR"), attemptsLeft: e?.data.attemptsLeft as number | undefined });
@@ -100,6 +115,21 @@ export function VerifyForm() {
       inputs.current[0]?.focus();
       setLoading(false);
     }
+  }
+
+  async function enter(role: Role | null) {
+    // Applying the language refreshes the page, and /verify sends signed-in people on. So this comes last.
+    const me = await api<Me>("/me").catch(() => null);
+    if (me?.kind === "user") await applyPreferences(me.preferences).catch(() => null);
+    router.replace(role ? (inside ?? homeFor(role)) : `/role${as ? `?as=${as}` : ""}`);
+    router.refresh();
+  }
+
+  async function switchNumber() {
+    setResending(true);
+    await api("/auth/logout", { method: "POST" }).catch(() => null);
+    router.replace(loginHref);
+    router.refresh();
   }
 
   async function resend() {
@@ -127,6 +157,29 @@ export function VerifyForm() {
         : tc("error")
     : null;
 
+  if (other) {
+    const type = other === "PHARMACIST" ? "pharmacist" : "patient";
+    return (
+      <div className="flex flex-col gap-3" role="status">
+        <h1 className="type-title">{tr(`has_${type}`)}</h1>
+        <p className="mb-5 text-base text-text-2">{tr("oneType")}</p>
+        <Button
+          full
+          loading={loading}
+          onClick={() => {
+            setLoading(true);
+            void enter(other);
+          }}
+        >
+          {tr(`continue_${type}`)}
+        </Button>
+        <Button variant="secondary" full onClick={switchNumber} loading={resending} disabled={loading}>
+          {tr("otherNumber")}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="type-title">{t("title")}</h1>
@@ -139,7 +192,7 @@ export function VerifyForm() {
             </bdi>
           ),
         })}{" "}
-        <Link href="/login" className="font-medium text-primary underline-offset-2 hover:underline">
+        <Link href={loginHref} className="font-medium text-primary underline-offset-2 hover:underline">
           {t("changeNumber")}
         </Link>
       </p>
