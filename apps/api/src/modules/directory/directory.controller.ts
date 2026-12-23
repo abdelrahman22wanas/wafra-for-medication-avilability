@@ -15,7 +15,7 @@ const listedQuery = z.object({
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
 
-/** DirectoryController from PM2 S3 (UC13): health authority admins only. */
+/** DirectoryController from PM2 S3 (UC13): admins only. */
 @ApiTags('directory')
 @Roles('ADMIN')
 @Controller('admin/directory')

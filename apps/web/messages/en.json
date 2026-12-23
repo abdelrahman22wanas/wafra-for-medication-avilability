@@ -69,7 +69,7 @@
     "catalogue": "Catalogue",
     "equivalences": "Equivalences",
     "insights": "Insights",
-    "portal": "Health authority portal",
+    "portal": "Wafra admin",
     "pharmacies": "Pharmacies"
   },
   "landing": {
@@ -86,7 +86,7 @@
     "correctedTitle": "Patients keep it accurate",
     "correctedBody": "If the shelf is empty when you arrive, report it. The pharmacy gets asked to check, and others see that the record needs checking.",
     "pharmacyTitle": "Do you run a pharmacy?",
-    "pharmacyBody": "Register with your license. Once the health authority approves it, patients can see what you have in stock.",
+    "pharmacyBody": "Register with your license. Once the Wafra team approves it, patients can see what you have in stock.",
     "runPharmacy": "Register your pharmacy",
     "exampleTitle": "Example",
     "examplePharmacy": "A pharmacy in {place}",
@@ -96,8 +96,8 @@
     "pharmacyStep3": "Patients see it, with the time you confirmed it"
   },
   "login": {
-    "title": "Sign in with your mobile number",
-    "body": "We'll text you a one-time code. No password needed.",
+    "title": "Sign in or create an account",
+    "body": "Choose your account, then enter your mobile number. We'll text you a one-time code.",
     "phoneLabel": "Egyptian mobile number",
     "phonePlaceholder": "010 1234 5678",
     "sendCode": "Send code",
@@ -132,7 +132,14 @@
     "patient": "I'm a patient or caregiver",
     "patientBody": "Find a medicine and the nearest pharmacy that has it.",
     "pharmacist": "I'm a pharmacist",
-    "pharmacistBody": "Register your pharmacy and keep its stock up to date."
+    "pharmacistBody": "Register your pharmacy and keep its stock up to date.",
+    "required": "Choose patient or pharmacist.",
+    "has_patient": "This number has a patient account",
+    "has_pharmacist": "This number has a pharmacist account",
+    "oneType": "Each mobile number has one account type. To use the other one, sign in with a different number.",
+    "continue_patient": "Continue as a patient",
+    "continue_pharmacist": "Continue as a pharmacist",
+    "otherNumber": "Use another number"
   },
   "settings": {
     "title": "Settings",
@@ -162,7 +169,7 @@
   },
   "register": {
     "title": "Register your pharmacy",
-    "body": "The health authority checks your license before patients can see your pharmacy.",
+    "body": "The Wafra team checks your license before patients can see your pharmacy.",
     "name": "Pharmacy name",
     "license": "License number",
     "licenseHint": "As written on your Ministry of Health license, e.g. 589.",
@@ -182,12 +189,12 @@
   },
   "pending": {
     "title": "Waiting for approval",
-    "body": "The health authority checks your license. This usually takes 1–2 working days.",
+    "body": "The Wafra team checks your license. This usually takes 1–2 working days.",
     "rejectedTitle": "Your request was not approved",
     "rejectedBody": "Reason: {reason}",
     "fix": "Fix and submit again",
     "suspendedTitle": "Your pharmacy is suspended",
-    "suspendedBody": "It is hidden from patients. Contact the health authority.",
+    "suspendedBody": "It is hidden from patients. Contact the Wafra team.",
     "submitted": "Submitted",
     "check": "License check",
     "inProgress": "In progress",
@@ -197,7 +204,7 @@
   },
   "adminLogin": {
     "title": "Sign in",
-    "body": "Admin accounts are created by the health authority.",
+    "body": "Only for the Wafra team. Patients and pharmacists sign in with their mobile number.",
     "email": "Work email",
     "password": "Password",
     "submit": "Sign in",

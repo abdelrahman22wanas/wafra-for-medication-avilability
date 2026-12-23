@@ -29,7 +29,7 @@ export default async function RegisterPharmacy() {
     <>
       <PublicHeader />
       <main className="mx-auto max-w-2xl pb-16 md:px-8 md:pt-10">
-        <TopBar title={t("title")} back={rejected ? "/pharmacy/pending" : "/role"} backLabel={tc("back")} />
+        <TopBar title={t("title")} back={rejected ? "/pharmacy/pending" : "/"} backLabel={tc("back")} />
         <div className="px-4 md:px-0">
           <p className="mb-5 text-sm text-text-2">{t("body")}</p>
           <RegisterForm

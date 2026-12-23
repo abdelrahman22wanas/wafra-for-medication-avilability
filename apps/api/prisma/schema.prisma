@@ -77,7 +77,7 @@ model Session {
   admin Admin? @relation(fields: [adminId], references: [id], onDelete: Cascade)
 }
 
-/// Health authority staff. Created by seed or by another admin, never by sign-up.
+/// The Wafra team. Created by seed or by another admin, never by sign-up.
 model Admin {
   id           String   @id @default(cuid())
   email        String   @unique

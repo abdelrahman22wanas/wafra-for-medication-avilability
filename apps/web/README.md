@@ -4,7 +4,7 @@ Next.js App Router, Arabic (right to left) and English, light and dark.
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | routes: public pages, `/app` patients, `/pharmacy` pharmacists, `/admin` health authority |
+| `src/app/` | routes: public pages, `/app` patients, `/pharmacy` pharmacists, `/admin` the Wafra team |
 | `src/features/` | the screens, one folder per service |
 | `src/components/` | shared parts and the page frames |
 | `src/lib/` | API client, session, helpers |

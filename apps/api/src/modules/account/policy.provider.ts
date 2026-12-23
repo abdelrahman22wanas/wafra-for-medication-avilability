@@ -14,19 +14,19 @@ const POLICIES: Record<PolicyType, Record<Lang, Policy>> = {
   privacy: {
     en: {
       title: 'Privacy policy',
-      updated: '2026-12-22',
+      updated: '2026-12-23',
       sections: [
         { heading: 'What we keep', body: 'Your mobile number, your account type, your language and theme, and what you save, follow or reserve. Pharmacies also give their name, license number, address and location.' },
-        { heading: 'What we never share', body: 'Pharmacies never see your phone number. When you reserve a medicine, they see only a pickup code. Reports you send are anonymous. Health authority insights only show totals, never a person.' },
+        { heading: 'What we never share', body: 'Pharmacies never see your phone number. When you reserve a medicine, they see only a pickup code. Reports you send are anonymous. The insights our team reads only show totals, never a person.' },
         { heading: 'Deleting your account', body: 'Settings → Delete my account removes your account and your personal data at once. This cannot be undone.' },
       ],
     },
     ar: {
       title: 'سياسة الخصوصية',
-      updated: '2026-12-22',
+      updated: '2026-12-23',
       sections: [
         { heading: 'ما الذي نحتفظ به', body: 'رقم هاتفك ونوع حسابك ولغتك ومظهر التطبيق وما تحفظه أو تتابعه أو تحجزه. وتقدم الصيدليات اسمها ورقم الترخيص والعنوان والموقع.' },
-        { heading: 'ما لا نشاركه أبدًا', body: 'لا ترى الصيدليات رقم هاتفك أبدًا. وعندما تحجز دواءً ترى رمز الاستلام فقط. البلاغات التي ترسلها مجهولة الهوية. ولا تعرض بيانات الجهة الصحية إلا أرقامًا إجمالية.' },
+        { heading: 'ما لا نشاركه أبدًا', body: 'لا ترى الصيدليات رقم هاتفك أبدًا. وعندما تحجز دواءً ترى رمز الاستلام فقط. البلاغات التي ترسلها مجهولة الهوية. ولا تعرض المؤشرات التي يراها فريقنا إلا أرقامًا إجمالية.' },
         { heading: 'حذف حسابك', body: 'الإعدادات ← حذف حسابي يحذف حسابك وبياناتك الشخصية فورًا، ولا يمكن التراجع عن ذلك.' },
       ],
     },
@@ -34,19 +34,19 @@ const POLICIES: Record<PolicyType, Record<Lang, Policy>> = {
   terms: {
     en: {
       title: 'Terms of use',
-      updated: '2026-12-19',
+      updated: '2026-12-23',
       sections: [
         { heading: 'Information, not medical advice', body: 'Wafra shows what pharmacies report about their stock. Always confirm with your pharmacist before taking or switching a medicine.' },
-        { heading: 'Pharmacies', body: 'A pharmacy must hold a valid license and is visible only after the health authority approves it. Pharmacies keep their stock status up to date.' },
+        { heading: 'Pharmacies', body: 'A pharmacy must hold a valid license and is visible only after the Wafra team approves it. Pharmacies keep their stock status up to date.' },
         { heading: 'Fair ranking', body: 'Results are ranked by freshness, distance, opening hours and reliability. No pharmacy can pay to rank higher.' },
       ],
     },
     ar: {
       title: 'شروط الاستخدام',
-      updated: '2026-12-19',
+      updated: '2026-12-23',
       sections: [
         { heading: 'معلومات وليست نصيحة طبية', body: 'يعرض وفرة ما تبلغ به الصيدليات عن مخزونها. استشر الصيدلي دائمًا قبل تناول دواء أو استبداله.' },
-        { heading: 'الصيدليات', body: 'يجب أن تحمل الصيدلية ترخيصًا ساريًا، ولا تظهر إلا بعد موافقة الجهة الصحية. وتحافظ الصيدليات على تحديث حالة المخزون.' },
+        { heading: 'الصيدليات', body: 'يجب أن تحمل الصيدلية ترخيصًا ساريًا، ولا تظهر إلا بعد موافقة فريق وفرة. وتحافظ الصيدليات على تحديث حالة المخزون.' },
         { heading: 'ترتيب عادل', body: 'تُرتب النتائج حسب حداثة التحديث والمسافة ومواعيد العمل والموثوقية. لا يمكن لأي صيدلية الدفع لتظهر أعلى.' },
       ],
     },

@@ -64,7 +64,7 @@ async function main() {
     create: {
       id: 'seed-admin',
       email: 'admin@wafra.local',
-      name: 'Health authority inspector',
+      name: 'Wafra admin',
       passwordHash: await hashPassword(process.env.ADMIN_SEED_PASSWORD || 'wafra-admin-dev'),
     },
     update: {},

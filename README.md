@@ -2,7 +2,7 @@
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/abdelrahman22wanas/wafra-for-medication-avilability?utm_source=readme&utm_medium=badge)
 
-Medicine availability platform for El Alamein, Matrouh. Patients find which nearby pharmacy has their medicine, pharmacists keep stock current in two taps, and the health authority approves pharmacies and reads anonymous shortage data.
+Medicine availability platform for El Alamein, Matrouh. Patients find which nearby pharmacy has their medicine, pharmacists keep stock current in two taps, and the Wafra team approves pharmacies and reads anonymous shortage data.
 
 CSE251 Software Engineering project by **Ctrl+Alt+Elite**.
 
@@ -119,7 +119,7 @@ On the web, call the API with `api()` from `src/lib/api.ts` (browser) or `server
 ### S1 Account and S2 Verification (M1)
 
 - Sign in with a mobile number and a 6-digit code: only a hash is stored, the code expires after 5 minutes, 5 wrong tries block it, a new code cancels the old one, resend waits 30 s, at most 5 codes an hour.
-- Role picked once after the first sign-in. Admins sign in with email and password.
+- Two account types: patient and pharmacist. People choose on the sign-in page, and the first sign-in saves the choice for that number. If the number already has the other type, the site says so. The Wafra team signs in at `/admin/login`, which no page links to.
 - Session: JWT in an httpOnly cookie plus a `Session` row, so logout really ends it.
 - Settings: Arabic/English (whole app flips right-to-left), light/dark/system theme, policies, logout, delete account and personal data.
 - Pharmacy registration with map pin and license upload; pending, rejected (with reason, fix and resubmit) and suspended states; only approved pharmacies reach the pharmacy tools.

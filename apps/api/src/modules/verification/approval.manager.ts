@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { PharmacyStatus } from '../../generated/prisma/enums.js';
 import { PharmacyRepository } from './pharmacy.repository.js';
 
-/** ApprovalManager from PM2 S2: what the health authority admin does. */
+/** ApprovalManager from PM2 S2: what the admin does. */
 @Injectable()
 export class ApprovalManager {
   constructor(private readonly pharmacies: PharmacyRepository) {}

@@ -15,7 +15,7 @@ export async function generateMetadata() {
   return { title: (await getTranslations("pending"))("title") };
 }
 
-/** UC12: what a pharmacist sees until the health authority approves the pharmacy. */
+/** UC12: what a pharmacist sees until an admin approves the pharmacy. */
 export default async function PendingPage() {
   const s = await serverApi<Status>("/pharmacies/me/status");
   if (!s) redirect("/login");
