@@ -1,5 +1,7 @@
 # Wafra · وفرة
 
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/abdelrahman22wanas/wafra-for-medication-avilability?utm_source=readme&utm_medium=badge)
+
 Medicine availability platform for El Alamein, Matrouh. Patients find which nearby pharmacy has their medicine, pharmacists keep stock current in two taps, and the health authority approves pharmacies and reads anonymous shortage data.
 
 CSE251 Software Engineering project by **Ctrl+Alt+Elite**.
