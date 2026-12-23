@@ -12,7 +12,7 @@ import type { MedicineRow } from './data/medicine-row.js';
 export async function importMedicines(db: PrismaClient) {
   const file = readFileSync(new URL('./data/medicines.json.gz', import.meta.url));
   const rows = (JSON.parse(gunzipSync(file).toString('utf8')) as MedicineRow[]).map(
-    ([id, name, nameAr, strength, form, packSize, price, barcode, ingredients, manufacturer]) => ({ id, name, nameAr, strength, form, packSize, price, barcode, ingredients, manufacturer }),
+    ([id, name, nameAr, strength, form, packSize, price, barcode, ingredients, manufacturer, uses]) => ({ id, name, nameAr, strength, form, packSize, price, barcode, ingredients, manufacturer, uses }),
   );
   await db.$transaction((tx) => saveProducts(tx, rows), { timeout: 300_000 });
   return rows.length;

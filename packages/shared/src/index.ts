@@ -26,5 +26,6 @@ export enum ReportReason {
   CLOSED = 'CLOSED',
 }
 
+export * from './medicine-uses.js';
 export * from './query-normalizer.js';
 export * from './search.schemas.js';

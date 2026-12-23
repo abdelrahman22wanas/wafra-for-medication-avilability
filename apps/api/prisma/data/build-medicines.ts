@@ -6,11 +6,12 @@ import { writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { gzipSync } from 'node:zlib';
 import type { MedicineRow } from './medicine-row.js';
+import { usesOfAll } from './medicine-uses.js';
 
 interface Source {
   id: string; name_en: string; name_ar: string | null; strength: string | null; form: string | null; pack_size: number | null;
   price_egp: number | null; barcode: string | null; barcode_valid: number; ingredients: string;
-  manufacturer: string | null;
+  manufacturer: string | null; drug_class: string | null; scientific: string | null;
 }
 
 const db = new DatabaseSync(process.argv[2], { readOnly: true });
@@ -54,11 +55,13 @@ function manufacturer(r: Source) {
 
 // A barcode that several products share cannot tell which one was scanned.
 const barcode = (r: Source) => (r.barcode_valid && r.barcode && /^\d{8,14}$/.test(r.barcode) ? r.barcode : null);
-const uses = new Map<string, number>();
-for (const r of source) if (barcode(r)) uses.set(barcode(r)!, (uses.get(barcode(r)!) ?? 0) + 1);
+const sharing = new Map<string, number>();
+for (const r of source) if (barcode(r)) sharing.set(barcode(r)!, (sharing.get(barcode(r)!) ?? 0) + 1);
+
+const uses = usesOfAll(source);
 
 const COUNTED = new Set(['tablet', 'capsule', 'sachet', 'suppository']); // the rest hold ml or grams there
-const rows: MedicineRow[] = source.map((r) => [
+const rows: MedicineRow[] = source.map((r, i) => [
   r.id,
   title(r.name_en),
   r.name_ar?.trim() || null,
@@ -66,12 +69,13 @@ const rows: MedicineRow[] = source.map((r) => [
   form(r),
   COUNTED.has(r.form ?? '') && (r.form !== 'sachet' || isSachet(r)) ? r.pack_size : null,
   r.price_egp && r.price_egp > 0 ? r.price_egp : null,
-  barcode(r) && uses.get(barcode(r)!) === 1 ? barcode(r) : null,
+  barcode(r) && sharing.get(barcode(r)!) === 1 ? barcode(r) : null,
   [...new Set((JSON.parse(r.ingredients) as { name: string }[]).map((i) => i.name.trim().toLowerCase()).filter(Boolean))],
   manufacturer(r),
+  uses[i],
 ]);
 
 const out = gzipSync(`[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`, { level: 9 });
 writeFileSync(new URL('./medicines.json.gz', import.meta.url), out);
 const count = (i: number) => rows.filter((r) => r[i] !== null && r[i] !== 'OTHER' && String(r[i]) !== '').length;
-console.log(`${rows.length} medicines, ${Math.round(out.length / 1024)} KB. Arabic ${count(2)}, strength ${count(3)}, form ${count(4)}, pack ${count(5)}, price ${count(6)}, barcode ${count(7)}, ingredients ${count(8)}, manufacturer ${count(9)}`);
+console.log(`${rows.length} medicines, ${Math.round(out.length / 1024)} KB. Arabic ${count(2)}, strength ${count(3)}, form ${count(4)}, pack ${count(5)}, price ${count(6)}, barcode ${count(7)}, ingredients ${count(8)}, manufacturer ${count(9)}, uses ${count(10)}`);

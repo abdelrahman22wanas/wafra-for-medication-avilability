@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MedicineUse } from './medicine-uses.js';
 
 export const langSchema = z.enum(['ar', 'en']).default('ar');
 const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
@@ -50,6 +51,7 @@ export interface SearchResultItem extends MedicineSummary {
 export interface MedicineDetails extends MedicineSummary {
   barcode: string | null;
   manufacturer: string | null;
+  uses: MedicineUse[]; // empty = not known
   referencePrice: { amountPiastres: number; currency: 'EGP' } | null;
   priceNotice: string;
   prescriptionNotice: string | null;
@@ -59,7 +61,7 @@ export interface MedicineDetails extends MedicineSummary {
 export interface CatalogueReader {
   /** With `among`, only these product ids can match. */
   queryIndex(normalized: string, limit: number, among?: string[]): Promise<MedicineSummary[]>;
-  getProduct(id: string): Promise<(MedicineSummary & { barcode: string | null; manufacturer: string | null; priceAmountPiastres: number | null }) | null>;
+  getProduct(id: string): Promise<(MedicineSummary & { barcode: string | null; manufacturer: string | null; uses: MedicineUse[]; priceAmountPiastres: number | null }) | null>;
   findByBarcode(code: string): Promise<MedicineSummary | null>;
   listCommon(limit: number): Promise<MedicineSummary[]>;
 }

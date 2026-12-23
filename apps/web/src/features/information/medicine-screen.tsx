@@ -71,6 +71,17 @@ export function MedicineScreen({ id }: { id: string }) {
                 <SaveButton kind="medicines" id={m.id} name={ar ? m.nameAr : m.nameEn} />
               </div>
               {m.prescriptionNotice && <Notice type="medical">{t("prescriptionRequired")}</Notice>}
+              {m.uses.length > 0 && (
+                <Card>
+                  <h2 className="text-sm text-text-2">{t("usedFor")}</h2>
+                  <ul className="mt-1 flex flex-col gap-1 font-semibold">
+                    {m.uses.map((use) => (
+                      <li key={use}>{t(`uses.${use}`)}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-sm text-text-2">{t("usesNote")}</p>
+                </Card>
+              )}
               <Card>
                 <dl className="divide-y divide-border">
                   {facts

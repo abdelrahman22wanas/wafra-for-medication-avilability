@@ -8,7 +8,7 @@ const panadol: MedicineSummary = {
 };
 const catalogue: CatalogueReader = {
   queryIndex: async (q) => (q === panadol.nameAr ? [panadol] : []),
-  getProduct: async (id) => (id === panadol.id ? { ...panadol, barcode: null, manufacturer: null, priceAmountPiastres: 4500 } : null),
+  getProduct: async (id) => (id === panadol.id ? { ...panadol, barcode: null, manufacturer: null, uses: ['PAIN_FEVER'], priceAmountPiastres: 4500 } : null),
   findByBarcode: async () => null,
   listCommon: async () => [panadol],
 };
