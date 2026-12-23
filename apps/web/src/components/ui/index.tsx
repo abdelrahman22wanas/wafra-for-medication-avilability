@@ -157,10 +157,10 @@ const chipTone: Record<ChipTone, string> = {
 };
 
 /** Colour is never the only signal: every chip has a dot and a word. */
-export function StatusChip({ tone, children }: { tone: ChipTone; children: React.ReactNode }) {
+export function StatusChip({ tone, wrap, children }: { tone: ChipTone; /** For a sentence instead of a word. */ wrap?: boolean; children: React.ReactNode }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] leading-5 font-semibold whitespace-nowrap", chipTone[tone])}>
-      <span aria-hidden className="size-1.5 rounded-full bg-current" />
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] leading-5 font-semibold", !wrap && "whitespace-nowrap", chipTone[tone])}>
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
       {children}
     </span>
   );

@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Button, ButtonLink, Card, Notice, Spinner, StatusChip, TopBar } from "@/components/ui";
+import { UndoBar } from "@/components/ui/undo-bar";
 import { useErrorText } from "@/lib/use-error-text";
 import { type SavedKind, useSaved, useSaveItem } from "./use-saved";
 
@@ -16,6 +17,8 @@ export function SavedItemsScreen() {
   const [tab, setTab] = useState<SavedKind>("medicines");
   const { data, error, isLoading, refetch } = useSaved();
   const change = useSaveItem();
+  const [removed, setRemoved] = useState<{ kind: SavedKind; id: string; name: string } | null>(null);
+  const clearRemoved = useCallback(() => setRemoved(null), []);
 
   const rows =
     tab === "medicines"
@@ -25,7 +28,7 @@ export function SavedItemsScreen() {
           detail: null,
           href: `/app/medicine/${encodeURIComponent(m.productId)}`,
           tone: m.inStock ? ("in" as const) : m.low ? ("low" as const) : ("out" as const),
-          status: m.inStock ? t("inStockAt", { count: m.inStock }) : m.low ? t("lowAt", { count: m.low }) : t("notAvailable"),
+          status: m.inStock ? t("inStockAt", { count: m.inStock, needsCheck: m.needsCheck }) : m.low ? t("lowAt", { count: m.low }) : t("notAvailable"),
         }))
       : data?.pharmacies.map((p) => ({
           id: p.pharmacyId,
@@ -91,14 +94,14 @@ export function SavedItemsScreen() {
                     <bdi>{r.detail}</bdi>
                   </p>
                 )}
-                <StatusChip tone={r.tone}>{r.status}</StatusChip>
+                <StatusChip tone={r.tone} wrap>{r.status}</StatusChip>
               </div>
               <Button
                 variant="ghost"
                 size="md"
                 aria-label={t("removeItem", { name: r.name })}
                 loading={change.isPending && change.variables.id === r.id}
-                onClick={() => change.mutate({ kind: tab, id: r.id, save: false })}
+                onClick={() => change.mutate({ kind: tab, id: r.id, save: false }, { onSuccess: () => setRemoved({ kind: tab, id: r.id, name: r.name }) })}
               >
                 {t("remove")}
               </Button>
@@ -106,6 +109,16 @@ export function SavedItemsScreen() {
           ))}
         </div>
       </div>
+      {removed && (
+        <UndoBar
+          key={removed.id}
+          text={t("removed", { name: removed.name })}
+          action={t("undo")}
+          loading={change.isPending && change.variables.save}
+          onUndo={() => change.mutate({ kind: removed.kind, id: removed.id, save: true }, { onSuccess: clearRemoved })}
+          onDone={clearRemoved}
+        />
+      )}
     </main>
   );
 }

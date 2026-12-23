@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CATALOGUE_READER, STOCK_READER, type CatalogueReader, type StockReader, type MedicineSummary, type SearchResultItem, normalizeQuery } from '@wafra/shared';
+import { type Availability, CATALOGUE_READER, NOT_IN_STOCK, STOCK_READER, type CatalogueReader, type StockReader, type MedicineSummary, type SearchResultItem, normalizeQuery } from '@wafra/shared';
 import { ResultCache } from './result-cache.js';
 
 export interface SearchParams {
@@ -12,8 +12,8 @@ export interface SearchParams {
 
 const LIMIT = 20;
 
-const withCounts = (products: MedicineSummary[], counts: Map<string, number>): SearchResultItem[] =>
-  products.map((m) => ({ ...m, availability: { inStockCount: counts.get(m.id) ?? 0 } }));
+const withCounts = (products: MedicineSummary[], counts: Map<string, Availability>): SearchResultItem[] =>
+  products.map((m) => ({ ...m, availability: counts.get(m.id) ?? NOT_IN_STOCK }));
 
 @Injectable()
 export class SearchEngine {

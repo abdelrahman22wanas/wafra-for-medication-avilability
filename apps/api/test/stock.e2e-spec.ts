@@ -43,9 +43,32 @@ run('S8 + S11 flow (e2e)', () => {
     expect(audit.body[0]).toMatchObject({ action: 'UNDO', newStatus: 'OUT', product: { id: 'egd-24475' } });
 
     const list = await http().get('/api/alerts').set(PATIENT).expect(200);
-    expect(list.body.find((a: { id: string }) => a.id === alert.body.id).product.tradeName).toBe('Panadol Advance 500 mg 48 Tablets');
+    const mine = list.body.find((a: { id: string }) => a.id === alert.body.id);
+    expect(mine.product.tradeName).toBe('Panadol Advance 500 mg 48 Tablets');
     await http().delete(`/api/alerts/${alert.body.id}`).set(as('seed-patient-2')).expect(404);
     await http().delete(`/api/alerts/${alert.body.id}`).set(PATIENT).expect(204);
+
+    // Undo in the app: the same medicine, radius and place again.
+    const { productId, radiusKm, lat, lng } = mine;
+    const again = await http().post('/api/alerts').set(PATIENT).send({ productId, radiusKm, lat, lng }).expect(201);
+    expect(again.body).toMatchObject({ productId: 'egd-24475', radiusKm: 50, lat: 30.85, lng: 28.96 });
+    await http().delete(`/api/alerts/${again.body.id}`).set(PATIENT).expect(204);
+  });
+
+  it('shows what followers can get inside their radius: 1, 3 or 5 km', async () => {
+    // Seed pharmacy 12 is at 30.8512, 28.9603. This patient stands about 2 km north of it, away from the others.
+    const patient = as('seed-patient-2');
+    const place = { productId: 'egd-24475', lat: 30.8692, lng: 28.9603 };
+    const follow = async (radiusKm: number) => {
+      const { body } = await http().post('/api/alerts').set(patient).send({ ...place, radiusKm }).expect(201);
+      return (await http().get('/api/alerts').set(patient).expect(200)).body.find((a: { id: string }) => a.id === body.id);
+    };
+    await http().put('/api/stock/egd-24475').set(PHARMACIST).send({ status: 'IN_STOCK' }).expect(200);
+    expect((await follow(1)).availability).toEqual({ inStock: 0, needsCheck: 0, low: 0 });
+    const near = await follow(3);
+    expect(near).toMatchObject({ radiusKm: 3, availability: { inStock: 1, needsCheck: 0 } });
+    expect((await follow(5)).availability.inStock).toBeGreaterThanOrEqual(1);
+    await http().delete(`/api/alerts/${near.id}`).set(patient).expect(204);
   });
 
   it('refuses patients, pharmacies that are not approved, and unknown medicines', async () => {

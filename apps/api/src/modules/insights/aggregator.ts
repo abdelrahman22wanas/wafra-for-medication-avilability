@@ -4,10 +4,10 @@ import type { ReportReason } from '../../generated/prisma/enums.js';
 type InDistrict = { pharmacy: { district: string } };
 export interface InsightsData {
   /** Records that are Low or Out now. */
-  shortages: (InDistrict & { status: string })[];
+  shortages: (InDistrict & { productId: string; status: string })[];
   /** Each time a medicine was changed to Low or Out in the period. */
   changes: (InDistrict & { newStatus: string; createdAt: Date })[];
-  reports: (InDistrict & { reason: ReportReason; createdAt: Date })[];
+  reports: (InDistrict & { productId: string; reason: ReportReason; createdAt: Date })[];
 }
 export interface Counts {
   out: number;
@@ -30,6 +30,10 @@ export class Aggregator {
     for (const s of d.shortages) add(byDistrict, s.pharmacy.district, field(s.status));
     for (const r of d.reports) add(byDistrict, r.pharmacy.district, 'reports');
 
+    const byMedicine = new Map<string, Counts>();
+    for (const s of d.shortages) add(byMedicine, s.productId, field(s.status));
+    for (const r of d.reports) if (byMedicine.has(r.productId)) add(byMedicine, r.productId, 'reports');
+
     // Days for about a month, months for anything longer.
     const unit = to.getTime() - from.getTime() <= 32 * DAY ? ('day' as const) : ('month' as const);
     const key = (at: Date) => cairoDay(at).slice(0, unit === 'day' ? 10 : 7);
@@ -48,13 +52,15 @@ export class Aggregator {
       totalReports: d.reports.length,
       byReason: [...reasons].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count),
       byDistrict: [...byDistrict].map(([district, c]) => ({ district, ...c })).sort((a, b) => b.out - a.out || b.low - a.low || a.district.localeCompare(b.district)),
+      /** Only medicines that are out or low somewhere now, the worst first. */
+      byMedicine: [...byMedicine].map(([productId, c]) => ({ productId, ...c })).sort((a, b) => b.out - a.out || b.low - a.low || b.reports - a.reports || a.productId.localeCompare(b.productId)),
       unit,
       byPeriod: [...byPeriod].map(([period, c]) => ({ period, ...c })).sort((a, b) => a.period.localeCompare(b.period)),
     };
   }
 
   /** One row for each month and district. */
-  static byMonth(d: Omit<InsightsData, 'shortages'>) {
+  static byMonth(d: { changes: InsightsData['changes']; reports: Omit<InsightsData['reports'][number], 'productId'>[] }) {
     const rows = new Map<string, Counts>();
     const key = (at: Date, district: string) => `${cairoDay(at).slice(0, 7)}|${district}`;
     for (const c of d.changes) add(rows, key(c.createdAt, c.pharmacy.district), field(c.newStatus));

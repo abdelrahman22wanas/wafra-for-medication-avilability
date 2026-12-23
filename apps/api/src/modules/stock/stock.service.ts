@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { StockReader } from '@wafra/shared';
+import type { Availability, StockReader } from '@wafra/shared';
 import type { StockStatus } from '../../generated/prisma/enums.js';
 import { OpeningHoursService } from '../opening-hours/opening-hours.service.js';
+import { FlagManager, isOpen } from '../reports/flag-manager.js';
 import { productsById, STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
 import { StatusUpdater } from './status-updater.js';
 import { StockRepository } from './stock.repository.js';
@@ -9,6 +10,8 @@ import { StockRepository } from './stock.repository.js';
 export interface StockSummary {
   productId: string;
   inStock: number;
+  /** Of those in stock, how many a patient reported. */
+  needsCheck: number;
   low: number;
   out: number;
   total: number;
@@ -22,6 +25,7 @@ export class StockService implements StockReader {
     private readonly repo: StockRepository,
     private readonly updater: StatusUpdater,
     private readonly hours: OpeningHoursService,
+    private readonly flags: FlagManager,
     @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
   ) {}
 
@@ -29,9 +33,12 @@ export class StockService implements StockReader {
     const rows = await this.repo.listApprovedForProduct(productId);
     const latest = rows.reduce<Date | null>(
       (m, r) => (m === null || r.confirmedAt > m ? r.confirmedAt : m), null);
+    const inStock = rows.filter((r) => r.status === 'IN_STOCK');
+    const flags = await this.flags.forRecords(inStock);
     return {
       productId,
-      inStock: rows.filter((r) => r.status === 'IN_STOCK').length,
+      inStock: inStock.length,
+      needsCheck: inStock.filter((r) => flags.get(r.id)?.needsCheck).length,
       low: rows.filter((r) => r.status === 'LOW').length,
       out: rows.filter((r) => r.status === 'OUT').length,
       total: rows.length,
@@ -42,8 +49,13 @@ export class StockService implements StockReader {
   /** Used by M2's search. A pharmacy without opening hours never counts as open. */
   async countPharmaciesInStock({ productIds, openNow }: { productIds?: string[]; openNow?: boolean }) {
     const pharmacyIds = openNow ? await this.hours.listOpenNow() : undefined;
-    const rows = await this.repo.countPharmacies({ productIds, pharmacyIds });
-    return new Map(rows.map((r) => [r.productId, r._count._all]));
+    const [rows, reported] = await Promise.all([this.repo.countPharmacies({ productIds, pharmacyIds }), this.flags.lastReports(productIds)]);
+    const counts = new Map<string, Availability>(rows.map((r) => [r.productId, { inStockCount: r._count._all, needsCheckCount: 0 }]));
+    for (const r of reported.size ? await this.repo.listInStock([...reported.keys()], pharmacyIds) : []) {
+      const count = counts.get(r.productId);
+      if (count && isOpen({ createdAt: reported.get(r.id)! }, r)) count.needsCheckCount++;
+    }
+    return counts;
   }
 
   // ─── Used by M6 (reports, saved items, insights) ───────────────────────────

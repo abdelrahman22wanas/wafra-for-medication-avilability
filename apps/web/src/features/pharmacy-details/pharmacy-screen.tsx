@@ -1,12 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonClass, ButtonLink, Card, Icon, Input, Notice, StatusChip, TopBar } from "@/components/ui";
 import { LoadState } from "@/components/ui/load-state";
+import { ConfirmedAgo } from "@/features/reports/confirmed-ago";
 import { STATUS_TONE, type StockStatus } from "@/features/reports/medicine-pharmacies";
+import { ReportSheet } from "@/features/reports/report-sheet";
 import { SaveButton } from "@/features/saved-items/save-button";
 import { api } from "@/lib/api";
 import { directionsUrl } from "@/lib/map-links";
@@ -108,7 +110,7 @@ function Details({ p }: { p: Pharmacy }) {
           )}
         </Card>
       </div>
-      <Items items={p.items} />
+      <Items items={p.items} pharmacyName={p.name} />
     </div>
   );
 }
@@ -135,10 +137,11 @@ function ShareButton({ name }: { name: string }) {
   );
 }
 
-function Items({ items }: { items: Item[] }) {
+function Items({ items, pharmacyName }: { items: Item[]; pharmacyName: string }) {
   const t = useTranslations("pharmacy");
   const ar = useLocale() === "ar";
   const [filter, setFilter] = useState("");
+  const [reporting, setReporting] = useState<Item | null>(null);
   const name = (i: Item) => (ar && i.product?.tradeNameAr) || i.product?.tradeName || i.productId;
   const text = filter.trim().toLowerCase();
   const shown = items.filter((i) => !text || `${i.product?.tradeName} ${i.product?.tradeNameAr}`.toLowerCase().includes(text));
@@ -168,38 +171,40 @@ function Items({ items }: { items: Item[] }) {
               {key === "needsCheck" && <p className="text-sm text-text-2">{t("needsCheckHint")}</p>}
               <ul className="divide-y divide-border rounded-2xl bg-surface">
                 {rows.map((i) => (
-                  <ItemRow key={i.stockRecordId} item={i} name={name(i)} />
+                  <ItemRow key={i.stockRecordId} item={i} name={name(i)} onReport={() => setReporting(i)} />
                 ))}
               </ul>
             </div>
           ),
       )}
+      {reporting && <ReportSheet stockRecordId={reporting.stockRecordId} about={`${name(reporting)}, ${pharmacyName}`} onClose={() => setReporting(null)} />}
     </section>
   );
 }
 
-function ItemRow({ item: i, name }: { item: Item; name: string }) {
+function ItemRow({ item: i, name, onReport }: { item: Item; name: string; onReport: () => void }) {
   const to = useTranslations("orders");
   const tr = useTranslations("reports");
   const ts = useTranslations("stock");
-  const format = useFormatter();
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 md:px-5">
       <div className="min-w-0 flex-1 basis-56">
         <Link href={`/app/medicine/${encodeURIComponent(i.productId)}`} className="font-semibold text-primary underline-offset-2 hover:underline">
           <bdi>{name}</bdi>
         </Link>
-        <p className="mt-0.5 text-xs text-text-2">
-          {tr("confirmedAt", { time: format.dateTime(new Date(i.confirmedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })}
-        </p>
+        <ConfirmedAgo at={i.confirmedAt} className="mt-0.5" />
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 max-sm:w-full">
         <StatusChip tone={STATUS_TONE[i.status]}>{ts(`status_${i.status}`)}</StatusChip>
         {i.status !== "OUT" && (
           <ButtonLink size="md" href={`/app/checkout?medicine=${encodeURIComponent(i.productId)}&record=${encodeURIComponent(i.stockRecordId)}`}>
             {to("reserve")}
           </ButtonLink>
         )}
+        <Button size="md" variant="ghost" className="max-sm:ms-auto max-sm:!px-3" aria-label={tr("reportFor", { name })} onClick={onReport}>
+          <Icon name="flag" size={18} />
+          <span className="max-sm:sr-only">{tr("report")}</span>
+        </Button>
       </div>
     </li>
   );

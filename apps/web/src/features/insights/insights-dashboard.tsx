@@ -1,12 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { buttonClass, Card, Field, Input, Notice, Spinner, TopBar } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useErrorText } from "@/lib/use-error-text";
-import { type Counts, DistrictChart, PeriodCharts } from "./shortage-charts";
+import { type Counts, PeriodCharts, ShortageBars } from "./shortage-charts";
 
 type Insights = {
   from: string;
@@ -16,6 +16,9 @@ type Insights = {
   totalReports: number;
   byReason: { reason: string; count: number }[];
   byDistrict: (Counts & { district: string })[];
+  /** The worst ones only; medicinesShort counts them all. */
+  byMedicine: (Counts & { productId: string; product: { tradeName: string; tradeNameAr: string | null } | null })[];
+  medicinesShort: number;
   unit: "day" | "month";
   byPeriod: (Counts & { period: string })[];
   districts: string[];
@@ -26,6 +29,7 @@ export function InsightsDashboard() {
   const tc = useTranslations("common");
   const errorText = useErrorText();
   const format = useFormatter();
+  const ar = useLocale() === "ar";
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeZone: "Africa/Cairo" });
   const [district, setDistrict] = useState("");
   const [from, setFrom] = useState("");
@@ -59,7 +63,13 @@ export function InsightsDashboard() {
             </Card>
           ))}
         </div>
-        <DistrictChart rows={query.data.byDistrict} />
+        <ShortageBars title={t("byDistrict")} first={t("district")} rows={query.data.byDistrict.map((r) => ({ ...r, id: r.district, label: r.district }))} />
+        <ShortageBars
+          title={t("byMedicine")}
+          note={query.data.medicinesShort > query.data.byMedicine.length ? t("topMedicines", { shown: query.data.byMedicine.length, total: query.data.medicinesShort }) : undefined}
+          first={t("medicine")}
+          rows={query.data.byMedicine.map((r) => ({ ...r, id: r.productId, label: (ar && r.product?.tradeNameAr) || r.product?.tradeName || r.productId }))}
+        />
         <PeriodCharts rows={query.data.byPeriod} unit={query.data.unit} />
         <Card className="flex flex-col gap-4">
           <h2 className="font-semibold">{t("byReason")}</h2>

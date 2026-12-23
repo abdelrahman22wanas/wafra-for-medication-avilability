@@ -112,9 +112,9 @@ run('S3, S4 and S7 with the real data (e2e)', () => {
     await http().get('/api/pharmacies/missing').set(patient).expect(404);
   });
 
-  it('puts pharmacies that have the medicine before those that ran out', async () => {
+  it('puts fresh stock first, then unconfirmed stock, then pharmacies that ran out', async () => {
     const { body } = await http().get('/api/reports/records?productId=egd-24475').set(patient).expect(200);
-    const order = body.map((r: { status: string }) => ['IN_STOCK', 'LOW', 'OUT'].indexOf(r.status));
+    const order = body.map((r: { status: string; freshness: string }) => (r.status === 'OUT' ? 2 : r.freshness === 'FRESH' ? 0 : 1));
     expect(order).toEqual([...order].sort((a: number, b: number) => a - b));
     expect(body[0]).toMatchObject({ isOpenNow: expect.any(Boolean), freshness: expect.stringMatching(/FRESH|UNCONFIRMED/), latitude: expect.any(Number) });
   });

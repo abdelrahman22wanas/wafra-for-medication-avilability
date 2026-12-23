@@ -36,13 +36,20 @@ export interface MedicineSummary {
   prescriptionRequired: boolean | null; // null = not known, never show it as "no"
 }
 
+/** Approved pharmacies that have it in stock, and how many of those a patient reported. With the "open now" filter, only the open ones. */
+export interface Availability {
+  inStockCount: number;
+  needsCheckCount: number;
+}
+export const NOT_IN_STOCK: Availability = { inStockCount: 0, needsCheckCount: 0 };
+
 export interface SearchResultItem extends MedicineSummary {
-  /** Approved pharmacies that have it in stock. With the "open now" filter, only the open ones. */
-  availability: { inStockCount: number };
+  availability: Availability;
 }
 
 export interface MedicineDetails extends MedicineSummary {
   barcode: string | null;
+  manufacturer: string | null;
   referencePrice: { amountPiastres: number; currency: 'EGP' } | null;
   priceNotice: string;
   prescriptionNotice: string | null;
@@ -52,13 +59,13 @@ export interface MedicineDetails extends MedicineSummary {
 export interface CatalogueReader {
   /** With `among`, only these product ids can match. */
   queryIndex(normalized: string, limit: number, among?: string[]): Promise<MedicineSummary[]>;
-  getProduct(id: string): Promise<(MedicineSummary & { barcode: string | null; priceAmountPiastres: number | null }) | null>;
+  getProduct(id: string): Promise<(MedicineSummary & { barcode: string | null; manufacturer: string | null; priceAmountPiastres: number | null }) | null>;
   findByBarcode(code: string): Promise<MedicineSummary | null>;
   listCommon(limit: number): Promise<MedicineSummary[]>;
 }
 export interface StockReader {
   /** How many approved pharmacies have each medicine in stock. Medicines that none has are left out. */
-  countPharmaciesInStock(filter: { productIds?: string[]; openNow?: boolean }): Promise<Map<string, number>>;
+  countPharmaciesInStock(filter: { productIds?: string[]; openNow?: boolean }): Promise<Map<string, Availability>>;
 }
 export const CATALOGUE_READER = 'CATALOGUE_READER';
 export const STOCK_READER = 'STOCK_READER';

@@ -5,12 +5,12 @@ const marina = { pharmacy: { district: 'Marina 5' } };
 const center = { pharmacy: { district: 'City center' } };
 const at = (iso: string) => new Date(iso);
 const data = {
-  shortages: [{ ...marina, status: 'OUT' }, { ...marina, status: 'LOW' }, { ...center, status: 'LOW' }],
+  shortages: [{ ...marina, productId: 'b', status: 'LOW' }, { ...marina, productId: 'a', status: 'OUT' }, { ...center, productId: 'a', status: 'LOW' }],
   changes: [{ ...marina, newStatus: 'OUT', createdAt: at('2026-11-30T22:30:00Z') }], // already 1 December in Egypt
   reports: [
-    { ...marina, reason: 'NOT_THERE' as const, createdAt: at('2026-12-02T10:00:00Z') },
-    { ...center, reason: 'CLOSED' as const, createdAt: at('2026-12-02T11:00:00Z') },
-    { ...center, reason: 'NOT_THERE' as const, createdAt: at('2026-12-03T10:00:00Z') },
+    { ...marina, productId: 'a', reason: 'NOT_THERE' as const, createdAt: at('2026-12-02T10:00:00Z') },
+    { ...center, productId: 'not-short', reason: 'CLOSED' as const, createdAt: at('2026-12-02T11:00:00Z') },
+    { ...center, productId: 'a', reason: 'NOT_THERE' as const, createdAt: at('2026-12-03T10:00:00Z') },
   ],
 };
 
@@ -22,6 +22,10 @@ describe('Aggregator', () => {
     expect(r.byDistrict).toEqual([
       { district: 'Marina 5', out: 1, low: 1, reports: 1 },
       { district: 'City center', out: 0, low: 1, reports: 2 },
+    ]);
+    expect(r.byMedicine).toEqual([
+      { productId: 'a', out: 1, low: 1, reports: 2 },
+      { productId: 'b', out: 0, low: 1, reports: 0 },
     ]);
     expect(r.byPeriod).toEqual([
       { period: '2026-12-01', out: 1, low: 0, reports: 0 },

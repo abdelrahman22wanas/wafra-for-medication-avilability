@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, ButtonLink, Card, type ChipTone, Icon, StatusChip } from "@/components/ui";
 import { LoadState } from "@/components/ui/load-state";
 import { SaveButton } from "@/features/saved-items/save-button";
 import { api } from "@/lib/api";
+import { ConfirmedAgo } from "./confirmed-ago";
 import { ReportSheet } from "./report-sheet";
 
 export type StockStatus = "IN_STOCK" | "LOW" | "OUT";
@@ -36,6 +37,18 @@ export const useStockRecords = (productId: string) =>
     queryFn: () => api<StockRecord[]>(`/reports/records?productId=${encodeURIComponent(productId)}`),
   });
 
+/** "In stock at 3 pharmacies (1 needs check)". */
+export function StockCount({ records }: { records: StockRecord[] }) {
+  const t = useTranslations("search");
+  const inStock = records.filter((r) => r.status === "IN_STOCK");
+  const needsCheck = inStock.filter((r) => r.needsCheck).length;
+  return (
+    <p className={inStock.length ? "text-sm font-semibold text-in" : "text-sm text-text-2"}>
+      {inStock.length ? t("inStockAt", { count: inStock.length, needsCheck }) : t("noneInStock")}
+    </p>
+  );
+}
+
 /** The best few pharmacies on the medicine's page, and the way to all of them. */
 export function MedicinePharmacies({ productId }: { productId: string }) {
   const t = useTranslations("reports");
@@ -54,6 +67,7 @@ export function MedicinePharmacies({ productId }: { productId: string }) {
       )}
       {!!data?.length && (
         <>
+          <StockCount records={data} />
           <PharmacyRows rows={data.slice(0, SHOWN)} medicineId={productId} />
           <ButtonLink href={`/app/medicine/${encodeURIComponent(productId)}/pharmacies`} variant="secondary">
             <Icon name="map-pin" size={18} />
@@ -71,7 +85,6 @@ export function PharmacyRows<T extends StockRecord>({ rows, medicineId, distance
   const to = useTranslations("orders");
   const ts = useTranslations("stock");
   const tp = useTranslations("pharmacy");
-  const format = useFormatter();
   const [reporting, setReporting] = useState<StockRecord | null>(null);
   return (
     <>
@@ -97,9 +110,7 @@ export function PharmacyRows<T extends StockRecord>({ rows, medicineId, distance
                 <StatusChip tone={STATUS_TONE[r.status]}>{ts(`status_${r.status}`)}</StatusChip>
                 {r.needsCheck && <StatusChip tone="nc">{t("needsCheck")}</StatusChip>}
               </div>
-              <p className="mt-1.5 text-xs text-text-2">
-                {t("confirmedAt", { time: format.dateTime(new Date(r.confirmedAt), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })}
-              </p>
+              <ConfirmedAgo at={r.confirmedAt} className="mt-1.5" />
               {r.freshness === "UNCONFIRMED" && <p className="text-xs font-semibold text-low">{t("stale")}</p>}
             </div>
             {/* The empty cell keeps the columns in line when a pharmacy has run out. */}
@@ -121,7 +132,7 @@ export function PharmacyRows<T extends StockRecord>({ rows, medicineId, distance
           </li>
         ))}
       </ul>
-      {reporting && <ReportSheet stockRecordId={reporting.stockRecordId} pharmacyName={reporting.pharmacyName} onClose={() => setReporting(null)} />}
+      {reporting && <ReportSheet stockRecordId={reporting.stockRecordId} about={reporting.pharmacyName} onClose={() => setReporting(null)} />}
     </>
   );
 }

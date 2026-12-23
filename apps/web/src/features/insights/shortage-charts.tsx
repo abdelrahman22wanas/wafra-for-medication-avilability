@@ -21,7 +21,7 @@ function Legend({ series }: { series: Series[] }) {
   );
 }
 
-function CountsTable({ first, rows }: { first: string; rows: (Counts & { label: string })[] }) {
+function CountsTable({ first, rows }: { first: string; rows: (Counts & { id: string; label: string })[] }) {
   const t = useTranslations("insights");
   const format = useFormatter();
   return (
@@ -39,7 +39,7 @@ function CountsTable({ first, rows }: { first: string; rows: (Counts & { label: 
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.label}>
+            <tr key={r.id}>
               <th scope="row" className="py-1.5 text-start font-normal">
                 <bdi>{r.label}</bdi>
               </th>
@@ -54,14 +54,17 @@ function CountsTable({ first, rows }: { first: string; rows: (Counts & { label: 
   );
 }
 
-/** Medicines that are out or low now, for each district. */
-export function DistrictChart({ rows }: { rows: (Counts & { district: string })[] }) {
+/** How many records are out or low now, for each district or medicine. */
+export function ShortageBars({ title, note, first, rows }: { title: string; note?: string; first: string; rows: (Counts & { id: string; label: string })[] }) {
   const t = useTranslations("insights");
   const format = useFormatter();
   const max = Math.max(1, ...rows.map((r) => r.out + r.low));
   return (
     <Card className="flex flex-col gap-4">
-      <h2 className="font-semibold">{t("byDistrict")}</h2>
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        {note && <p className="text-sm text-text-2">{note}</p>}
+      </div>
       {rows.length === 0 ? (
         <p className="text-sm text-text-2">{t("noShortages")}</p>
       ) : (
@@ -69,9 +72,9 @@ export function DistrictChart({ rows }: { rows: (Counts & { district: string })[
           <Legend series={["out", "low"]} />
           <ul className="flex flex-col gap-3">
             {rows.map((r) => (
-              <li key={r.district} title={t("tip", { label: r.district, out: r.out, low: r.low, reports: r.reports })} className="group">
+              <li key={r.id} title={t("tip", { label: r.label, out: r.out, low: r.low, reports: r.reports })} className="group">
                 <p className="mb-1 text-sm">
-                  <bdi>{r.district}</bdi>
+                  <bdi>{r.label}</bdi>
                 </p>
                 <div className="flex h-4 items-center gap-1.5">
                   <div className="flex h-full gap-0.5 overflow-hidden rounded-e group-hover:brightness-110" style={{ width: `${((r.out + r.low) / max) * 85}%` }}>
@@ -82,7 +85,7 @@ export function DistrictChart({ rows }: { rows: (Counts & { district: string })[
               </li>
             ))}
           </ul>
-          <CountsTable first={t("district")} rows={rows.map((r) => ({ ...r, label: r.district }))} />
+          <CountsTable first={first} rows={rows} />
         </>
       )}
     </Card>
@@ -129,6 +132,7 @@ export function PeriodCharts({ rows, unit }: { rows: (Counts & { period: string 
   const format = useFormatter();
   const labelled = rows.map((r) => ({
     ...r,
+    id: r.period,
     // A calendar label, not a moment: noon UTC is the same date in Egypt.
     label: format.dateTime(new Date(`${unit === "day" ? r.period : `${r.period}-01`}T12:00:00Z`), {
       timeZone: "Africa/Cairo",

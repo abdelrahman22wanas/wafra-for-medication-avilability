@@ -41,6 +41,14 @@ run('S9 + S10 + S12 flow (e2e)', () => {
     await send({ stockRecordId: 'made-up', reason: 'CLOSED' }).expect(404);
     await send({ stockRecordId, reason: 'NOT_THERE', note: 'x'.repeat(201) }).expect(400);
     expect(await own()).toMatchObject({ status: 'IN_STOCK', needsCheck: true });
+    // Every place that counts pharmacies says that one needs a check.
+    const counted = (await records()).filter((r) => r.status === 'IN_STOCK').length;
+    const { STOCK_READER } = await import('@wafra/shared');
+    expect((await app.get(STOCK_READER, { strict: false }).countPharmaciesInStock({ productIds: ['egd-24475'] })).get('egd-24475')).toEqual({ inStockCount: counted, needsCheckCount: 1 });
+    await http().post('/api/saved/medicines').set(patient).send({ id: 'egd-24475' }).expect(201);
+    const { body: saved2 } = await http().get('/api/saved').set(patient).expect(200);
+    expect(saved2.medicines.find((m: { productId: string }) => m.productId === 'egd-24475')).toMatchObject({ inStock: counted, needsCheck: 1 });
+    await http().delete('/api/saved/medicines').set(patient).send({ id: 'egd-24475' }).expect(200);
 
     const inbox = await http().get('/api/pharmacy/reports').set(pharmacist).expect(200);
     expect(inbox.body.find((r: { id: string }) => r.id === saved.id)).toMatchObject({ product: { tradeName: 'Panadol Advance 500 mg 48 Tablets' }, status: 'IN_STOCK' });
@@ -63,6 +71,9 @@ run('S9 + S10 + S12 flow (e2e)', () => {
     const { body } = await http().get('/api/admin/insights').set(admin).expect(200);
     expect(body.outNow).toBeGreaterThan(0);
     expect(body.totalReports).toBeGreaterThan(1);
+    expect(body.byMedicine.length).toBeLessThanOrEqual(10);
+    expect(body.byMedicine[0]).toMatchObject({ out: expect.any(Number), product: { tradeName: expect.any(String) } });
+    expect(body.byMedicine[0].out).toBeGreaterThan(0);
     expect(body.byPeriod.at(-1).out).toBeGreaterThan(0);
     const csv = await http().get('/api/admin/insights/export.csv').set(admin).expect(200);
     expect(csv.text).toContain('"month","district","marked_out","marked_low","reports"');

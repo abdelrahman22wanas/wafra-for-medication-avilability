@@ -15,7 +15,7 @@ type Result = Counts & { problems: { rowNumber: number; name: string; problem: P
 type Run = Counts & { fileName: string; createdAt: string; admin: { name: string } };
 
 const EXAMPLE =
-  "\uFEFFname,trade_name_ar,active_ingredients,price,barcode,requires_prescription\nExample 500 mg 20 Tablets,مثال 500 مجم 20 قرص,paracetamol,25.50,,no\n";
+  "\uFEFFname,trade_name_ar,active_ingredients,manufacturer,price,barcode,requires_prescription\nExample 500 mg 20 Tablets,مثال 500 مجم 20 قرص,paracetamol,Example Pharma,25.50,,no\n";
 
 /** Upload a CSV file, then see what was saved and which rows were not. */
 export function CatalogueImport() {

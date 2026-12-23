@@ -109,7 +109,7 @@ On the web, call the API with `api()` from `src/lib/api.ts` (browser) or `server
 
 ### S7 Pharmacy details and S13 Orders (M4)
 
-- Pharmacies that have a medicine are ranked by stock status, freshness, open now, reliability and distance. Payment never changes the order.
+- Pharmacies that have a medicine are ranked in three groups: stock confirmed in the last day, unconfirmed stock, then out of stock. Inside a group, freshness, open now, reliability and distance decide. Payment never changes the order.
 - Stock older than 24 hours is shown as unconfirmed.
 - A patient can reserve a medicine and pay at the pharmacy. The pharmacist sees a pickup code and nothing about the patient.
 - Card payment is not built yet; only the check of Paymob's signed callback is. See [the payment module](apps/api/src/modules/payment/README.md).

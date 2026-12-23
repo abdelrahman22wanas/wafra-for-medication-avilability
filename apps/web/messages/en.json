@@ -243,7 +243,7 @@
     "remove": "Remove",
     "emptyMedicines": "You have not saved any medicines yet.",
     "emptyPharmacies": "You have not saved any pharmacies yet.",
-    "inStockAt": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}}",
+    "inStockAt": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}}{needsCheck, plural, =0 {} one { (# needs check)} other { (# need a check)}}",
     "lowAt": "Low at {count, plural, one {# pharmacy} other {# pharmacies}}",
     "notAvailable": "Not available now",
     "medicinesInStock": "{count, plural, one {# medicine} other {# medicines}} in stock",
@@ -252,7 +252,9 @@
     "removeItem": "Remove {name}",
     "saveFailed": "Could not save. Try again.",
     "find": "Find a medicine",
-    "findPharmacy": "See pharmacies"
+    "findPharmacy": "See pharmacies",
+    "removed": "Removed {name}",
+    "undo": "Undo"
   },
   "reports": {
     "title": "Patient reports",
@@ -308,7 +310,10 @@
     "reportsOverTime": "Patient reports",
     "period": "Period",
     "showTable": "Show as a table",
-    "tip": "{label}: {out} out, {low} low, {reports} reports"
+    "tip": "{label}: {out} out, {low} low, {reports} reports",
+    "byMedicine": "Shortages now by medicine",
+    "medicine": "Medicine",
+    "topMedicines": "The {shown, number} most affected of {total, number} medicines"
   },
   "stock": {
     "title": "Stock",
@@ -320,7 +325,7 @@
     "updated": "Status updated",
     "undo": "Undo",
     "synced": "Synced",
-    "pendingSync": "{count} updates waiting to sync",
+    "pendingSync": "{count, plural, one {# update} other {# updates}} waiting to sync",
     "offlineBanner": "You are offline. Updates are saved and will sync later.",
     "status_IN_STOCK": "In stock",
     "status_LOW": "Low",
@@ -330,7 +335,8 @@
     "action_UPDATE": "Updated",
     "action_CONFIRM": "Confirmed",
     "action_UNDO": "Undone",
-    "action_SYNC": "Synced from offline"
+    "action_SYNC": "Synced from offline",
+    "waitingToSync": "Waiting to sync"
   },
   "search": {
     "homeTitle": "Find your medicine",
@@ -346,7 +352,7 @@
     "tipSpelling": "Check the spelling or try the Arabic or English name.",
     "tipIngredient": "Try the active ingredient, for example paracetamol.",
     "tipBarcode": "Scan the barcode on the box.",
-    "inStockAt": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}}",
+    "inStockAt": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}}{needsCheck, plural, =0 {} one { (# needs check)} other { (# need a check)}}",
     "title": "Search",
     "suggestions": "Suggestions",
     "typeToSearch": "Type a medicine name to search.",
@@ -397,7 +403,9 @@
       "INHALER": "Inhaler",
       "OTHER": "Other"
     },
-    "notNeeded": "Not needed"
+    "notNeeded": "Not needed",
+    "manufacturer": "Manufacturer",
+    "pack": "Pack of {size}"
   },
   "hours": {
     "title": "Opening hours",
@@ -435,7 +443,12 @@
     "follow": "Alert me",
     "unfollow": "Stop following",
     "followQuestion": "Tell you when {medicine} is in stock nearby?",
-    "locationHint": "We use your position to find pharmacies near you. If you do not share it, we use the center of El Alamein."
+    "locationHint": "We use your position to find pharmacies near you. If you do not share it, we use the center of El Alamein.",
+    "inStockNear": "In stock at {count, plural, one {# pharmacy} other {# pharmacies}} within {km} km{needsCheck, plural, =0 {} one { (# needs check)} other { (# need a check)}}",
+    "lowNear": "Low at {count, plural, one {# pharmacy} other {# pharmacies}} within {km} km",
+    "noneNear": "Not available within {km} km",
+    "removed": "You stopped following {medicine}",
+    "undo": "Undo"
   },
   "site": {
     "menu": "Main menu",
@@ -525,7 +538,7 @@
     "showList": "Show list",
     "noneOpen": "No pharmacy with this medicine is open now.",
     "away": "{km} km away",
-    "order": "Pharmacies that have the medicine come first, then the ones that confirmed it most recently. No pharmacy can pay to be higher."
+    "order": "Pharmacies that confirmed their stock in the last day come first, then unconfirmed stock, then out of stock. After that, a recent confirmation, being open and few reports count. \"Nearest first\" sorts each group by distance. No pharmacy can pay to be higher."
   },
   "pharmacies": {
     "title": "Pharmacies",
@@ -615,7 +628,8 @@
     "change_IMPORT_UPDATED": "Updated from a file",
     "change_PRESCRIPTION": "Prescription rule changed",
     "change_EQUIVALENCE_CONFIRMED": "Alternative confirmed",
-    "change_EQUIVALENCE_EXCLUDED": "Alternative excluded"
+    "change_EQUIVALENCE_EXCLUDED": "Alternative excluded",
+    "missing_price": "Price missing"
   },
   "catalogueImport": {
     "open": "Import a file",

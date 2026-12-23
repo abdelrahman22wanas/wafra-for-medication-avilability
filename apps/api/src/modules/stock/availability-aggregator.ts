@@ -38,22 +38,24 @@ export class PharmacyRanker {
     return records
       .map((record) => {
         const confidence = evaluator.evaluate(record, now);
-        const availabilityScore = record.status === 'IN_STOCK' ? 300 : record.status === 'LOW' ? 200 : 100;
+        // Three groups: available and confirmed in the last day, available but unconfirmed, then out of stock.
+        const group = record.status === 'OUT' ? 0 : confidence.freshness === 'FRESH' ? 400 : 200;
+        const inStockScore = record.status === 'IN_STOCK' ? 100 : 0;
         const distanceScore = record.distanceKm == null ? 0 : 1 / (1 + Math.max(0, record.distanceKm));
-        const freshnessScore = confidence.freshness === 'FRESH' ? 1 : 0;
+        const freshnessScore = DAY_MS / (DAY_MS + Math.max(0, now.getTime() - record.confirmedAt.getTime()));
         const openScore = record.isOpenNow ? 1 : 0;
         const reliabilityScore = clamp(record.reliability ?? 0.5, 0.25, 1);
-        // Availability is the primary tier; all secondary signals together contribute at most 4 points.
-        const rankScore = availabilityScore + freshnessScore + openScore + reliabilityScore + distanceScore;
+        // Inside a group, "in stock" is above "low". The other signals add at most 4 points, so they only order equals.
+        const rankScore = group + inStockScore + freshnessScore + openScore + reliabilityScore + distanceScore;
         return { ...record, ...confidence, rankScore };
       })
       .sort((a, b) => b.rankScore - a.rankScore || a.pharmacyId.localeCompare(b.pharmacyId));
   }
 
   summary(records: AvailabilityRecord[]) {
-    const inStock = records.filter((record) => record.status === 'IN_STOCK').length;
-    const needsCheck = records.filter((record) => record.needsCheck).length;
-    return { inStock, needsCheck, total: records.length };
+    const inStock = records.filter((record) => record.status === 'IN_STOCK');
+    const needsCheck = inStock.filter((record) => record.needsCheck).length;
+    return { inStock: inStock.length, needsCheck, total: records.length };
   }
 }
 

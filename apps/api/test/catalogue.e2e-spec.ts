@@ -44,9 +44,38 @@ run('S4 catalogue (e2e)', () => {
     expect(await catalogue.queryIndex('zzqqxx', 5)).toEqual([]);
   });
 
+  it('imports the manufacturer, keeps it when a later file has none, and lists medicines without a price', async () => {
+    const { IndexBuilder } = await import('../src/modules/catalogue/index-builder.js');
+    const { DatasetImporter } = await import('../src/modules/catalogue/dataset-importer.js');
+    const { QualityReporter } = await import('../src/modules/catalogue/quality-reporter.js');
+    const { PrismaService } = await import('../src/prisma/prisma.service.js');
+    const db = app.get(PrismaService);
+    const name = `E2e Manufacturer ${Date.now()} 5 mg 10 Tablets`;
+    const load = (csv: string) => app.get(IndexBuilder).save(new DatasetImporter().importCsv(csv), 'e2e.csv', 'seed-admin');
+    const find = async () => (await catalogue.listForAdmin({ q: name, missing: 'price', page: 1 })).medicines;
+    const before = await app.get(QualityReporter).report();
+    const runs: string[] = [];
+    try {
+      const first = await load(`name,manufacturer\n${name},Maker One`);
+      runs.push(first.id);
+      expect(first).toMatchObject({ totalRows: 1, created: 1 });
+      expect(await find()).toMatchObject([{ nameEn: name, manufacturer: 'Maker One', price: null }]);
+      expect((await app.get(QualityReporter).report()).price).toBe(before.price + 1);
+      const second = await load(`name,price\n${name},12`);
+      runs.push(second.id);
+      expect(second.updated).toBe(1);
+      expect(await find()).toEqual([]); // it has a price now
+      const [saved] = await catalogue.queryIndex(name, 1);
+      expect(await catalogue.getProduct(saved.id)).toMatchObject({ manufacturer: 'Maker One', priceAmountPiastres: 1200 });
+    } finally {
+      await db.product.deleteMany({ where: { tradeName: name } });
+      await db.importRun.deleteMany({ where: { id: { in: runs } } });
+    }
+  });
+
   it('gives the facts, and does not claim to know about prescriptions', async () => {
     expect(await catalogue.getProduct('egd-24480')).toMatchObject({
-      nameEn: 'Panadol Extra 24 F.C. Tab', form: 'TABLET', packSize: '24', priceAmountPiastres: 5800, prescriptionRequired: null,
+      nameEn: 'Panadol Extra 24 F.C. Tab', form: 'TABLET', packSize: '24', priceAmountPiastres: 5800, manufacturer: 'Alexandria / Glaxo Smithkline', prescriptionRequired: null,
     });
     expect(await catalogue.getProduct('egd-0')).toBeNull();
     expect((await catalogue.findByBarcode('6222010610640'))?.id).toBe('egd-24480');

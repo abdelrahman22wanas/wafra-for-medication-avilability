@@ -56,6 +56,36 @@ describe('PharmacyRanker', () => {
     expect(ranked.map((record) => record.pharmacyId)).toEqual(['far-in-stock', 'near-low']);
   });
 
+  it('puts fresh stock first, unconfirmed stock next and out of stock last, however near or in stock', () => {
+    const old = new Date(NOW.getTime() - 25 * HOUR);
+    const ranked = ranker.rank(
+      [
+        sample({ pharmacyId: 'out', status: 'OUT', distanceKm: 0 }),
+        sample({ pharmacyId: 'old-low', status: 'LOW', confirmedAt: old, distanceKm: 0 }),
+        sample({ pharmacyId: 'old-in-stock', confirmedAt: old, distanceKm: 0 }),
+        sample({ pharmacyId: 'fresh-low', status: 'LOW', distanceKm: 40, isOpenNow: false, reliability: 0.25 }),
+        sample({ pharmacyId: 'fresh-in-stock', distanceKm: 40, isOpenNow: false, reliability: 0.25 }),
+      ],
+      NOW,
+    );
+    expect(ranked.map((r) => r.pharmacyId)).toEqual(['fresh-in-stock', 'fresh-low', 'old-in-stock', 'old-low', 'out']);
+  });
+
+  it.each([
+    ['a newer confirmation', { confirmedAt: new Date(NOW.getTime() - 20 * HOUR) }],
+    ['a shorter distance', { distanceKm: 9 }],
+    ['being open', { isOpenNow: false }],
+    ['fewer reports', { reliability: 0.45 }],
+  ])('orders two equal pharmacies by %s', (_, worse) => {
+    const ranked = ranker.rank([sample({ pharmacyId: 'a-worse', ...worse }), sample({ pharmacyId: 'b-better' })], NOW);
+    expect(ranked[0].pharmacyId).toBe('b-better');
+  });
+
+  it('counts reports only for pharmacies in stock, as in "In stock at 3 pharmacies (1 needs check)"', () => {
+    const records = [sample({ needsCheck: true }), sample(), sample(), sample({ status: 'OUT', needsCheck: true })];
+    expect(ranker.summary(records)).toMatchObject({ inStock: 3, needsCheck: 1 });
+  });
+
   it('summarises in-stock and needs-check counts', () => {
     expect(ranker.summary([sample({ needsCheck: true }), sample({ status: 'OUT' })])).toEqual({
       inStock: 1,

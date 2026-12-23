@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { productsById, STOCK_CATALOGUE, type StockCatalogue } from './catalogue.port.js';
 import { StockRepository } from './stock.repository.js';
 import { PushClient } from './push-client.js';
+import { FlagManager } from '../reports/flag-manager.js';
 import { VerificationService } from '../verification/verification.service.js';
 import { ALERT_COOLDOWN_MS, haversineKm, isCoolingDown } from './stock.rules.js';
 
@@ -11,6 +12,7 @@ export class RestockAlertManager {
     private readonly repo: StockRepository,
     private readonly push: PushClient,
     private readonly verification: VerificationService,
+    private readonly flags: FlagManager,
     @Inject(STOCK_CATALOGUE) private readonly catalogue: StockCatalogue,
   ) {}
 
@@ -18,11 +20,20 @@ export class RestockAlertManager {
     await this.product(d.productId);
     return this.repo.createAlert({ userId, ...d });
   }
-  /** 22.4 followed medicines, with their names. */
+  /** 22.4 followed medicines, with their names and how many pharmacies inside the radius have them now. */
   async list(userId: string) {
     const alerts = await this.repo.listAlerts(userId);
-    const products = await productsById(this.catalogue, alerts);
-    return alerts.map((a) => ({ ...a, product: products.get(a.productId) ?? null }));
+    const [products, records] = await Promise.all([productsById(this.catalogue, alerts), this.repo.listApprovedForProducts(alerts.map((a) => a.productId))]);
+    const flags = await this.flags.forRecords(records);
+    return alerts.map((a) => {
+      const near = records.filter((r) => r.productId === a.productId && haversineKm(a.lat, a.lng, r.pharmacy.latitude, r.pharmacy.longitude) <= a.radiusKm);
+      const inStock = near.filter((r) => r.status === 'IN_STOCK');
+      return {
+        ...a,
+        product: products.get(a.productId) ?? null,
+        availability: { inStock: inStock.length, needsCheck: inStock.filter((r) => flags.get(r.id)?.needsCheck).length, low: near.length - inStock.length },
+      };
+    });
   }
   async product(id: string) {
     const product = await this.catalogue.getProduct(id);

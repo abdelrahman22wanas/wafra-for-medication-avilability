@@ -13,6 +13,7 @@ export interface ProductToSave {
   packSize: number | null;
   price: number | null;
   barcode: string | null;
+  manufacturer: string | null;
   ingredients: string[];
   /** null leaves the saved value alone, because a person sets it. */
   requiresPrescription?: boolean | null;
@@ -47,13 +48,14 @@ export async function saveProducts(tx: Prisma.TransactionClient, rows: ProductTo
   for (let i = 0; i < products.length; i += BATCH) {
     const batch = JSON.stringify(products.slice(i, i + BATCH));
     await tx.$executeRaw`
-      INSERT INTO "Product" ("id", "tradeName", "tradeNameAr", "normalizedName", "normalizedNameAr", "searchText", "strength", "form", "packSize", "price", "barcode", "requiresPrescription")
-      SELECT "id", "name", "nameAr", "key", "keyAr", "text", "strength", "form"::"MedicineForm", "packSize", "price", "barcode", "requiresPrescription"
-      FROM jsonb_to_recordset(${batch}::jsonb) AS r("id" text, "name" text, "nameAr" text, "key" text, "keyAr" text, "text" text, "strength" text, "form" text, "packSize" int, "price" numeric, "barcode" text, "requiresPrescription" boolean)
+      INSERT INTO "Product" ("id", "tradeName", "tradeNameAr", "normalizedName", "normalizedNameAr", "searchText", "strength", "form", "packSize", "price", "barcode", "manufacturer", "requiresPrescription")
+      SELECT "id", "name", "nameAr", "key", "keyAr", "text", "strength", "form"::"MedicineForm", "packSize", "price", "barcode", "manufacturer", "requiresPrescription"
+      FROM jsonb_to_recordset(${batch}::jsonb) AS r("id" text, "name" text, "nameAr" text, "key" text, "keyAr" text, "text" text, "strength" text, "form" text, "packSize" int, "price" numeric, "barcode" text, "manufacturer" text, "requiresPrescription" boolean)
       ON CONFLICT ("id") DO UPDATE SET
         "tradeName" = EXCLUDED."tradeName", "tradeNameAr" = EXCLUDED."tradeNameAr", "normalizedName" = EXCLUDED."normalizedName",
         "normalizedNameAr" = EXCLUDED."normalizedNameAr", "searchText" = EXCLUDED."searchText", "strength" = EXCLUDED."strength",
         "form" = EXCLUDED."form", "packSize" = EXCLUDED."packSize", "price" = EXCLUDED."price", "barcode" = EXCLUDED."barcode",
+        "manufacturer" = EXCLUDED."manufacturer",
         "requiresPrescription" = COALESCE(EXCLUDED."requiresPrescription", "Product"."requiresPrescription"), "updatedAt" = now()`;
     await tx.$executeRaw`
       INSERT INTO "ProductIngredient" ("productId", "activeIngredientId")
