@@ -1,0 +1,71 @@
+/*
+ * Phones and short screens: a picture above each step. Wide and tall screens: the steps stand beside one picture,
+ * and both stay in view while the scroll plays it. WIDE in how-it-works.tsx is the same condition: change both.
+ */
+.scene {
+  --head: 4.5rem;
+  --stage: min(30rem, calc(100svh - 5rem - var(--head)));
+}
+.frame,
+.steps {
+  display: grid;
+  gap: 2.5rem;
+}
+.stage,
+.track {
+  display: none;
+}
+
+/* The map keeps its shape inside any box. */
+.fit {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.map {
+  position: relative;
+  aspect-ratio: 480 / 360;
+  width: min(100cqw, 133.333cqh);
+}
+
+@media (min-width: 48rem) and (min-height: 35rem) {
+  .frame {
+    grid-template: var(--head) var(--stage) / minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 0 clamp(2rem, 5vw, 5rem);
+  }
+  .frame > h2 {
+    grid-column: 1 / -1;
+  }
+  .stage {
+    display: flex;
+  }
+  .picture {
+    display: none;
+  }
+  .rail {
+    position: relative;
+  }
+  .steps {
+    height: 100%;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 0;
+  }
+  /* From the middle of the first number to the middle of the last. A number is 2.5rem tall. */
+  .track {
+    display: block;
+    position: absolute;
+    inset-block: 1.25rem calc(100% / 3 - 1.25rem);
+    inset-inline-start: 1.125rem;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 35rem) and (prefers-reduced-motion: no-preference) {
+  .play {
+    /* Two units of scroll, each 0.8 of the picture's height. */
+    height: calc(var(--head) + var(--stage) * 2.6);
+  }
+  .frame {
+    position: sticky;
+    top: calc((100svh - var(--head) - var(--stage)) / 2);
+  }
+}
