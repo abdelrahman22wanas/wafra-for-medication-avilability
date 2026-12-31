@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CoastMap } from "@/components/site/coast-map";
+import { HowItWorks } from "@/components/site/how-it-works";
 import { SiteFooter } from "@/components/site/site-footer";
 import { PublicHeader } from "@/components/site/site-header";
 import { StockStory } from "@/components/site/stock-story";
@@ -34,7 +35,11 @@ export default async function Landing() {
           <CoastMap travel className="h-72 md:h-80" />
         </section>
 
-        <section id="how" className="mt-8 bg-surface">
+        <section id="how" aria-labelledby="how-title">
+          <HowItWorks />
+        </section>
+
+        <section className="bg-surface">
           <StockStory />
         </section>
 
